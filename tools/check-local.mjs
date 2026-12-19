@@ -76,7 +76,21 @@ if (process.argv.includes('--self-test')) {
     ['generated', 'tools/check-generated.mjs'],
     ['provenance', 'docs/provenance/audit.mjs'],
     ['unit', '--test', 'tests/math.test.mjs'],
-    ['pipeline', '--test', 'tests/pipeline.test.mjs']
+    ['pipeline', '--test', 'tests/pipeline.test.mjs'],
+    ['baseline', 'tests/baseline/check.mjs'],
+    ['registered', '--test',
+      'contracts/export-v1/example.test.mjs',
+      'tests/fixtures/measure/measure.test.mjs',
+      'tests/work/shared/check.mjs',
+      'tests/work/11-CLI/cli.test.mjs',
+      'tests/work/11-DEPTH/check.mjs',
+      'tests/work/11-DOCTOR/check.mjs',
+      'tests/work/11-FILES/files.test.mjs',
+      'tests/work/11-LINES/check.mjs',
+      'tests/work/11-MASK/masks.test.mjs',
+      'tests/work/11-POSE/pose.test.mjs',
+      'tests/work/11-VIEW/check.mjs',
+    ]
   ];
   console.log(process.version, process.platform, process.arch);
   if (!process.env.HTML3D_VALIDATOR) {
