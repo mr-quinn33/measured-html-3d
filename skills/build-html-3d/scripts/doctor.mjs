@@ -49,7 +49,7 @@ export async function diagnose({ full=false, browser, directory='.' } = {}) {
     ...['fit','glb','html3d','preview','source','doctor'].map(f => 'scripts/'+f+'.mjs'),
     ...['capture','files','lines','masks','png','pose','raster','run','sheet','surface','views']
       .map(f => 'scripts/export/'+f+'.mjs'),
-    'assets/examples/landmarks.json',
+    'assets/examples/landmarks.json', 'assets/examples/fan-dimensions.json',
     ...['fan','headland','orrery','relay','signal','starter'].map(f => 'assets/examples/'+f+'.js'),
     ...['math.js','scene.js','geometry.js','controls.js','visibility.js','renderer.js','shell.html','style.css']
       .map(f => 'assets/viewer/'+f)];
