@@ -35,7 +35,10 @@ node build-html-3d/scripts/html3d.mjs build sample.js sample.html
 node build-html-3d/scripts/html3d.mjs audit sample.html
 ```
 
-For the 1.1 candidate, also run the [registered export checks](../development/README.md#registered-export-checks)
+For the 1.2 candidate, run the [portable checks](../development/README.md#portable-checks).
+Inspect the relocated assets, preview channels and declared losses. Compare both fan files at matching times.
+
+For the same candidate, also run the [registered export checks](../development/README.md#registered-export-checks)
 and the [standalone fan procedure](../../skills/build-html-3d/references/exports.md#make-the-fan-drawing).
 Verify the extracted version with `doctor`. Check three aligned views, the
 two authored distances, overall dimensions, ID lookups, binary depth and

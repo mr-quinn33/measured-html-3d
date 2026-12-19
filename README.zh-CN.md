@@ -20,7 +20,7 @@
 node skills/build-html-3d/scripts/html3d.mjs check skills/build-html-3d/assets/examples/fan.js
 ```
 
-**模型和相应的测试是项目的核心。** 渲染、拾取、可见性检测和静态 GLB 导出都使用同一组三角面。在 1.1 候选版中，技术图纸和数值图使用同一姿态，清单记录模型的尺寸、旋转中心和部件标识。我们会用独立程序重新读取文件，检查是否存在偏差。让导出的资产保留这些测量信息仍是项目的重点。
+**模型和相应的测试是项目的核心。** 渲染、拾取、可见性检测和静态 GLB 导出都使用同一组三角面。技术图纸和数值图使用同一姿态，清单记录模型的尺寸、旋转中心和部件标识。我们会用独立程序重新读取文件，检查是否存在偏差。让导出的资产保留这些测量信息仍是项目的重点。
 
 **让模型独立于渲染器。** 我们希望团队能继续使用熟悉的 Three.js、Blender 或游戏引擎。对于这些工具已经擅长的工作，我们会优先通过标准格式和可选的适配器与它们对接。开发通用渲染器或编辑器不在本项目的范围内。
 
@@ -28,7 +28,7 @@ node skills/build-html-3d/scripts/html3d.mjs check skills/build-html-3d/assets/e
 
 ## 安装技能
 
-试用 1.1 候选版时，请使用对应的项目版本，或将已校验的独立技能压缩包解压到空目录。下方下载和安装链接指向公开分支，内容可能与候选版不同。
+试用 1.2 候选版时，请使用对应的项目版本，或将已校验的独立技能压缩包解压到空目录。下方下载和安装链接指向公开分支，内容可能与候选版不同。
 
 [下载仓库压缩包](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip)并解压，或用 Git 克隆仓库。请完整复制 **[skills/build-html-3d](skills/build-html-3d)** 文件夹，保留其中的 `SKILL.md`、`agents`、`assets`、`scripts`、`references` 和 `LICENSE`。
 
@@ -111,6 +111,17 @@ node skills/build-html-3d/scripts/html3d.mjs maps examples/fan.html rotor-maps -
 
 两个命令都会执行场景代码，使用 `--dry-run` 时也一样。请先审阅源码。图纸单位只影响标注，数值深度仍使用场景单位。详见[视图轴向、测量点对和图层解码](skills/build-html-3d/references/exports-zh-CN.md)及[带版本号的清单示例](contracts/export-v1/README.md)。
 
+## 交付可测量的台扇模型
+
+使用 Node.js 20 或更高版本，每次导出都指定一个新目录。请先审查场景源码。即使使用 `--dry-run` 估算文件大小，工具也会执行程序。
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs asset skills/build-html-3d/assets/examples/fan.js fan-glb --preset textured
+node skills/build-html-3d/scripts/html3d.mjs asset skills/build-html-3d/assets/examples/fan.js fan-edit --preset editable
+```
+
+交付带贴图的静态模型时，只需发送一个 GLB 文件。如需编辑，请一起移动 glTF、BIN 和 PNG 文件。选择 `--preset animated` 可导出带刚体动画的 GLB，选择 `geometry` 可导出无贴图的静态模型。请查看 `manifest.json` 中的部件标识、贴图通道和损失记录。台扇保留转子轴心，调速按键的交互功能留在 HTML 中。加上 `--strict` 可在出现损失时拒绝导出。详见[功能表和迁移说明](skills/build-html-3d/references/assets-zh-CN.md)。
+
 ## 根据参考图拟合相机
 
 图中柱子的两侧看起来向内倾斜，可能是柱身逐渐变细，也可能是透视效果。换个角度观察，有助于区分这两种情况。拟合相机时，先用一个已知尺寸确定比例，再记录各个特征点的世界坐标和图中对应的像素坐标。留出几个点不参与拟合，用它们检验结果。
@@ -146,7 +157,7 @@ node skills/build-html-3d/scripts/html3d.mjs extract my-scene.html recovered.js
 node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 ```
 
-`extract` 可以提取 HTML 中嵌入的场景源码。请另行保存自定义页面模板和原始图片。导出的 [glTF 2.0](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc) 模型以米为单位，包含初始状态下可见的网格、层级结构和近似的基础材质。动画、程序化着色、模拟光照和交互功能只保留在 HTML 中。
+`extract` 可以提取 HTML 中嵌入的场景源码。请另行保存自定义页面模板和原始图片。原有的 `glb` 命令导出的 [glTF 2.0](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc) 模型以米为单位，包含初始状态下可见的网格、层级结构和近似的基础材质。动画、程序化着色、模拟光照和交互功能只保留在 HTML 中。
 
 ## 验证更改
 

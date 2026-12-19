@@ -17,6 +17,8 @@ const usage = `Measured HTML 3D
   node html3d.mjs extract scene.html editable.js
   node html3d.mjs audit scene.html
   node html3d.mjs glb scene.js scene.glb
+  node html3d.mjs asset INPUT.js NEW_DIR [--preset geometry|textured|animated|editable]
+    [--duration SECONDS] [--fps RATE] [--dry-run] [--strict] [--json]
   node html3d.mjs fit landmarks.json
   node html3d.mjs doctor [--full] [--json] [--quiet] [--browser PATH]
   node html3d.mjs views|maps INPUT NEW_DIR [--size WxH] [--views front,right,top]
@@ -29,11 +31,11 @@ Use comma-separated lists. Both commands run trusted .js or matching kit HTML ev
 Strict mode rejects omitted motion or interactions. Export directories must be new.
 
 Use --force only to replace a known output. Create the parent directory first.
-The build, check and glb commands run trusted scene code. The audit command checks
+Asset runs trusted scene code even for a dry run. Build, check and glb also run trusted code. The audit command checks
 the packaging template without executing the input. Use preview.mjs for a browser test.`;
 
 const action = process.argv[2];
-const technical = ['doctor', 'views', 'maps'].includes(action);
+const technical = ['doctor', 'views', 'maps', 'asset'].includes(action);
 
 async function main() {
   if (technical) {
@@ -41,7 +43,11 @@ async function main() {
     const common = { json: flag, browser: string, help: { ...flag, short: 'h' } };
     const { values, positionals } = parseArgs({
       args: process.argv.slice(3), allowPositionals: true,
-      options: action === 'doctor' ? { ...common, full: flag, quiet: flag } : {
+      options: action === 'doctor' ? { ...common, full: flag, quiet: flag } :
+        action === 'asset' ? {
+          json: flag, help: common.help, preset: string, duration: string, fps: string,
+          strict: flag, 'dry-run': flag,
+        } : {
         ...common, size: string, views: string, passes: string, part: string, time: string,
         units: string, pairs: string, hidden: flag, transparent: flag, strict: flag, 'dry-run': flag,
       },
@@ -54,10 +60,12 @@ async function main() {
       return;
     }
     if (positionals.length !== 2) throw Error('Expected INPUT NEW_DIR');
-    const { run } = await import('./export/run.mjs');
-    const report = await run(action, positionals[0], positionals[1], values);
+    const report = action === 'asset'
+      ? await (await import('./export/package.mjs')).runAsset(...positionals, values)
+      : await (await import('./export/run.mjs')).run(action, ...positionals, values);
     if (values.json) return report;
     console.log((report.dryRun ? 'Planned ' : 'Wrote ') + report.files.length + ' files');
+    if (action === 'asset') console.log(report.bytes + ' bytes');
     console.log(report.files.join('\n'));
     for (const loss of report.losses) console.log(loss);
     return;

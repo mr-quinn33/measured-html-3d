@@ -20,7 +20,7 @@ If you lengthen the blades on the [desk fan](examples/fan.html), will they still
 node skills/build-html-3d/scripts/html3d.mjs check skills/build-html-3d/assets/examples/fan.js
 ```
 
-**The model and its checks are the core of the project.** The same triangles drive rendering, picking, visibility tests and static GLB export. In the 1.1 candidate, the technical drawings and maps share one pose. Their manifest records dimensions, pivots and part IDs. We check the files independently to find differences when reading them back. Preserving those measurements across exported assets remains a priority.
+**The model and its checks are the core of the project.** The same triangles drive rendering, picking, visibility tests and static GLB export. The technical drawings and maps share one pose. Their manifest records dimensions, pivots and part IDs. We check the files independently to find differences when reading them back. Preserving those measurements across exported assets remains a priority.
 
 **Keep the model independent of the renderer.** We want teams to keep using Three.js, Blender or their game engine of choice. When those tools already handle a task well, we’ll favor standard formats and optional adapters. Building a competing general-purpose renderer or editor is outside our scope.
 
@@ -28,7 +28,7 @@ The bundled viewer lets anyone review a model offline in a WebGL 2 browser. The 
 
 ## Install the skill
 
-For a 1.1 candidate, use the matching project checkout or extract the verified standalone skill ZIP into an empty folder. The download and installer links below follow the published branch, which can differ from the candidate.
+For a 1.2 candidate, use the matching project checkout or extract the verified standalone skill ZIP into an empty folder. The download and installer links below follow the published branch, which can differ from the candidate.
 
 [Download the repository](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip) and extract it, or clone it with Git. Copy **[skills/build-html-3d](skills/build-html-3d)** as a complete folder. Keep `SKILL.md`, `agents`, `assets`, `scripts`, `references` and `LICENSE` together.
 
@@ -109,6 +109,17 @@ node skills/build-html-3d/scripts/html3d.mjs maps examples/fan.html rotor-maps -
 
 Both commands execute the design, even with `--dry-run`. Check the source first. The drawing units affect labels. Numeric depth stays in scene units. See [camera axes, point pairs and map decoding](skills/build-html-3d/references/exports.md) and the [versioned manifest example](contracts/export-v1/README.md).
 
+## Transfer a measured fan
+
+Use Node.js 20+ and a new directory for each export. Review the scene first. Even `--dry-run` executes the program to estimate file sizes.
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs asset skills/build-html-3d/assets/examples/fan.js fan-glb --preset textured
+node skills/build-html-3d/scripts/html3d.mjs asset skills/build-html-3d/assets/examples/fan.js fan-edit --preset editable
+```
+
+Send the single GLB for a static textured model. For editing, move the glTF, BIN and PNGs together. Use `--preset animated` for a GLB with sampled rigid motion. Choose `geometry` for a static model without maps. Inspect `manifest.json` for part IDs, texture channels and losses. The fan keeps its rotor pivot, while its speed controls stay in HTML. Add `--strict` to reject losses. See the [capability table and migration notes](skills/build-html-3d/references/assets.md).
+
 ## Match a reference
 
 When a pillar seems to lean, a second view can distinguish a tapered model from a perspective effect. Start with a known dimension and record world points and their corresponding image pixels. Keep a couple of landmarks out of the fit to test the result.
@@ -142,7 +153,7 @@ node skills/build-html-3d/scripts/html3d.mjs extract my-scene.html recovered.js
 node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 ```
 
-`extract` recovers the embedded design source. Keep any custom shell and original images separately. The [glTF 2.0](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc) export contains the initial visible meshes, hierarchy and approximate base materials in metres. Motion, procedural shading, simulated light and interactions stay in HTML.
+`extract` recovers the embedded design source. Keep any custom shell and original images separately. The legacy `glb` command’s [glTF 2.0](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc) export contains the initial visible meshes, hierarchy and approximate base materials in metres. Motion, procedural shading, simulated light and interactions stay in HTML.
 
 ## Verify changes
 

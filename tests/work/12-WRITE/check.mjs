@@ -22,7 +22,7 @@ test('relocated animated textured fan, two containers and independent reader', a
     paint:{...pixel(220,210,200),colorSpace:'srgb'}, normal:pixel(128,128,255), orm:pixel(180,200,90)
   });
   const clips = [sampleClip(source,{duration:1})];
-  const tmp = mkdtempSync(fileURLToPath(new URL('./portable-',import.meta.url)));
+  const tmp = mkdtempSync(fileURLToPath(new URL('../../../.html3d-test-portable-',import.meta.url)));
   const cleanup = [];
   t.after(() => {
     for (const entry of cleanup) {

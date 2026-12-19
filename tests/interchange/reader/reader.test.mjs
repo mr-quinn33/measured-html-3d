@@ -45,7 +45,7 @@ test('editable folder, axis, missing image, winding, accessor and index mutation
   const end = 20+data.readUInt32LE(12);
   const doc = JSON.parse(data.toString('utf8',20,end));
   const bin = data.subarray(end+8);
-  const dir = mkdtempSync(fileURLToPath(new URL('./fixture-',import.meta.url)));
+  const dir = mkdtempSync(fileURLToPath(new URL('../../../.html3d-test-reader-',import.meta.url)));
   const file = join(dir,'scene.gltf'), buffer = join(dir,'scene.bin');
   t.after(() => {
     unlinkSync(file);

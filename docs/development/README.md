@@ -64,3 +64,14 @@ and the shared scale. A multisampled display edge may cover only part of a
 pixel. Compare categorical maps at pixel centers. See the [map contract](../../contracts/export-v1/README.md).
 
 Keep build and runtime free of required third-party packages. Review licenses, versions, integrity and installation scripts before adding tools. Use reviewed, separately installed modules for optional tests. Set `HTML3D_VALIDATOR` to the gltf-validator module for independent GLB checks during `npm test`. For `npm run browser`, set `HTML3D_PLAYWRIGHT` to a Playwright driver and `CHROME_PATH` to a compatible executable. See [browser proof](../../skills/build-html-3d/references/testing.md#browser-proof). Report unavailable checks explicitly. Rehearse `npm run release` only in a fresh clean checkout with no previous dist outputs.
+
+## Portable checks
+
+Use the optional browser and validator modules described above. Use a new folder under an existing parent for the matrix. These tests run trusted demo programs and record local artifacts.
+
+```sh
+node tests/materials/check.mjs
+node tests/interchange/matrix/check.mjs roundtrip
+```
+
+Compare report.json and the twelve offline previews. The independent reader handles the indexed triangle subset written by this kit. Check the Khronos diagnostics, channel probes, bounds in metres and intermediate animation errors. A clean validator result alone cannot verify the author's intent. Keep raw test output outside version control.

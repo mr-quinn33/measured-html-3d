@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### 1.2 candidate
+
+- Added [portable assets](skills/build-html-3d/references/assets.md) with textured or animated GLB, editable glTF, offline material previews, file hashes and loss reports. The existing static `glb` command and 1.1 viewer remain available.
+- Added versioned [scene](contracts/asset-v1/README.md) and [material](contracts/material-v1/README.md) contracts, UV projection, optional triangle charts, signed tangents, PNG maps and deterministic rigid clips.
+- Added independent checks for both containers. Custom shader programs, interaction and arbitrary simulations still need the original application. Keep editable JS and the previous verified skill for rollback.
+
 ### 1.1 candidate
 
 - Added [registered exports](skills/build-html-3d/references/exports.md) with `views` and `maps`, shared orthographic scale, selectable assemblies and poses, SVG line work, A3 sheets, PNGs, binary depth and a [versioned manifest](contracts/export-v1/README.md).

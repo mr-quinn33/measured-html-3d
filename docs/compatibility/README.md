@@ -1,4 +1,11 @@
-# Compatibility from 1.0.x to 1.1
+# Compatibility through 1.2
+
+The additive `asset` command creates a fresh directory. It uses a separate
+manifest from 1.1 drawings. Source IDs are stable across formats, but numeric
+node indices belong to each export. Keep `glb` for callers expecting the old
+binary layout. No scene migration is required. To roll back, select your
+previous verified skill and reopen the original design. glTF omits executable
+logic and cannot reconstruct the design. See [portable assets](../../skills/build-html-3d/references/assets.md).
 
 Record the exact revision, package version and hashes with each deliverable.
 A page embeds its own runtime. Updating the skill leaves existing pages unchanged.
