@@ -1,10 +1,16 @@
 # Security and privacy
 
+## Supported versions
+
+Security fixes target the latest 1.0.x patch of the skill and project. Include the generator version when reporting a problem in a standalone page. Existing copies stay unchanged when you upgrade. Review the source and regenerate affected pages with the fixed toolkit. We make no backport commitment for older snapshots.
+
 ## Report a problem privately
 
 Use [GitHub private vulnerability reporting](https://github.com/mr-quinn33/measured-html-3d/security/advisories/new). Include the affected version or commit, component, expected behavior and a minimal example with synthetic data. Redact paths, account details, tokens and private assets. Keep sensitive reports out of public issues and pull requests.
 
 If a credential has been published, revoke or rotate it immediately with the provider. Removing a file or rewriting history cannot invalidate a credential or recall existing copies. See [GitHub’s sensitive data removal guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+
+If the private form is unavailable, keep the details private and retry later. Do not attach original customer files. Maintainers coordinate impact assessment, fixes, disclosure timing and optional credit in the private advisory. There is no guaranteed response or release date. See the [security review and patch procedure](docs/security/README.md).
 
 ## Trust boundaries
 
