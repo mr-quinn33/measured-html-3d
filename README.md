@@ -1,6 +1,144 @@
 # Measured HTML 3D
 
-**English (EN)** · [简体中文 (zh-CN)](README.zh-CN.md)
+<details name="readme-language">
+<summary><kbd><strong>简体中文 (zh-CN)</strong></kbd></summary>
+
+<a name="guide-zh-cn"></a>
+
+<a href="#guide-en"><kbd>English (EN)</kbd></a> · [安全指南与漏洞私下报告](SECURITY.md) · 场景文件会执行 JavaScript。请在构建或预览前审阅代码。
+
+**用一个离线 HTML 文件构建真正的三维场景。** 先设定相机参数，按统一的世界单位建模，再换个角度检查。渲染、拾取、可见性检测和导出都使用同一组三角面。
+
+[安装技能](#安装技能) · [构建场景](#构建场景) · [根据参考图拟合相机](#根据参考图拟合相机) · [示例](#示例) · [MIT 许可证](LICENSE)
+
+[![海岛剖面模型，岛上有条纹灯塔和守塔人的小屋，海面波光起伏，码头旁系着一艘小船](docs/headland.jpg)](examples/headland.html)
+
+[海岬灯塔](examples/headland.html) · [场景源码](skills/build-html-3d/assets/examples/headland.js)
+
+用支持 WebGL 2 的浏览器直接打开 HTML 文件即可查看场景，无需先构建。查看器使用原生 JavaScript 和 GLSL，不依赖 Three.js、外部运行时、CDN 或服务器。制作场景只需 Node.js 20 或更高版本及其内置模块，浏览器自动化工具可按需安装。
+
+## 安装技能
+
+[下载仓库压缩包](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip)并解压，或用 Git 克隆仓库。请完整复制 **[skills/build-html-3d](skills/build-html-3d)** 文件夹，保留其中的 `SKILL.md`、`agents`、`assets`、`scripts`、`references` 和 `LICENSE`。
+
+也可以把下面这段话发给 Codex 的技能安装器。
+
+> 请从 https://github.com/mr-quinn33/measured-html-3d/tree/main/skills/build-html-3d 安装 build-html-3d 技能。
+
+在 Codex 中安装时，请**只选一个位置**。[Codex 技能发现机制](https://learn.chatgpt.com/docs/build-skills)介绍了用户级和仓库级技能的生效范围。
+
+| 使用范围 | 安装位置 |
+| --- | --- |
+| 当前用户的所有项目 | `~/.agents/skills/build-html-3d/` |
+| 单个仓库 | 仓库根目录下的 `.agents/skills/build-html-3d/` |
+| 将个人技能存放在 Codex 主目录的客户端 | 该客户端的 `CODEX_HOME/skills/build-html-3d/` |
+
+如果技能列表还没刷新，请新开一个会话。可以试试下面的提示词。
+
+> 用 $build-html-3d 制作一盏可折叠的台灯，保存为一个离线 HTML 文件。把旋转轴放在实际的铰链位置。加上侧视图和折叠控件，再写一个测试，确保折叠过程中灯罩不会碰到底座。
+
+> 用 $build-html-3d 按我的参考图建模并匹配视角。保持开口宽度不变，标明哪些深度尺寸是推算出来的，再从背面检查支撑结构。最终的 HTML 文件里不要包含参考图。
+
+如果你使用自定义渲染器，也可以把[技能说明](skills/build-html-3d/SKILL.md)当作设计和验收清单。
+
+## 构建场景
+
+在仓库根目录运行以下命令。PowerShell 和兼容 POSIX 的 Shell 均可使用。第一条命令会复制一份可编辑的示例。可以先修改其中的尺寸或材质，再运行后续命令。
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs init my-scene.js
+node skills/build-html-3d/scripts/html3d.mjs check my-scene.js
+node skills/build-html-3d/scripts/html3d.mjs build my-scene.js my-scene.html
+node skills/build-html-3d/scripts/html3d.mjs audit my-scene.html
+```
+
+直接打开 `my-scene.html`。拖动可环绕观察，按住 **Shift** 拖动可平移，使用滚轮可缩放。选中部件后，点击 **Isolate** 即可单独查看。按 **N** 切换白模模式，按 **H** 隐藏或显示控件，按 **?** 查看帮助。示例也支持触控。
+
+重新构建时，可以换一个输出文件名，或在确认可以覆盖原文件后加上 `--force`。
+
+场景文件只需写出 JavaScript 函数体，工具会将场景对象作为参数 `s` 传入。你可以用下面这段完整的代码替换刚才复制的示例。
+
+```js
+s.set({ title: 'Counterpoise', accent: '#efb963', clearFooter: true });
+s.box('foot', [0, 0, .1], [3, 2, .2], '#35536a', { bevel: .04 });
+s.rod('axle', [0, 0, .2], [0, 0, 1.35], .09, '#caa35d');
+
+s.group('assembly', { at: [0, 0, 1.35], title: 'Balance arm' }, () => {
+  s.beam('arm', [-1, 0, 0], [1, 0, 0], .12, .12, '#dfa557');
+  for (const side of [-1, 1]) {
+    s.sphere('weight-' + side, [side, 0, 0], .26, '#cd6544');
+  }
+});
+
+s.onFrame(t => s.pose('assembly', { turn: [0, 0, 38 * t] }));
+s.view('main', 'Overview', { yaw: 28, pitch: 25, padding: 1.32 });
+s.view('side', 'Elevation', { yaw: 0, pitch: 0, span: 'auto', padding: 1.4 });
+s.test('Axle bears on the foot', () => {
+  const gap = s.bounds('axle').lo[2] - s.bounds('foot').hi[2];
+  s.expect(Math.abs(gap) < 1e-6, 'Bearing gap');
+});
+```
+
+有关网格、嵌套变换、事件处理、标签和自定义控件的用法，请参阅[场景编写指南](skills/build-html-3d/references/authoring.md)。
+
+## 根据参考图拟合相机
+
+图中柱子的两侧看起来向内倾斜，可能是柱身逐渐变细，也可能是透视效果。换个角度观察，有助于区分这两种情况。拟合相机时，先用一个已知尺寸确定比例，再记录各个特征点的世界坐标和图中对应的像素坐标。留出几个点不参与拟合，用它们检验结果。
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs fit skills/build-html-3d/assets/examples/landmarks.json
+```
+
+这份[示例数据](skills/build-html-3d/assets/examples/landmarks.json)来自 `starter` 场景，测量值经过四舍五入。拟合命令会以像素为单位报告误差。将得到的相机参数传给 `s.view` 即可使用。
+
+如果参考图可以随作品一起分发，构建时可用 `build my-scene.js review.html --reference image.png` 将图片嵌入 HTML。打开文件后按 **C** 进入对比模式，拖动分隔线即可对照参考图和三维模型。若参考图需要保密，请省略 `--reference` 选项。模型始终保留完整的三维结构。
+
+[相机与建模](skills/build-html-3d/references/reconstruction.md)介绍了正向投影与反投影、指定区域的可见性检测、拟合结果不唯一时的处理方法，以及支撑结构的检查。[渲染与运动](skills/build-html-3d/references/rendering.md)介绍了着色、动画，以及如何将这套流程集成到更大的应用中。
+
+## 示例
+
+每个 HTML 文件都能独立运行。GitHub 的源码视图只显示代码，请下载或解压后在本地打开。要修改场景，请编辑对应的 JavaScript 源文件，它比生成的 HTML 文件小得多。使用 `init model.js --example NAME` 可以复制任一示例，将 `NAME` 换成下方六个示例的英文标识即可。
+
+| [太阳系仪](examples/orrery.html) · [源码](skills/build-html-3d/assets/examples/orrery.js) | [台扇](examples/fan.html) · [源码](skills/build-html-3d/assets/examples/fan.js) |
+| --- | --- |
+| [![黄铜太阳系仪和随行星转动的星环](docs/orrery.jpg)](examples/orrery.html) | [![一台蓝绿色台扇，装有五片琥珀色弧形扇叶](docs/fan.jpg)](examples/fan.html) |
+| `orrery` 可调节公转速度，切换速度时三组传动机构的转角保持连续。 | `fan` 的机身按键和工具栏控制同一台电机。 |
+| [**信号场**](examples/signal.html) · [源码](skills/build-html-3d/assets/examples/signal.js) | [**接通电路**](examples/relay.html) · [源码](skills/build-html-3d/assets/examples/relay.js) |
+| [![用彩色立柱的高度和颜色表示模拟信号](docs/signal.jpg)](examples/signal.html) | [![带黄铜开关和发光接点的电路谜题](docs/relay.jpg)](examples/relay.html) |
+| `signal` 用立柱的高度和颜色展示 247 个模拟采样值。可以切换数据集、选中单根立柱或查找峰值。 | `relay` 是一款电路解谜游戏。转动旋钮，让所有导线亮起来，再试试撤销和重置。 |
+
+还可以试试 [`starter`](examples/starter.html) 中的单摆，或在 [`headland`](examples/headland.html) 中观察潮汐和日照变化。
+
+## 恢复源码或导出模型
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs extract my-scene.html recovered.js
+node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
+```
+
+`extract` 可以提取 HTML 中嵌入的场景源码。请另行保存自定义页面模板和原始图片。导出的 [glTF 2.0](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc) 模型以米为单位，包含初始状态下可见的网格、层级结构和近似的基础材质。动画、程序化着色、模拟光照和交互功能只保留在 HTML 中。
+
+## 验证更改
+
+- `npm run privacy` 检查暂存文件和 Git 历史中常见的敏感信息。详见[发布前检查清单](SECURITY.md#before-sharing-changes)。
+- `npm test` 检查相机计算、网格有效性、示例构建、源码恢复和导出的几何数据。运行测试无需安装第三方包。将 `HTML3D_VALIDATOR` 设为本地 Khronos `gltf-validator` 模块的路径，还可以额外执行一次格式验证。
+- `npm run examples -- --replace` 重新构建仓库中的 HTML 示例。修改查看器或示例源码后，请运行此命令并检查改动。
+- `npm run browser` 通过 Playwright Core 在离线的 Chrome 中测试示例。测试会检查透视和正交视图中的重影，在不同屏幕尺寸下检查布局，并实际操作控件，包括完整解开电路谜题。加上 `-- --write-covers` 可更新 README 中的预览图。
+- 要检查自己的文件，请运行 `node skills/build-html-3d/scripts/preview.mjs my-scene.html proof`。有关可选的浏览器配置、截图方法和计时结果的适用范围，请参阅[测试与交付](skills/build-html-3d/references/testing.md)。
+- `npm run release` 使用 Python 3.10 或更高版本及其标准库，在新的 `dist/` 目录中生成技能压缩包、仓库压缩包和校验和。打包脚本会逐项读回压缩包内容，核对无误后才报告成功。
+
+场景源码是可执行的 JavaScript。请在构建、检查或导出前先审阅代码。模板审计只检查打包结果，无法判断程序是否安全。查看器适用于程序化生成的网格和刚性组件，不包含通用模型导入器、骨骼绑定系统或物理引擎。
+
+## 许可证
+
+[MIT 许可证](LICENSE) · 版权所有 (c) 2026 mr-quinn33。构建工具会在生成的 HTML 中保留工具包的版权和许可声明。请另行核对自行添加的素材所适用的许可条款。
+
+</details>
+
+<details name="readme-language" open>
+<summary><kbd><strong>English (EN)</strong></kbd></summary>
+
+<a name="guide-en"></a>
 
 [Security and private reporting](SECURITY.md) · Scene files execute JavaScript. Review them before building or previewing.
 
@@ -125,3 +263,5 @@ Scene source is executable JavaScript. Review it before building, checking or ex
 ## License
 
 [MIT](LICENSE) · Copyright (c) 2026 mr-quinn33. The builder includes the toolkit notice in generated HTML. Check the terms for any assets you add separately.
+
+</details>

@@ -25,6 +25,22 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const cli = path.join(home, 'scripts', 'html3d.mjs');
 const all = fs.readdirSync(path.join(home, 'assets', 'examples')).filter((f) => f.endsWith('.js'));
 const { M } = tools;
+test('Each README switches in place and carries the same two complete translations', () => {
+  function translations(file, defaultLanguage) {
+    const text = read(path.join(root, file));
+    assert.doesNotMatch(text, /(?:href="|\]\()README[^)]*\.md/i);
+    const sections = [...text.matchAll(/<details name="readme-language"( open)?>([\s\S]*?)<\/details>/g)];
+    assert.equal(sections.length, 2);
+    assert.equal(sections.filter(([, open]) => open).length, 1);
+    return Object.fromEntries(sections.map(([, open, contents]) => {
+      const language = contents.match(/name="guide-(en|zh-cn)"/)[1];
+      assert.equal(!!open, language === defaultLanguage);
+      assert.match(contents, /\]\(SECURITY\.md\)/);
+      return [language, contents.replace(/<a href="#guide-[a-z-]+"><kbd>[^<]+<\/kbd><\/a> · /, '')];
+    }));
+  }
+  assert.deepEqual(translations('README.md', 'en'), translations('README.zh-CN.md', 'zh-cn'));
+});
 const validator = process.env.HTML3D_VALIDATOR
   ? createRequire(import.meta.url)(process.env.HTML3D_VALIDATOR)
   : null;
