@@ -1,140 +1,8 @@
 # Measured HTML 3D
 
-<details name="readme-language">
-<summary><a href="#user-content-guide-en"><kbd><strong>English (EN)</strong></kbd></a></summary>
+<a name="guide-zh-cn" id="user-content-guide-zh-cn"></a>
 
-<a name="guide-en"></a>
-
-<a href="#user-content-guide-zh-cn"><kbd>简体中文 (zh-CN)</kbd></a> · [Security and private reporting](SECURITY.md) · Scene files execute JavaScript. Review them before building or previewing.
-
-**Build a real 3D scene in one offline HTML file.** Set the lens, construct the model in world units and check it from another angle. The same triangles drive rendering, picking, visibility tests and export.
-
-[Install the skill](#install-the-skill) · [Build a scene](#build-a-scene) · [Camera fitting](#match-a-reference) · [Examples](#examples) · [MIT license](LICENSE)
-
-[![A cutaway island with a striped lighthouse, keeper's cottage, moving water and a moored boat](docs/headland.jpg)](examples/headland.html)
-
-[The Headland](examples/headland.html) · [Editable design](skills/build-html-3d/assets/examples/headland.js)
-
-The viewer runs directly in a WebGL 2 browser. It uses vanilla JavaScript and GLSL, with no Three.js, external runtime, CDN, server or build step for the reader. Authoring uses Node.js 20 or newer and its built-in modules. Browser automation is optional.
-
-## Install the skill
-
-[Download the repository](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip) and extract it, or clone it with Git. Copy **[skills/build-html-3d](skills/build-html-3d)** as a complete folder. Keep `SKILL.md`, `agents`, `assets`, `scripts`, `references` and `LICENSE` together.
-
-You can also give the Codex skill installer this prompt.
-
-> Install the build-html-3d skill from https://github.com/mr-quinn33/measured-html-3d/tree/main/skills/build-html-3d
-
-For Codex, choose **one** location. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) describes the current user and repository scopes.
-
-| Scope | Destination |
-| --- | --- |
-| Personal, across projects | `~/.agents/skills/build-html-3d/` |
-| One repository | `.agents/skills/build-html-3d/` under its root |
-| A client that uses a Codex home for personal skills | The `build-html-3d` folder inside that client's `CODEX_HOME/skills/` |
-
-Open a fresh session if the skill picker has not refreshed. Try one of these prompts.
-
-> Use $build-html-3d to make a folding desk lamp in one offline HTML file. Put the pivots at the actual hinges. Add a side view, a fold control and a test that the shade clears the base.
-
-> Use $build-html-3d to match my reference drawing. Preserve the opening width, show which depths you inferred, and check the supports from the back. Keep the drawing out of the finished HTML.
-
-The [skill instructions](skills/build-html-3d/SKILL.md) also work as a design and review checklist for a custom renderer.
-
-## Build a scene
-
-Run from this repository. The following commands work in PowerShell and POSIX shells. The first copies an editable example. Change its dimensions or materials before building.
-
-```sh
-node skills/build-html-3d/scripts/html3d.mjs init my-scene.js
-node skills/build-html-3d/scripts/html3d.mjs check my-scene.js
-node skills/build-html-3d/scripts/html3d.mjs build my-scene.js my-scene.html
-node skills/build-html-3d/scripts/html3d.mjs audit my-scene.html
-```
-
-Open `my-scene.html` directly. Drag to orbit, Shift-drag to pan and scroll to zoom. Click a part to isolate it. Press **N** for clay, **H** to hide the controls and **?** for help. The examples also support touch. When rebuilding, use a new name or add `--force` to replace a known output.
-
-A scene file is the body of a JavaScript function receiving `s`. For example, replace the copied source with this complete design.
-
-```js
-s.set({ title: 'Counterpoise', accent: '#efb963', clearFooter: true });
-s.box('foot', [0, 0, .1], [3, 2, .2], '#35536a', { bevel: .04 });
-s.rod('axle', [0, 0, .2], [0, 0, 1.35], .09, '#caa35d');
-
-s.group('assembly', { at: [0, 0, 1.35], title: 'Balance arm' }, () => {
-  s.beam('arm', [-1, 0, 0], [1, 0, 0], .12, .12, '#dfa557');
-  for (const side of [-1, 1]) {
-    s.sphere('weight-' + side, [side, 0, 0], .26, '#cd6544');
-  }
-});
-
-s.onFrame(t => s.pose('assembly', { turn: [0, 0, 38 * t] }));
-s.view('main', 'Overview', { yaw: 28, pitch: 25, padding: 1.32 });
-s.view('side', 'Elevation', { yaw: 0, pitch: 0, span: 'auto', padding: 1.4 });
-s.test('Axle bears on the foot', () => {
-  const gap = s.bounds('axle').lo[2] - s.bounds('foot').hi[2];
-  s.expect(Math.abs(gap) < 1e-6, 'Bearing gap');
-});
-```
-
-See [the authoring reference](skills/build-html-3d/references/authoring.md) for meshes, nested transforms, event handling, labels and custom controls.
-
-## Match a reference
-
-When a pillar seems to lean, a second view can distinguish a tapered model from a perspective effect. Start with a known dimension and record world points and their corresponding image pixels. Keep a couple of landmarks out of the fit to test the result.
-
-```sh
-node skills/build-html-3d/scripts/html3d.mjs fit skills/build-html-3d/assets/examples/landmarks.json
-```
-
-This [sample](skills/build-html-3d/assets/examples/landmarks.json) uses rounded measurements from the starter and reports errors in pixels. Use the resulting camera in `s.view`. When the reference is suitable for distribution, `build my-scene.js review.html --reference image.png` embeds it for a movable comparison. Press **C** to compare. Leave the option off for a private reference. The model remains fully three-dimensional.
-
-[Camera and construction](skills/build-html-3d/references/reconstruction.md) covers forward and inverse projection, visibility over a protected region, ambiguous fits and support tests. [Rendering and motion](skills/build-html-3d/references/rendering.md) explains shading, animation and adapting the workflow to a larger application.
-
-## Examples
-
-Each HTML file is independent. Download or extract it and open it locally. GitHub's source view shows the file contents. The matching design is the smaller file to edit. Use `init model.js --example NAME` to copy any of the six designs.
-
-| [Orrery](examples/orrery.html) · [Source](skills/build-html-3d/assets/examples/orrery.js) | [Desk fan](examples/fan.html) · [Source](skills/build-html-3d/assets/examples/fan.js) |
-| --- | --- |
-| [![Brass orrery and moving planet rings](docs/orrery.jpg)](examples/orrery.html) | [![A turquoise fan with five curved amber blades](docs/fan.jpg)](examples/fan.html) |
-| `orrery` changes orbital speed while preserving the angles of three drives. | `fan` connects the physical switches and toolbar to the same motor. |
-| [**Signal Field**](examples/signal.html) · [Source](skills/build-html-3d/assets/examples/signal.js) | [**Relay**](examples/relay.html) · [Source](skills/build-html-3d/assets/examples/relay.js) |
-| [![A field of colored columns encoding a synthetic signal](docs/signal.jpg)](examples/signal.html) | [![A puzzle with brass switches and glowing connectors](docs/relay.jpg)](examples/relay.html) |
-| `signal` maps 247 synthetic samples to height and color. Switch datasets, select a column or find the peak. | `relay` is a playable circuit puzzle. Turn the dials to light every wire, then test undo and reset. |
-
-Also try [`starter`](examples/starter.html) for a simple pendulum and [`headland`](examples/headland.html) for a coastal scene with changing tide and daylight.
-
-## Recover or export
-
-```sh
-node skills/build-html-3d/scripts/html3d.mjs extract my-scene.html recovered.js
-node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
-```
-
-`extract` recovers the embedded design source. Keep any custom shell and original images separately. The [glTF 2.0](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc) export contains the initial visible meshes, hierarchy and approximate base materials in metres. Motion, procedural shading, simulated light and interactions stay in HTML.
-
-## Verify changes
-
-- `npm run privacy` checks the staged files and Git history for common private data patterns. See [the pre-publication checklist](SECURITY.md#before-sharing-changes).
-- `npm test` checks camera math, mesh validity, example builds, source recovery and exported geometry. It uses no installed packages. Set `HTML3D_VALIDATOR` to a local Khronos `gltf-validator` module for an additional validator pass.
-- `npm run examples -- --replace` rebuilds the checked-in HTML examples. Run it after modifying the viewer or example sources and review the changes.
-- `npm run browser` exercises the examples in offline Chrome with Playwright Core. It checks for ghost outlines in perspective and orthographic views, tries different screen sizes and tests the controls, including a complete puzzle solution. Add `-- --write-covers` to refresh the README pictures.
-- For your own file, use `node skills/build-html-3d/scripts/preview.mjs my-scene.html proof`. Follow [Testing and delivery](skills/build-html-3d/references/testing.md) for the optional browser setup, captures and timing limits.
-- `npm run release` uses Python 3.10+ and the standard library to create a skill ZIP, repository ZIP and checksums in a fresh `dist/` directory. It reads the members back before reporting success.
-
-Scene source is executable JavaScript. Review it before building, checking or exporting. The template audit checks packaging and cannot establish whether a program is safe. The viewer targets procedural meshes and rigid assemblies. It has no general model importer, skeletal rig or physics engine.
-
-## License
-
-[MIT](LICENSE) · Copyright (c) 2026 mr-quinn33. The builder includes the toolkit notice in generated HTML. Check the terms for any assets you add separately.
-
-</details>
-
-<details name="readme-language" open>
-<summary><kbd><strong>简体中文 (zh-CN)</strong></kbd></summary>
-
-<a name="guide-zh-cn"></a>
+<a href="#user-content-guide-en"><kbd><strong>EN</strong></kbd></a> / <a href="#user-content-guide-zh-cn"><kbd><strong>zh-CN</strong></kbd></a> · **简体中文**
 
 [安全指南与漏洞私下报告](SECURITY.md) · 场景文件会执行 JavaScript。请在构建或预览前审阅代码。
 
@@ -264,4 +132,132 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 
 [MIT 许可证](LICENSE) · 版权所有 (c) 2026 mr-quinn33。构建工具会在生成的 HTML 中保留工具包的版权和许可声明。请另行核对自行添加的素材所适用的许可条款。
 
-</details>
+---
+
+<a name="guide-en" id="user-content-guide-en"></a>
+
+<a href="#user-content-guide-en"><kbd><strong>EN</strong></kbd></a> / <a href="#user-content-guide-zh-cn"><kbd><strong>zh-CN</strong></kbd></a> · **English**
+
+[Security and private reporting](SECURITY.md) · Scene files execute JavaScript. Review them before building or previewing.
+
+**Build a real 3D scene in one offline HTML file.** Set the lens, construct the model in world units and check it from another angle. The same triangles drive rendering, picking, visibility tests and export.
+
+[Install the skill](#install-the-skill) · [Build a scene](#build-a-scene) · [Camera fitting](#match-a-reference) · [Examples](#examples) · [MIT license](LICENSE)
+
+[![A cutaway island with a striped lighthouse, keeper's cottage, moving water and a moored boat](docs/headland.jpg)](examples/headland.html)
+
+[The Headland](examples/headland.html) · [Editable design](skills/build-html-3d/assets/examples/headland.js)
+
+The viewer runs directly in a WebGL 2 browser. It uses vanilla JavaScript and GLSL, with no Three.js, external runtime, CDN, server or build step for the reader. Authoring uses Node.js 20 or newer and its built-in modules. Browser automation is optional.
+
+## Install the skill
+
+[Download the repository](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip) and extract it, or clone it with Git. Copy **[skills/build-html-3d](skills/build-html-3d)** as a complete folder. Keep `SKILL.md`, `agents`, `assets`, `scripts`, `references` and `LICENSE` together.
+
+You can also give the Codex skill installer this prompt.
+
+> Install the build-html-3d skill from https://github.com/mr-quinn33/measured-html-3d/tree/main/skills/build-html-3d
+
+For Codex, choose **one** location. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) describes the current user and repository scopes.
+
+| Scope | Destination |
+| --- | --- |
+| Personal, across projects | `~/.agents/skills/build-html-3d/` |
+| One repository | `.agents/skills/build-html-3d/` under its root |
+| A client that uses a Codex home for personal skills | The `build-html-3d` folder inside that client's `CODEX_HOME/skills/` |
+
+Open a fresh session if the skill picker has not refreshed. Try one of these prompts.
+
+> Use $build-html-3d to make a folding desk lamp in one offline HTML file. Put the pivots at the actual hinges. Add a side view, a fold control and a test that the shade clears the base.
+
+> Use $build-html-3d to match my reference drawing. Preserve the opening width, show which depths you inferred, and check the supports from the back. Keep the drawing out of the finished HTML.
+
+The [skill instructions](skills/build-html-3d/SKILL.md) also work as a design and review checklist for a custom renderer.
+
+## Build a scene
+
+Run from this repository. The following commands work in PowerShell and POSIX shells. The first copies an editable example. Change its dimensions or materials before building.
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs init my-scene.js
+node skills/build-html-3d/scripts/html3d.mjs check my-scene.js
+node skills/build-html-3d/scripts/html3d.mjs build my-scene.js my-scene.html
+node skills/build-html-3d/scripts/html3d.mjs audit my-scene.html
+```
+
+Open `my-scene.html` directly. Drag to orbit, Shift-drag to pan and scroll to zoom. Click a part to isolate it. Press **N** for clay, **H** to hide the controls and **?** for help. The examples also support touch. When rebuilding, use a new name or add `--force` to replace a known output.
+
+A scene file is the body of a JavaScript function receiving `s`. For example, replace the copied source with this complete design.
+
+```js
+s.set({ title: 'Counterpoise', accent: '#efb963', clearFooter: true });
+s.box('foot', [0, 0, .1], [3, 2, .2], '#35536a', { bevel: .04 });
+s.rod('axle', [0, 0, .2], [0, 0, 1.35], .09, '#caa35d');
+
+s.group('assembly', { at: [0, 0, 1.35], title: 'Balance arm' }, () => {
+  s.beam('arm', [-1, 0, 0], [1, 0, 0], .12, .12, '#dfa557');
+  for (const side of [-1, 1]) {
+    s.sphere('weight-' + side, [side, 0, 0], .26, '#cd6544');
+  }
+});
+
+s.onFrame(t => s.pose('assembly', { turn: [0, 0, 38 * t] }));
+s.view('main', 'Overview', { yaw: 28, pitch: 25, padding: 1.32 });
+s.view('side', 'Elevation', { yaw: 0, pitch: 0, span: 'auto', padding: 1.4 });
+s.test('Axle bears on the foot', () => {
+  const gap = s.bounds('axle').lo[2] - s.bounds('foot').hi[2];
+  s.expect(Math.abs(gap) < 1e-6, 'Bearing gap');
+});
+```
+
+See [the authoring reference](skills/build-html-3d/references/authoring.md) for meshes, nested transforms, event handling, labels and custom controls.
+
+## Match a reference
+
+When a pillar seems to lean, a second view can distinguish a tapered model from a perspective effect. Start with a known dimension and record world points and their corresponding image pixels. Keep a couple of landmarks out of the fit to test the result.
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs fit skills/build-html-3d/assets/examples/landmarks.json
+```
+
+This [sample](skills/build-html-3d/assets/examples/landmarks.json) uses rounded measurements from the starter and reports errors in pixels. Use the resulting camera in `s.view`. When the reference is suitable for distribution, `build my-scene.js review.html --reference image.png` embeds it for a movable comparison. Press **C** to compare. Leave the option off for a private reference. The model remains fully three-dimensional.
+
+[Camera and construction](skills/build-html-3d/references/reconstruction.md) covers forward and inverse projection, visibility over a protected region, ambiguous fits and support tests. [Rendering and motion](skills/build-html-3d/references/rendering.md) explains shading, animation and adapting the workflow to a larger application.
+
+## Examples
+
+Each HTML file is independent. Download or extract it and open it locally. GitHub's source view shows the file contents. The matching design is the smaller file to edit. Use `init model.js --example NAME` to copy any of the six designs.
+
+| [Orrery](examples/orrery.html) · [Source](skills/build-html-3d/assets/examples/orrery.js) | [Desk fan](examples/fan.html) · [Source](skills/build-html-3d/assets/examples/fan.js) |
+| --- | --- |
+| [![Brass orrery and moving planet rings](docs/orrery.jpg)](examples/orrery.html) | [![A turquoise fan with five curved amber blades](docs/fan.jpg)](examples/fan.html) |
+| `orrery` changes orbital speed while preserving the angles of three drives. | `fan` connects the physical switches and toolbar to the same motor. |
+| [**Signal Field**](examples/signal.html) · [Source](skills/build-html-3d/assets/examples/signal.js) | [**Relay**](examples/relay.html) · [Source](skills/build-html-3d/assets/examples/relay.js) |
+| [![A field of colored columns encoding a synthetic signal](docs/signal.jpg)](examples/signal.html) | [![A puzzle with brass switches and glowing connectors](docs/relay.jpg)](examples/relay.html) |
+| `signal` maps 247 synthetic samples to height and color. Switch datasets, select a column or find the peak. | `relay` is a playable circuit puzzle. Turn the dials to light every wire, then test undo and reset. |
+
+Also try [`starter`](examples/starter.html) for a simple pendulum and [`headland`](examples/headland.html) for a coastal scene with changing tide and daylight.
+
+## Recover or export
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs extract my-scene.html recovered.js
+node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
+```
+
+`extract` recovers the embedded design source. Keep any custom shell and original images separately. The [glTF 2.0](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc) export contains the initial visible meshes, hierarchy and approximate base materials in metres. Motion, procedural shading, simulated light and interactions stay in HTML.
+
+## Verify changes
+
+- `npm run privacy` checks the staged files and Git history for common private data patterns. See [the pre-publication checklist](SECURITY.md#before-sharing-changes).
+- `npm test` checks camera math, mesh validity, example builds, source recovery and exported geometry. It uses no installed packages. Set `HTML3D_VALIDATOR` to a local Khronos `gltf-validator` module for an additional validator pass.
+- `npm run examples -- --replace` rebuilds the checked-in HTML examples. Run it after modifying the viewer or example sources and review the changes.
+- `npm run browser` exercises the examples in offline Chrome with Playwright Core. It checks for ghost outlines in perspective and orthographic views, tries different screen sizes and tests the controls, including a complete puzzle solution. Add `-- --write-covers` to refresh the README pictures.
+- For your own file, use `node skills/build-html-3d/scripts/preview.mjs my-scene.html proof`. Follow [Testing and delivery](skills/build-html-3d/references/testing.md) for the optional browser setup, captures and timing limits.
+- `npm run release` uses Python 3.10+ and the standard library to create a skill ZIP, repository ZIP and checksums in a fresh `dist/` directory. It reads the members back before reporting success.
+
+Scene source is executable JavaScript. Review it before building, checking or exporting. The template audit checks packaging and cannot establish whether a program is safe. The viewer targets procedural meshes and rigid assemblies. It has no general model importer, skeletal rig or physics engine.
+
+## License
+
+[MIT](LICENSE) · Copyright (c) 2026 mr-quinn33. The builder includes the toolkit notice in generated HTML. Check the terms for any assets you add separately.
