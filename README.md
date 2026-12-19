@@ -4,7 +4,7 @@
 
 [Security and private reporting](SECURITY.md) · Scene files execute JavaScript. Review them before building or previewing.
 
-**Build a real 3D scene in one offline HTML file.** Set the lens, construct the model in world units and check it from another angle. The same triangles drive rendering, picking, visibility tests and export.
+**Build a 3D model, test its geometry and share it in one offline HTML file.** Measured HTML 3D is a Codex skill and command-line toolkit for developers and AI agents. Write an editable scene in JavaScript and keep the design requirements alongside it as executable checks.
 
 [Install the skill](#install-the-skill) · [Build a scene](#build-a-scene) · [Fan drawing](#export-a-measured-fan) · [Camera fitting](#match-a-reference) · [Examples](#examples) · [MIT license](LICENSE)
 
@@ -12,7 +12,19 @@
 
 [The Headland](examples/headland.html) · [Editable design](skills/build-html-3d/assets/examples/headland.js)
 
-The viewer runs directly in a WebGL 2 browser. It uses vanilla JavaScript and GLSL, with no Three.js, external runtime, CDN, server or build step for the reader. Authoring uses Node.js 20 or newer and its built-in modules. Browser automation is optional.
+## Project direction
+
+If you lengthen the blades on the [desk fan](examples/fan.html), will they still clear the guard? The [fan design](skills/build-html-3d/assets/examples/fan.js) checks that the blades clear the guard through a full rotation, sit 72° apart and share one rotor. It also checks that you can click all four switches from the desk view. Run these checks from the repository root with Node.js 20 or newer.
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs check skills/build-html-3d/assets/examples/fan.js
+```
+
+**The model and its checks are the core of the project.** The same triangles drive rendering, picking, visibility tests and static GLB export. In the 1.1 candidate, the technical drawings and maps share one pose. Their manifest records dimensions, pivots and part IDs. We check the files independently to find differences when reading them back. Preserving those measurements across exported assets remains a priority.
+
+**Keep the model independent of the renderer.** We want teams to keep using Three.js, Blender or their game engine of choice. When those tools already handle a task well, we’ll favor standard formats and optional adapters. Building a competing general-purpose renderer or editor is outside our scope.
+
+The bundled viewer lets anyone review a model offline in a WebGL 2 browser. The HTML includes all the JavaScript and GLSL it needs, with no server or CDN required. The builder uses only Node.js built-in modules. Browser automation is optional.
 
 ## Install the skill
 
