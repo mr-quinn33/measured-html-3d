@@ -12,19 +12,29 @@ def plan(bundle):
     materials, images, warnings = {}, {}, []
     known = {item["sha256"] for item in bundle["manifest"]["images"]}
 
+    def lookup(table, index):
+        entries = doc[table]
+        require(type(index) is int and 0 <= index < len(entries), "Invalid image reference")
+        entry = entries[index]
+        require(isinstance(entry, dict), "Invalid image entry")
+        return entry
+
     def image(role, ref):
         if ref is None:
             return None
         try:
-            texture = doc["textures"][ref["index"]]
+            texture = lookup("textures", ref["index"])
             index = texture["source"]
-            entry = doc["images"][index]
-            view = doc["bufferViews"][entry["bufferView"]]
+            entry = lookup("images", index)
+            view = lookup("bufferViews", entry["bufferView"])
             offset = view.get("byteOffset", 0)
-            png = data[offset:offset+view["byteLength"]]
+            length = view["byteLength"]
+            require(type(offset) is int and type(length) is int and 0 <= offset < offset+length <= len(data),
+                    "Invalid image range")
+            png = data[offset:offset+length]
             if not png.startswith(b"\x89PNG\r\n\x1a\n") or hashlib.sha256(png).hexdigest() not in known:
                 raise ValueError("Invalid PNG")
-            sampler = doc["samplers"][texture["sampler"]]
+            sampler = lookup("samplers", texture["sampler"])
             key = (role, index, sampler["wrapS"], sampler["wrapT"])
             images[key] = png
             return key

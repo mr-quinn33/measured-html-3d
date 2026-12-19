@@ -19,7 +19,21 @@ def check(root):
             assert any(spec["maps"]["Glow"] for spec in specs.values())
         else:
             assert specs[parts["mirrorA"]]["double"]
-        mat = bundle["gltf"]["materials"][0]
+        doc = bundle["gltf"]
+        mat = doc["materials"][0]
+        ref = mat["normalTexture"]
+        texture = doc["textures"][ref["index"]]
+        image = doc["images"][texture["source"]]
+        view = doc["bufferViews"][image["bufferView"]]
+        for obj, key in ((ref, "index"), (texture, "source"), (texture, "sampler"),
+                         (image, "bufferView"), (view, "byteOffset"), (view, "byteLength")):
+            original = obj[key]
+            for invalid in (-1, False, 1.5, len(bundle["binary"])+1):
+                obj[key] = invalid
+                broken, _, _, messages = plan(bundle)
+                assert broken[0]["maps"]["Normal"] is None and any("Normal" in m for m in messages)
+            obj[key] = original
+        assert plan(bundle)[0] == specs
         mat.update(alphaMode="MASK", alphaCutoff=.65)
         mat["normalTexture"]["index"] = 1000
         specs, _, _, warnings = plan(bundle)
