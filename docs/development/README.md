@@ -54,7 +54,11 @@ node tests/export/views/generate.mjs proof/registered
 node tests/export/views/check.mjs proof/registered
 ```
 
-The independent reader uses Node built-ins and analytic fixtures. Review the
+The independent reader uses Node built-ins and analytic fixtures. It checks
+each payload against its own manifest. Repeated ruler exports require
+identical scene and camera metadata, SVG, numeric maps and alpha. Display
+images can vary by one RGB level in at most 32 channels across the run.
+Review larger changes before accepting the candidate. Review the
 actual outputs at native size, including wires, stair edges, the pendulum
 and the shared scale. A multisampled display edge may cover only part of a
 pixel. Compare categorical maps at pixel centers. See the [map contract](../../contracts/export-v1/README.md).

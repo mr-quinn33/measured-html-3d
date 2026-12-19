@@ -120,18 +120,39 @@ function prepare(snapshot, views, svgs, options) {
       out += `<g stroke-width="${1.05/k}" transform="scale(${k}) translate(${-v.width/2} ${-v.height/2})">${paths}</g>`;
       out += `<g transform="translate(0 ${tall/2+25})">${dimension(wide,format(span(v.right)))}</g>`;
       out += `<g transform="translate(${wide/2+25} 0) rotate(-90)">${dimension(tall,format(span(v.up)))}</g>`;
-      measure.forEach(({a,b,code},j)=>{
-        const xy = p => {
-          const [u,t] = project(v,p);
-          return [(u-v.width/2)*k,(t-v.height/2)*k];
-        };
+      const xy = p => {
+        const [u,t] = project(v,p);
+        return [(u-v.width/2)*k,(t-v.height/2)*k];
+      };
+      // Keep the key from the legend, but align each tag to its own
+      // projection. Space out collisions and keep the whole stack on paper.
+      const tags = measure.map(({a,b,code}) => {
         const [x1,y1] = xy(a), [x2,y2] = xy(b);
-        const X = 22-cx, Y = 73+j*64-cy;
-        out += rule(X,Y,(x1+x2)/2,(y1+y2)/2,red);
-        out += `<g stroke-width="2.5">${rule(x1,y1,x2,y2,red)}</g>`;
-        for (const [u,t] of [[x1,y1],[x2,y2]]) out += `<circle cx="${u}" cy="${t}" r="3.5" fill="${red}"/>`;
-        out += rect(X-11,Y-11,22,22,red)+text(X,Y+5,code,15,'white','middle',700);
-      });
+        const horizontal = Math.abs(x1-x2)>Math.abs(y1-y2);
+        const left = x1<x2;
+        const x = horizontal ? (left ? x1 : x2) : (x1+x2)/2;
+        const y = horizontal ? (left ? y1 : y2) : (y1+y2)/2;
+        return {x1,y1,x2,y2,x,y,code};
+      }).sort((a,b) => a.y-b.y);
+      let next = 58-cy;
+      for (const tag of tags) {
+        tag.row = Math.max(next,tag.y);
+        next = tag.row+34;
+      }
+      next = h-34-cy;
+      for (let j=tags.length-1; j>=0; j--) {
+        tags[j].row = Math.min(next,tags[j].row);
+        next = tags[j].row-34;
+      }
+      for (const {x1,y1,x2,y2,x,y,code,row} of tags) {
+        const X = 22-cx;
+        out += '<g stroke-width="3">'+rule(X,row,x,y,'white')+'</g>';
+        out += rule(X,row,x,y,red);
+        out += '<g stroke-width="2.5">'+rule(x1,y1,x2,y2,red)+'</g>';
+        for (const [u,t] of [[x1,y1],[x2,y2]])
+          out += `<circle cx="${u}" cy="${t}" r="4" fill="${red}" stroke="white"/>`;
+        out += rect(X-11,row-11,22,22,red)+text(X,row+5,code,15,'white','middle',700);
+      }
       out += '</g>';
     }
     out += '</g>';

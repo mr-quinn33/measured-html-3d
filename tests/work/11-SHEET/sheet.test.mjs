@@ -62,6 +62,15 @@ test('A3 fan, narrow and wide inputs, authored measurements and print sizing',as
         }).map(t=>t.textContent);
       });
       assert.deepEqual(clipped,[]);
+      const layoutCheck = await page.evaluate(() => {
+        const tags = [...document.querySelectorAll('text[fill="white"]')];
+        const rows = tags.map(t=>t.getBoundingClientRect());
+        const overlaps = rows.some((a,i) => rows.slice(i+1).some(b =>
+          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+        return { overlaps, order:tags.map(t=>t.textContent).join('') };
+      });
+      assert.equal(layoutCheck.overlaps,false);
+      if (name==='fan') assert.equal(layoutCheck.order,'ABBABA'); // keys follow the projected endpoints
       const pdf = await page.pdf({preferCSSPageSize:true,printBackground:true});
       const pages = [...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/g)];
       assert.equal(pages.length,1);
