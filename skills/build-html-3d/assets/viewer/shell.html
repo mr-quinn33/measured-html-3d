@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="generator" content="Measured HTML 3D">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src data:; base-uri 'none'; form-action 'none'">
+<title>@@TITLE@@</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<canvas id="space" tabindex="0" aria-label="Interactive three-dimensional scene"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="comparison" hidden>
+  <img id="source" alt="Reference" @@SOURCE@@>
+  <input type="range" aria-label="Reference coverage" id="divider" min="0" max="100" value="50">
+</div>
+<div id="interface">
+  <header>
+    <div id="heading">
+      <div class="kicker" id="eyebrow"></div>
+      <h1 id="title"></h1>
+      <p id="description"></p>
+      <p id="readout" role="status" hidden></p>
+    </div>
+    <nav aria-label="Display controls" id="tools" class="bar">
+      <button id="play" title="Play or pause motion (Space)" aria-label="Pause motion" hidden></button>
+      <button id="clay" aria-pressed="false" title="Neutral material (N)">Clay</button>
+      <button id="compare" aria-pressed="false" title="Compare reference (C)" hidden>Compare</button>
+      <button id="reset" aria-label="Reset view" title="Reset view (0)"></button>
+      <button id="help" aria-label="Viewer help" title="Viewer help (?)">?</button>
+    </nav>
+  </header>
+  <aside hidden id="selection">
+    <div class="kicker">Selection</div>
+    <button aria-label="Clear selection" id="clear">&#215;</button>
+    <h2 id="name"></h2><p id="details"></p>
+    <button id="solo">Isolate</button>
+  </aside>
+  <footer>
+    <nav aria-label="Cameras" id="cameras" class="bar"></nav>
+    <nav aria-label="Scene actions" id="actions" class="bar" hidden></nav>
+  </footer>
+</div>
+<dialog id="guide" aria-labelledby="guide-title">
+  <form method="dialog"><button aria-label="Close help">&#215;</button></form>
+  <h2 id="guide-title">Explore the scene</h2>
+  <dl>
+    <dt>Orbit</dt><dd>Drag or use the arrow keys</dd>
+    <dt>Pan</dt><dd>Shift-drag or slide two fingers</dd>
+    <dt>Zoom</dt><dd>Wheel, pinch or use + and -</dd>
+    <dt>Click</dt><dd id="pickHelp">Select a part to inspect it</dd>
+    <dt>Cameras</dt><dd>1 to 9. Press 0 to reset.</dd>
+    <dt>Material</dt><dd>N toggles clay</dd>
+    <dt id="motionKey">Motion</dt><dd id="motionHelp">Space toggles playback</dd>
+    <dt id="compareKey">Reference</dt><dd id="compareHelp">C shows the original view</dd>
+    <dt>Controls</dt><dd>H hides or shows the interface</dd>
+    <dt>Return</dt><dd>Escape leaves the current mode</dd>
+  </dl>
+</dialog>
+<div id="notice" role="status">Preparing the scene&#8230;</div>
+<noscript>Enable JavaScript to view this 3D scene.</noscript>
+<!--
+The embedded rendering toolkit is distributed under these terms.
+@@LICENSE@@
+-->
+<script id="author">
+function design(s) {
+@@DESIGN@@
+}
+</script>
+<script id="runtime">
+(() => {
+  'use strict';
+  const fail = error => {
+    const status = document.getElementById('notice');
+    status.textContent = String(error?.message || error);
+    status.hidden = false;
+    window.html3dError = status.textContent;
+    console.error(error);
+  };
+  window.addEventListener('error', event => fail(event.error || event.message));
+  window.addEventListener('unhandledrejection', event => fail(event.reason));
+@@RUNTIME@@
+  try { mount(createScene(design), fail); } catch (error) { fail(error); }
+})();
+</script>
+</body>
+</html>

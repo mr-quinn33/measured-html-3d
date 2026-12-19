@@ -1,0 +1,17 @@
+{
+  "name": "measured-html-3d",
+  "version": "1.0.1",
+  "description": "A portable skill for camera-matched 3D scenes in a single offline HTML file",
+  "private": true,
+  "license": "MIT",
+  "author": "mr-quinn33",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/math.test.mjs tests/pipeline.test.mjs",
+    "examples": "node tools/examples.mjs",
+    "browser": "node tests/browser.mjs",
+    "release": "python tools/release.py"
+  }
+}

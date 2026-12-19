@@ -1,0 +1,2936 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="generator" content="Measured HTML 3D">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; media-src data:; base-uri 'none'; form-action 'none'">
+<title>Zephyr</title>
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --accent: #ffbb68;
+  --muted: #bac4cb;
+  --rim: #edf6ff28;
+  --panel: #10181fea;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: #101820;
+  color: #f1f4f6;
+  font:
+    15px/1.45 system-ui,
+    sans-serif;
+}
+[hidden] {
+  display: none !important;
+}
+canvas,
+#interface,
+#labels,
+#comparison,
+#source {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+canvas {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+canvas:active {
+  cursor: grabbing;
+}
+#interface,
+#labels {
+  pointer-events: none;
+  user-select: none;
+}
+header,
+footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: clamp(14px, 3.1vw, 50px);
+}
+header {
+  top: 0;
+  justify-content: space-between;
+  padding-top: max(env(safe-area-inset-top), clamp(15px, 3vw, 46px));
+  background: linear-gradient(#08101969, transparent);
+}
+footer {
+  bottom: 0;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: max(env(safe-area-inset-bottom), clamp(16px, 2.4vw, 38px));
+  background: linear-gradient(transparent, #05101b4a);
+}
+#heading {
+  max-width: min(48vw, 570px);
+  text-shadow: 0 2px 16px #081019c9;
+}
+.kicker {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 680;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+#eyebrow:not(:empty) {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  margin-bottom: 7px;
+}
+#eyebrow:not(:empty):before {
+  content: '';
+  width: 25px;
+  height: 2px;
+  background: currentColor;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+#readout:not(:empty) {
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.018em;
+}
+h1 {
+  font-size: clamp(25px, 3.2vw, 56px);
+  line-height: 1.07;
+  letter-spacing: -0.045em;
+  font-weight: 560;
+}
+p:not(:empty) {
+  margin-top: 10px;
+  color: #d2dae0;
+  max-width: 43ch;
+  font-size: clamp(13px, 1.1vw, 16px);
+}
+h2 {
+  font-size: 22px;
+  line-height: 1.16;
+  font-weight: 580;
+  letter-spacing: -0.025em;
+  margin-top: 5px;
+}
+.bar,
+aside,
+dialog,
+#notice {
+  background: var(--panel);
+  border: 1px solid var(--rim);
+  border-radius: 12px;
+  box-shadow: 0 7px 22px #030c171f;
+}
+.bar {
+  pointer-events: auto;
+  padding: 4px;
+  display: flex;
+  gap: 2px;
+  max-width: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+button {
+  color: #dfe6eb;
+  border: 0;
+  font:
+    580 13px/1.2 system-ui,
+    sans-serif;
+  padding: 10px 15px;
+  min-height: 38px;
+  min-width: 38px;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#tools button {
+  padding: 9px 10px;
+  display: grid;
+  place-items: center;
+}
+#tools #help {
+  font-size: 17px;
+}
+button:hover {
+  background: #e5f4ff14;
+  color: white;
+}
+button[aria-pressed='true'],
+#solo {
+  color: #0c151c;
+  background: var(--accent);
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#selection {
+  pointer-events: auto;
+  position: absolute;
+  left: 3.1vw;
+  bottom: max(100px, 15%);
+  max-width: min(320px, 92vw);
+  max-height: 50%;
+  overflow: auto;
+  padding: 18px 42px 18px 20px;
+  overflow-wrap: anywhere;
+}
+#clear,
+dialog button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  font-size: 20px;
+}
+#solo {
+  margin-top: 13px;
+  font-size: 12px;
+  padding: 8px 16px;
+  min-height: 30px;
+}
+#labels {
+  overflow: hidden;
+}
+.pin {
+  position: absolute;
+  padding: 5px 9px;
+  background: #10191fe8;
+  border: 1px solid var(--rim);
+  border-radius: 4px;
+  color: #eff5f8;
+  font-size: 12px;
+  transform: translate(-50%, -100%) translateY(-13px);
+  white-space: nowrap;
+}
+.pin:after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 13px;
+  border-left: 1px solid var(--accent);
+}
+#comparison {
+  --cut: 50%;
+  pointer-events: none;
+}
+#source {
+  object-fit: contain;
+  clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+}
+#divider {
+  pointer-events: auto;
+  cursor: ew-resize;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  appearance: none;
+  touch-action: none;
+}
+#divider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 100%;
+}
+#divider::-moz-range-thumb {
+  width: 1px;
+  height: 100%;
+  border: 0;
+}
+#comparison:before,
+#comparison:after {
+  position: absolute;
+  content: '';
+  left: var(--cut);
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid white;
+  z-index: 1;
+}
+#comparison:after {
+  content: '\2039  \203a';
+  border: 1px solid #ffffff80;
+  top: 50%;
+  background: var(--panel);
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  line-height: 34px;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 23px;
+}
+dialog {
+  width: min(440px, 94vw);
+  color: inherit;
+  padding: 28px;
+}
+dialog::backdrop {
+  background: #080d1499;
+}
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 11px 19px;
+  margin: 22px 0 0;
+  font-size: 14px;
+}
+dd {
+  margin: 0;
+  color: var(--muted);
+}
+#notice,
+noscript {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  padding: 16px 22px;
+  white-space: pre-wrap;
+  max-width: 88vw;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px), (max-height: 510px) {
+  header {
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 13px 14px;
+  }
+  #heading {
+    max-width: 100%;
+  }
+  #description {
+    display: none;
+  }
+  header .kicker {
+    font-size: 9px;
+  }
+  #eyebrow:not(:empty) {
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  footer {
+    padding: 11px 12px max(12px, env(safe-area-inset-bottom));
+    gap: 5px;
+  }
+  .bar {
+    padding: 3px;
+    gap: 1px;
+  }
+  button,
+  #tools button {
+    font-size: 12px;
+    padding: 8px 10px;
+    min-width: 34px;
+    min-height: 35px;
+  }
+  #tools {
+    margin-left: auto;
+  }
+  .pin {
+    font-size: 10px;
+  }
+  #selection {
+    bottom: 117px;
+    max-height: 47vh;
+  }
+  dl {
+    gap: 7px 13px;
+  }
+}
+</style>
+</head>
+<body>
+<canvas id="space" tabindex="0" aria-label="Interactive three-dimensional scene"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="comparison" hidden>
+  <img id="source" alt="Reference" >
+  <input type="range" aria-label="Reference coverage" id="divider" min="0" max="100" value="50">
+</div>
+<div id="interface">
+  <header>
+    <div id="heading">
+      <div class="kicker" id="eyebrow"></div>
+      <h1 id="title"></h1>
+      <p id="description"></p>
+      <p id="readout" role="status" hidden></p>
+    </div>
+    <nav aria-label="Display controls" id="tools" class="bar">
+      <button id="play" title="Play or pause motion (Space)" aria-label="Pause motion" hidden></button>
+      <button id="clay" aria-pressed="false" title="Neutral material (N)">Clay</button>
+      <button id="compare" aria-pressed="false" title="Compare reference (C)" hidden>Compare</button>
+      <button id="reset" aria-label="Reset view" title="Reset view (0)"></button>
+      <button id="help" aria-label="Viewer help" title="Viewer help (?)">?</button>
+    </nav>
+  </header>
+  <aside hidden id="selection">
+    <div class="kicker">Selection</div>
+    <button aria-label="Clear selection" id="clear">&#215;</button>
+    <h2 id="name"></h2><p id="details"></p>
+    <button id="solo">Isolate</button>
+  </aside>
+  <footer>
+    <nav aria-label="Cameras" id="cameras" class="bar"></nav>
+    <nav aria-label="Scene actions" id="actions" class="bar" hidden></nav>
+  </footer>
+</div>
+<dialog id="guide" aria-labelledby="guide-title">
+  <form method="dialog"><button aria-label="Close help">&#215;</button></form>
+  <h2 id="guide-title">Explore the scene</h2>
+  <dl>
+    <dt>Orbit</dt><dd>Drag or use the arrow keys</dd>
+    <dt>Pan</dt><dd>Shift-drag or slide two fingers</dd>
+    <dt>Zoom</dt><dd>Wheel, pinch or use + and -</dd>
+    <dt>Click</dt><dd id="pickHelp">Select a part to inspect it</dd>
+    <dt>Cameras</dt><dd>1 to 9. Press 0 to reset.</dd>
+    <dt>Material</dt><dd>N toggles clay</dd>
+    <dt id="motionKey">Motion</dt><dd id="motionHelp">Space toggles playback</dd>
+    <dt id="compareKey">Reference</dt><dd id="compareHelp">C shows the original view</dd>
+    <dt>Controls</dt><dd>H hides or shows the interface</dd>
+    <dt>Return</dt><dd>Escape leaves the current mode</dd>
+  </dl>
+</dialog>
+<div id="notice" role="status">Preparing the scene&#8230;</div>
+<noscript>Enable JavaScript to view this 3D scene.</noscript>
+<!--
+The embedded rendering toolkit is distributed under these terms.
+MIT License
+
+Copyright (c) 2026 mr-quinn33
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<script id="author">
+function design(s) {
+// Zephyr, a small desk fan. All dimensions in cm. World Z points up.
+// The head is built on a single local axle. Positive local Z faces the viewer.
+const shaftHeight = 20.6,
+  radius = 11.45,
+  hingeY = 5.55,
+  baseZ = 2.23;
+const zero = [0, 0, 0],
+  rad = Math.PI / 180;
+const polar = (r, a, z) => [r * Math.cos(a * rad), r * Math.sin(a * rad), z];
+const enamel = { color: '#147b76', metal: 0.24, roughness: 0.32 };
+const deep = { color: '#0d4549', metal: 0.29, roughness: 0.31 };
+const cream = { color: '#f9ebc7', metal: 0.12, roughness: 0.38 };
+const dark = { color: '#142c31', roughness: 0.61 };
+const gold = { color: '#dfae5e', metal: 0.75, roughness: 0.3 };
+const wire = { color: '#efd9ae', metal: 0.66, roughness: 0.37 };
+const vane = { color: '#ee732b', metal: 0.28, roughness: 0.36 };
+const marker = { color: '#ffcc7d', emit: 0.65, roughness: 0.33 };
+const speeds = ['Stop', 'Low', 'Mid', 'High'],
+  rpm = [0, 32, 59, 93];
+const keyY = -3.39,
+  keyGap = 1.99;
+const buttonCenter = (i) => [(i - 1.5) * keyGap, keyY, baseZ];
+s.set({
+  clearFooter: true,
+  actionsLabel: 'Fan speed',
+  title: 'Zephyr',
+  eyebrow: 'Desk fan   /   23 cm',
+  accent: '#ffc983',
+  sky: '#435e61',
+  horizon: '#14272a',
+  ambient: 0.62,
+  exposure: 1.04,
+  sun: [-4, -6, 7],
+  light: '#ffedcf',
+  intensity: 1.17,
+  shadows: 1536,
+  metresPerUnit: 0.01,
+  description: 'Press a speed key on the base or below. Drag to turn the fan.',
+  pickHelp: 'Press a speed key on the base or select a part to inspect it.',
+  surface:
+    'if(region==2.) { color=mix(color,vec3(1.,.67,.29),.45*smoothstep(3.,11.,length(local.xy))); }',
+});
+const lens = { target: [0, 0.9, 14.45], compact: 0.408, near: 0.13, far: 2150 };
+s.view('desk', 'Desk', { ...lens, yaw: 24, pitch: 13, distance: 86, fov: 45 });
+s.view('front', 'Front', { ...lens, yaw: 0, pitch: 0, span: 69 });
+s.view('side', 'Side', { ...lens, yaw: 90, pitch: 0, span: 69 });
+s.view('back', 'Back', { ...lens, yaw: 149, pitch: 17, distance: 86, fov: 45 });
+const shape = (id, profile, m, opt = {}) =>
+  s.lathe(id, opt.at ?? zero, profile, m, { segments: 72, ...opt });
+const hoop = (id, r, z, t, m, opt = {}) =>
+  s.ring(id, [0, 0, z], r, t, m, { segments: 80, sides: 8, ...opt });
+const disk = (id, r, a, b, m, opt = {}) =>
+  s.rod(id, [0, 0, a], [0, 0, b], r, m, { segments: 64, ...opt });
+
+s.group(
+  'base',
+  {
+    title: 'Weighted foot',
+    note: 'The front keys latch one at a time. The rubber feet sit on the desk plane.',
+  },
+  () => {
+    for (const x of [-1, 1])
+      for (const y of [-1, 1])
+        s.rod(
+          'pad' + x + ':' + y,
+          [4.4 * x, 1 + 5.2 * y, 0],
+          [4.4 * x, 1 + 5.2 * y, 0.37],
+          0.84,
+          dark,
+          { segments: 24 }
+        );
+    const foot = { at: [0, 1, 0], scale: [1, 1.18, 1], segments: 96 };
+    shape(
+      'sole',
+      [
+        [7, 0.31],
+        [7.25, 0.41],
+        [7.34, 0.6],
+        [7.34, 0.8],
+      ],
+      dark,
+      foot
+    );
+    shape(
+      'beading',
+      [
+        [7.28, 0.76],
+        [7.43, 0.82],
+        [7.43, 0.97],
+        [7.36, 1.01],
+      ],
+      gold,
+      foot
+    );
+    shape(
+      'base-shell',
+      [
+        [7.35, 0.97],
+        [7.46, 1.04],
+        [7.44, 1.28],
+        [7.25, 1.61],
+        [6.85, 1.99],
+        [6.37, 2.17],
+        [5.98, baseZ],
+      ],
+      enamel,
+      foot
+    );
+    s.box('panel', [0, keyY, baseZ], [8.65, 2.09, 0.19], deep, { bevel: 0.09 });
+  }
+);
+s.group(
+  'column',
+  {
+    at: [0, hingeY, 0],
+    title: 'Pedestal and pivot',
+    note: 'The column lands under the motor. A lateral pin passes through the two cheeks of its clevis.',
+  },
+  () => {
+    const foot = { scale: [1, 1, 1], at: [0, -0.9, 0] };
+    shape(
+      'socket',
+      [
+        [3.3, 2.16],
+        [3.32, 2.29],
+        [3.21, 2.4],
+        [3.1, 2.43],
+      ],
+      gold,
+      foot
+    );
+    shape(
+      'stem-lower',
+      [
+        [3.13, 2.4],
+        [3.13, 2.54],
+        [2.83, 2.88],
+        [2.43, 3.18],
+        [1.98, 3.78],
+        [1.75, 4.54],
+        [1.61, 5.48],
+        [1.57, 6.32],
+      ],
+      enamel,
+      foot
+    );
+    s.tube(
+      'neck',
+      [
+        [0, -0.9, 6.18],
+        [0, -0.9, 6.61],
+        [0, -0.86, 7.6],
+        [0, -0.61, 9.56],
+        [0, -0.29, 11.4],
+        [0, -0.06, 13.2],
+        [0, 0, 14.3],
+        [0, 0, 15.3],
+      ],
+      [1.57, 1.53, 1.4, 1.23, 1.12, 1.06, 1.12, 1.32],
+      enamel,
+      { segments: 48 }
+    );
+    s.rod('stem-band', [0, -0.9, 6.17], [0, -0.9, 6.45], 1.585, gold, { segments: 48 });
+    disk('joint-band', 1.34, 14.97, 15.35, gold);
+    s.box('knuckle', [0, 0, 16.14], [1.87, 2.18, 2.62], deep, { bevel: 0.31 });
+    for (const sign of [-1, 1]) {
+      const x = sign * 1.21;
+      s.box('cheek' + sign, [x, 0, 16.94], [0.56, 2.58, 2.05], enamel, { bevel: 0.18 });
+      s.rod('cheek-end' + sign, [0.94 * sign, 0, 15.97], [1.49 * sign, 0, 15.97], 1.3, enamel, {
+        segments: 40,
+      });
+      s.rod('pivot' + sign, [0, 0, 15.97], [1.64 * sign, 0, 15.97], 0.88, gold, { segments: 48 });
+      s.rod('pivot-head' + sign, [1.63 * sign, 0, 15.97], [1.74 * sign, 0, 15.97], 0.61, deep, {
+        segments: 40,
+      });
+      s.box('pivot-slot' + sign, [1.75 * sign, 0, 15.97], [0.05, 0.17, 0.83], gold, {
+        turn: [24, 0, 0],
+      });
+    }
+  }
+);
+
+let selected = 1;
+function pressKey(i) {
+  const p = buttonCenter(i);
+  if (i === selected) p[2] -= 0.29;
+  s.pose('key-' + i, { at: p });
+  s.pose('trim-' + i, { material: i === selected ? marker : gold });
+}
+for (let i = 0; i < speeds.length; i++) {
+  const tag = { title: speeds[i], note: 'Select this key to set the rotor.' };
+  s.group('bezel-' + i, { at: buttonCenter(i), ...tag }, () => {
+    disk('well-' + i, 0.86, 0.07, 0.17, dark, { segments: 32 });
+    hoop('trim-' + i, 0.8, 0.16, 0.055, gold, { segments: 36 });
+  });
+  s.group('key-' + i, { ...tag }, () => {
+    shape(
+      'cap-' + i,
+      [
+        [0.68, 0.12],
+        [0.71, 0.19],
+        [0.71, 0.65],
+        [0.64, 0.74],
+        [0.53, 0.77],
+      ],
+      i ? cream : '#d3492c',
+      { segments: 36 }
+    );
+    if (i === 0) s.box('stop-mark', [0, 0, 0.785], [0.45, 0.45, 0.045], cream, { bevel: 0.016 });
+    for (let j = 0; j < i; j++)
+      s.box('stripe' + i + '-' + j, [(j - (i - 1) / 2) * 0.245, 0, 0.785], [0.112, 0.56, 0.045], deep, {
+        bevel: 0.015,
+      });
+  });
+  pressKey(i);
+}
+
+// Curved, pitched, closed foil. The radius and angular width vary independently.
+// Two skins are joined along every edge so the blade has a visible thickness.
+function blade() {
+  const vertices = [],
+    faces = [],
+    nr = 24,
+    nc = 10;
+  const v = (side, i, j) => side * (nr + 1) * (nc + 1) + i * (nc + 1) + j;
+  const quad = (a, b, c, d) => faces.push([a, b, c], [a, c, d]);
+  for (let side = 0; side < 2; side++)
+    for (let i = 0; i <= nr; i++)
+      for (let j = 0; j <= nc; j++) {
+        const t = i / nr,
+          u = (j * 2) / nc - 1;
+        const r = 1.5 + 8.99 * t;
+        const w = 7 + 16 * Math.sin(Math.PI * t) ** 0.54;
+        const a = -12 + 35 * t ** 1.62 + w * u;
+        const z = (0.38 + 0.56 * t) * u + 0.31 * (1 - u * u) + 0.069 * (side ? 1 : -1);
+        vertices.push(polar(r, a, z));
+      }
+  for (let i = 0; i < nr; i++)
+    for (let j = 0; j < nc; j++) {
+      quad(v(1, i, j), v(1, i + 1, j), v(1, i + 1, j + 1), v(1, i, j + 1));
+      quad(v(0, i, j), v(0, i, j + 1), v(0, i + 1, j + 1), v(0, i + 1, j));
+    }
+  const edge = (i, j, k, l) => quad(v(0, i, j), v(0, k, l), v(1, k, l), v(1, i, j));
+  for (let i = 0; i < nr; i++) {
+    edge(i, 0, i + 1, 0);
+    edge(i + 1, nc, i, nc);
+  }
+  for (let j = 0; j < nc; j++) {
+    edge(nr, j, nr, j + 1);
+    edge(0, j + 1, 0, j);
+  }
+  return { vertices, faces };
+}
+const leaf = blade();
+s.group('fan-head', { at: [0, 0, shaftHeight], turn: [90, 0, 0] }, () => {
+  s.group(
+    'motor',
+    {
+      title: 'Motor housing',
+      note: 'Rear vents surround the bearing cover. The front boss carries the fixed guard.',
+    },
+    () => {
+      shape(
+        'motor-can',
+        [
+          [2.67, -9.23],
+          [3.03, -9.08],
+          [3.34, -8.77],
+          [3.54, -8.25],
+          [3.62, -7.4],
+          [3.62, -4.16],
+          [3.46, -3.68],
+          [3.27, -3.39],
+        ],
+        enamel
+      );
+      hoop('motor-rim', 3.61, -7.38, 0.08, gold);
+      hoop('rear-rim', 2.67, -9.19, 0.073, gold);
+      disk('vent-screen', 2.64, -9.27, -9.2, dark);
+      for (let j = 0; j < 22; j++)
+        s.rod(
+          'fin' + j,
+          polar(0.88, (j * 360) / 22, -9.28),
+          polar(2.64, (j * 360) / 22, -9.27),
+          0.099,
+          enamel,
+          { segments: 8 }
+        );
+      disk('back-cap', 1.04, -9.47, -9.25, enamel);
+      hoop('back-trim', 1, -9.46, 0.053, gold);
+      disk('back-screw', 0.42, -9.52, -9.46, gold);
+      s.box('back-slot', [0, 0, -9.532], [0.54, 0.067, 0.04], dark);
+      disk('carrier', 3.43, -3.64, -3.04, deep);
+      disk('boss', 2.12, -3.06, -2.47, gold);
+      disk('bearing', 1.42, -2.5, -2.08, dark);
+    }
+  );
+  s.group(
+    'rotor',
+    {
+      title: 'Five-blade rotor',
+      note: 'The shaft, hub and five pitched blades turn together. Press Stop to watch the rotor coast to rest.',
+    },
+    () => {
+      disk('axle', 0.63, -2.39, -0.79, gold);
+      shape(
+        'hub',
+        [
+          [1.82, -1.22],
+          [2.17, -1.02],
+          [2.2, 0.96],
+          [2.02, 1.33],
+          [1.56, 1.63],
+          [0.8, 1.79],
+        ],
+        deep
+      );
+      hoop('hub-lip', 2.15, 1.02, 0.069, gold);
+      for (let i = 0; i < 5; i++)
+        s.mesh('blade-' + i, leaf.vertices, leaf.faces, vane, {
+          turn: [0, 0, i * 72],
+          crease: 55,
+          tag: 2,
+        });
+    }
+  );
+  s.group(
+    'guard',
+    {
+      title: 'Wire guard',
+      note: 'Two domed cages attach to a rolled rim. Six folded clips secure the guard halves.',
+    },
+    () => {
+      shape(
+        'rim',
+        [
+          [radius, -0.44],
+          [radius + 0.11, -0.34],
+          [radius + 0.11, 0.34],
+          [radius, 0.44],
+          [radius - 0.26, 0.44],
+          [radius - 0.26, -0.44],
+        ],
+        enamel,
+        { closed: true, segments: 112 }
+      );
+      for (const side of [1, -1]) {
+        const front = side > 0;
+        hoop('edge' + side, radius, 0.44 * side, 0.079, gold, { segments: 112 });
+        const path = front
+          ? [
+              [1.93, 3.58],
+              [5, 3.52],
+              [8.5, 3.27],
+              [10.4, 2.89],
+              [11.15, 2.41],
+              [radius, 1.56],
+              [radius, 0.36],
+            ]
+          : [
+              [3.32, 3.31],
+              [5, 3.28],
+              [8.5, 3.07],
+              [10.4, 2.78],
+              [11.15, 2.33],
+              [radius, 1.51],
+              [radius, 0.36],
+            ];
+        for (const [j, idx] of [1, 2, 4].entries()) {
+          const [r, z] = path[idx];
+          hoop('hoop-' + side + '-' + j, r, z * side, j === 2 ? 0.093 : 0.062, front ? wire : gold, {
+            segments: 96,
+          });
+        }
+        for (let j = 0; j < 36; j++) {
+          const a = j * 10 + (front ? 0 : 5);
+          s.tube(
+            'spoke' + side + '-' + j,
+            path.map(([x, z]) => [x, 0, side * z]),
+            j % 6 ? 0.048 : 0.079,
+            front ? wire : gold,
+            { turn: [0, 0, a], segments: 6 }
+          );
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = i * 60;
+        s.box('clip' + i, polar(radius + 0.13, a, 0), [0.21, 0.69, 1.68], gold, {
+          turn: [0, 0, a],
+          bevel: 0.08,
+        });
+        s.rod('pin' + i, polar(radius + 0.22, a, 0), polar(radius + 0.28, a, 0), 0.134, deep);
+      }
+      shape(
+        'medal',
+        [
+          [1.89, 3.38],
+          [2.13, 3.51],
+          [2.18, 3.72],
+          [2.05, 3.88],
+          [1.93, 3.92],
+        ],
+        gold
+      );
+      disk('badge', 1.94, 3.88, 3.97, deep);
+      hoop('badge-line', 1.65, 3.97, 0.033, gold);
+      for (let i = -1; i <= 1; i++)
+        s.tube(
+          'breeze' + i,
+          Array.from({ length: 17 }, (_, j) => {
+            const f = j / 16;
+            return [(f - 0.5) * 2.16 + i * 0.17, i * 0.42 + 0.16 * Math.sin(2 * Math.PI * f), 4];
+          }),
+          0.075,
+          cream,
+          { segments: 8 }
+        );
+    }
+  );
+});
+
+// Integrate a linear ramp analytically, including a change of target mid-ramp.
+let epoch = 0,
+  phase = 11,
+  initial = rpm[selected],
+  duration = 0,
+  liveViewer;
+function readMotor(t) {
+  const age = Math.max(0, t - epoch),
+    end = rpm[selected],
+    ramp = Math.min(age, duration);
+  const speed = duration ? initial + ((end - initial) * ramp) / duration : end;
+  const degrees = phase + 6 * ((ramp * (initial + speed)) / 2 + (age - ramp) * end);
+  return { speed, degrees };
+}
+function chooseSpeed(i, viewer) {
+  const state = readMotor(viewer.time);
+  epoch = viewer.time;
+  phase = state.degrees;
+  initial = state.speed;
+  duration = ((i === 0 ? 0.94 : 0.52) * Math.abs(initial - rpm[i])) / rpm[3] + 0.12;
+  selected = i;
+  speeds.forEach((_, k) => pressKey(k));
+  liveViewer = viewer;
+  viewer.setPlaying(true);
+}
+s.onFrame((t) => {
+  const state = readMotor(t);
+  s.pose('rotor', { turn: [0, 0, -state.degrees % 360] });
+  if (selected === 0 && t >= epoch + duration && liveViewer?.playing) liveViewer.setPlaying(false);
+});
+speeds.forEach((name, i) =>
+  s.action(name, (viewer) => chooseSpeed(i, viewer), { pressed: () => selected === i })
+);
+s.onPick((hit, { viewer }) => {
+  if (!hit || s.isolated) return false;
+  for (let i = 0; i < speeds.length; i++)
+    if (s.inside(hit.part, 'key-' + i) || s.inside(hit.part, 'bezel-' + i)) {
+      viewer.show(null);
+      chooseSpeed(i, viewer);
+      return true;
+    }
+  return false;
+});
+
+s.test('Desk contact and seated pedestal', () => {
+  s.expect(Math.abs(s.bounds('base').lo[2]) < 1e-6, 'Feet above desk');
+  s.expect(s.bounds('socket').lo[2] < s.bounds('base-shell').hi[2], 'Pedestal gap');
+  const lower = s.point('stem-lower'),
+    band = s.point('stem-band');
+  s.expect(Math.hypot(lower[0] - band[0], lower[1] - band[1]) < 1e-6, 'Column collar off center');
+  s.expect(s.bounds('cheek1').hi[2] > s.bounds('motor-can').lo[2], 'Motor gap');
+});
+s.test('Five blades attached to one coaxial rotor', () => {
+  for (let i = 0; i < 5; i++) {
+    const n = s.node('blade-' + i);
+    s.expect(n.parent.id === 'rotor' && n.turn[2] === i * 72, 'Blade spacing');
+    const [x, y, z] = s.point(n.id, n.mesh.vertices[0]);
+    s.expect(Math.hypot(x, z - shaftHeight) < 2.17 && Math.abs(y) < 0.96, 'Root outside hub');
+  }
+  const [x, y, z] = s.point('axle');
+  s.expect(Math.hypot(x, z - shaftHeight) < 1e-6 && y > 0, 'Axle off center');
+});
+s.test('Swept blade volume clears both guard halves at every angle', () => {
+  const bladeIds = s.draws.filter((n) => n.id.startsWith('blade-'));
+  const probes = (parts) =>
+    parts.flatMap((n) =>
+      n.mesh.vertices.map((p) => {
+        const [x, y, z] = s.point(n.id, p);
+        return [Math.hypot(x, z - shaftHeight), Math.abs(y)];
+      })
+    );
+  const sweep = probes(bladeIds),
+    r = Math.max(...sweep.map((p) => p[0])),
+    half = Math.max(...sweep.map((p) => p[1]));
+  const cage = probes(s.draws.filter((n) => s.inside(n, 'guard')));
+  s.expect(
+    cage.every(([radius, axial]) => radius > r + 0.45 || axial > half + 0.45),
+    'Blade reaches guard'
+  );
+  s.expect(s.bounds('bearing').lo[1] > s.bounds('hub').hi[1], 'Hub strikes bearing');
+});
+s.test('All four keys can be pressed from the desk view', () => {
+  const cam = s.camera('desk');
+  speeds.forEach((_, i) => {
+    const p = s.point('key-' + i, [0, 0, 0.77]);
+    const [x, y] = cam.project(p);
+    const hit = s.firstHit(cam.ray(x, y));
+    s.expect(hit && s.inside(hit.part, 'key-' + i), 'Key ' + i + ' obscured');
+  });
+});
+
+}
+</script>
+<script id="runtime">
+(() => {
+  'use strict';
+  const fail = error => {
+    const status = document.getElementById('notice');
+    status.textContent = String(error?.message || error);
+    status.hidden = false;
+    window.html3dError = status.textContent;
+    console.error(error);
+  };
+  window.addEventListener('error', event => fail(event.error || event.message));
+  window.addEventListener('unhandledrejection', event => fail(event.reason));
+// One right-handed coordinate frame for building, drawing, measuring and picking.
+// Columns are contiguous. Points are column vectors. Public rotations use degrees.
+const M = (() => {
+  const DEG = Math.PI / 180;
+  const plus = (a, b) => a.map((x, i) => x + b[i]);
+  const minus = (a, b) => a.map((x, i) => x - b[i]);
+  const times = (v, k) => v.map((x) => x * k);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+  const length = (v) => Math.hypot(...v);
+  const mid = (a, b) => times(plus(a, b), 0.5);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const origin = [0, 0, 0];
+  function requireThat(test, message) {
+    if (!test) throw new Error(message);
+  }
+  function vec(a, name = 'point', n = 3) {
+    requireThat(
+      Array.isArray(a) && a.length === n && a.every(Number.isFinite),
+      name + ' needs ' + n + ' finite numbers'
+    );
+    return a;
+  }
+  function unit(v) {
+    const n = length(v);
+    requireThat(Number.isFinite(n) && n > 1e-14, 'A direction has zero length');
+    return times(v, 1 / n);
+  }
+  function basis(zAxis, hint) {
+    const z = unit(zAxis);
+    const axis = hint || (Math.abs(z[2]) < 0.94 ? [0, 0, 1] : [0, 1, 0]);
+    const x = unit(cross(axis, z));
+    return [x, cross(z, x), z];
+  }
+  function axes(x, y, z, p = origin) {
+    return [...x, 0, ...y, 0, ...z, 0, ...p, 1];
+  }
+  const identity = () => axes([1, 0, 0], [0, 1, 0], [0, 0, 1]);
+  function multiply(a, b) {
+    const out = new Array(16);
+    for (let i = 0; i < 16; ++i) {
+      const row = i % 4,
+        col = i - row;
+      out[i] =
+        a[row] * b[col] + a[row + 4] * b[col + 1] + a[row + 8] * b[col + 2] + a[row + 12] * b[col + 3];
+    }
+    return out;
+  }
+  function transform(a, v, w = 1) {
+    return [0, 1, 2].map((i) => a[i] * v[0] + a[i + 4] * v[1] + a[i + 8] * v[2] + w * a[i + 12]);
+  }
+  function pose(at = origin, turn = origin, scale = 1) {
+    vec(at, 'at');
+    vec(turn, 'turn');
+    const [x, y, z] = turn.map((t) => t * DEG);
+    const factors = typeof scale === 'number' ? [scale, scale, scale] : vec(scale, 'scale');
+    requireThat(
+      factors.every((k) => k > 0 && Number.isFinite(k)),
+      'Scale must be positive'
+    );
+    const c = Math.cos,
+      s = Math.sin;
+    const rx = axes([1, 0, 0], [0, c(x), s(x)], [0, -s(x), c(x)]);
+    const ry = axes([c(y), 0, -s(y)], [0, 1, 0], [s(y), 0, c(y)]);
+    const rz = axes([c(z), s(z), 0], [-s(z), c(z), 0], [0, 0, 1], at);
+    const result = multiply(rz, multiply(ry, rx));
+    for (let j = 0; j < 3; ++j) for (let i = 0; i < 3; ++i) result[j * 4 + i] *= factors[j];
+    return result;
+  }
+  function bounds(points) {
+    const lo = [Infinity, Infinity, Infinity],
+      hi = [-Infinity, -Infinity, -Infinity];
+    for (const v of points)
+      for (let i = 0; i < 3; i++) {
+        lo[i] = Math.min(lo[i], v[i]);
+        hi[i] = Math.max(hi[i], v[i]);
+      }
+    vec(lo, 'bounds');
+    vec(hi, 'bounds');
+    return { lo, hi, center: mid(lo, hi), size: minus(hi, lo), radius: length(minus(hi, lo)) / 2 };
+  }
+  function corners({ lo, hi }) {
+    return Array.from({ length: 8 }, (_, mask) => lo.map((v, j) => (mask & (1 << j) ? hi[j] : v)));
+  }
+  function orient(yaw, pitch, roll = 0) {
+    const a = yaw * DEG,
+      b = pitch * DEG,
+      r = roll * DEG;
+    const right = [Math.cos(a), Math.sin(a), 0];
+    const forward = [-Math.sin(a) * Math.cos(b), Math.cos(a) * Math.cos(b), -Math.sin(b)];
+    const up = cross(right, forward);
+    return {
+      right: plus(times(right, Math.cos(r)), times(up, Math.sin(r))),
+      up: plus(times(up, Math.cos(r)), times(right, -Math.sin(r))),
+      forward,
+    };
+  }
+  // The same rows define the GPU matrix, CSS projection and the inverse ray.
+  function camera(spec, width, height) {
+    const {
+      target,
+      yaw,
+      pitch,
+      distance,
+      roll = 0,
+      fov = 45,
+      span,
+      aspect = width / height,
+      near = distance * 0.001,
+      far = distance * 120,
+    } = spec;
+    vec(target, 'camera target');
+    requireThat(
+      [yaw, pitch, roll, distance, fov, near, far, width, height, aspect].every(Number.isFinite) &&
+        width > 0 &&
+        height > 0 &&
+        aspect > 0 &&
+        distance > 0 &&
+        near > 0 &&
+        far > near &&
+        fov > 0 &&
+        fov < 179,
+      'Invalid camera dimensions, lens or clipping planes'
+    );
+    const ortho = span !== undefined;
+    if (ortho) requireThat(Number.isFinite(span) && span > 0, 'Orthographic span must be positive');
+    const { right, up, forward } = orient(yaw, pitch, roll);
+    const eye = minus(target, times(forward, distance));
+    const ratio = width / height;
+    const compact = spec.compact ?? 1;
+    requireThat(
+      Number.isFinite(compact) && compact > 0 && compact <= 1,
+      'Compact width must be in (0,1]'
+    );
+    const sx = (ortho ? span / 2 : Math.tan((fov * DEG) / 2)) * Math.max(compact, ratio / aspect);
+    const sy = sx / ratio;
+    const row = (v, k, offset = 0) => [...times(v, k), offset - dot(v, eye) * k];
+    const rows = [
+      row(right, 1 / sx),
+      row(up, 1 / sy),
+      ortho
+        ? row(forward, 2 / (far - near), -(far + near) / (far - near))
+        : row(forward, (far + near) / (far - near), (-2 * near * far) / (far - near)),
+      ortho ? [0, 0, 0, 1] : row(forward, 1),
+    ];
+    const matrix = Array.from({ length: 16 }, (_, i) => rows[i % 4][Math.floor(i / 4)]);
+    function project(point) {
+      const v = minus(point, eye),
+        depth = dot(v, forward);
+      const d = ortho ? 1 : depth;
+      return [
+        width * 0.5 * (1 + dot(v, right) / (sx * d)),
+        height * 0.5 * (1 - dot(v, up) / (sy * d)),
+        depth,
+      ];
+    }
+    function ray(px, py) {
+      const offset = plus(
+        times(right, ((2 * px) / width - 1) * sx),
+        times(up, (1 - (2 * py) / height) * sy)
+      );
+      return ortho ? { o: plus(eye, offset), d: forward } : { o: eye, d: unit(plus(forward, offset)) };
+    }
+    function plane(px, py, z = 0) {
+      const { o, d } = ray(px, py);
+      if (Math.abs(d[2]) < 1e-10) return null;
+      const t = (z - o[2]) / d[2];
+      return t < 0 ? null : plus(o, times(d, t));
+    }
+    return {
+      matrix,
+      eye,
+      right,
+      up,
+      forward,
+      ortho,
+      sx,
+      sy,
+      near,
+      far,
+      width,
+      height,
+      project,
+      ray,
+      plane,
+    };
+  }
+  function frame(box, props = {}) {
+    const spec = { target: box.center, yaw: 30, pitch: 26, aspect: 16 / 10, fov: 43, ...props };
+    const { target, yaw, pitch, roll, fov, aspect, padding = 1.17 } = spec;
+    const { right, up, forward } = orient(yaw, pitch, roll);
+    const tan = Math.tan((fov * DEG) / 2);
+    requireThat(Number.isFinite(padding) && padding >= 1, 'Padding must be at least 1');
+    let distance = 0,
+      span = 0;
+    for (const q of corners(box)) {
+      const d = minus(q, target);
+      const edge = Math.max(Math.abs(dot(d, right)), aspect * Math.abs(dot(d, up))) * padding;
+      distance = Math.max(distance, edge / tan - dot(d, forward));
+      span = Math.max(span, edge * 2);
+    }
+    if (spec.span === 'auto') spec.span = span;
+    spec.distance ??= Math.max(box.radius * 1.2, distance);
+    return spec;
+  }
+  function triangleHit(ray, a, b, c) {
+    const e = minus(b, a),
+      f = minus(c, a),
+      h = cross(ray.d, f),
+      det = dot(e, h);
+    if (Math.abs(det) < 1e-12 * length(e) * length(f)) return Infinity;
+    const s = minus(ray.o, a),
+      u = dot(s, h) / det;
+    if (u < -1e-9 || u > 1 + 1e-9) return Infinity;
+    const q = cross(s, e),
+      v = dot(ray.d, q) / det;
+    if (v < -1e-9 || u + v > 1 + 1e-9) return Infinity;
+    const t = dot(f, q) / det;
+    return t >= 0 ? t : Infinity;
+  }
+  function boxHit({ o, d }, { lo, hi }, limit) {
+    let start = 0,
+      end = limit;
+    for (let i = 0; i < 3; ++i) {
+      if (Math.abs(d[i]) < 1e-14) {
+        if (o[i] < lo[i] || o[i] > hi[i]) return false;
+      } else {
+        const a = (lo[i] - o[i]) / d[i],
+          b = (hi[i] - o[i]) / d[i];
+        start = Math.max(start, Math.min(a, b));
+        end = Math.min(end, Math.max(a, b));
+        if (start > end) return false;
+      }
+    }
+    return true;
+  }
+  return {
+    DEG,
+    plus,
+    minus,
+    times,
+    mid,
+    dot,
+    cross,
+    length,
+    unit,
+    vec,
+    requireThat,
+    clamp,
+    basis,
+    axes,
+    identity,
+    multiply,
+    transform,
+    pose,
+    bounds,
+    corners,
+    orient,
+    camera,
+    frame,
+    triangleHit,
+    boxHit,
+  };
+})();
+
+// Indexed construction meshes retain shared edges. GPU vertices split only at hard creases.
+const Geometry = (() => {
+  const { plus, minus, times, length, dot, cross, unit, vec, basis, requireThat: ok } = M;
+  const TAU = Math.PI * 2;
+  function count(n) {
+    ok(Number.isInteger(n) && n >= 3, 'A radial section needs at least three segments');
+    return n;
+  }
+  function positive(x, name = 'Dimension') {
+    ok(Number.isFinite(x) && x > 0, name + ' must be positive');
+    return x;
+  }
+  function fan(faces, ring) {
+    for (let i = 2; i < ring.length; i++) faces.push([ring[0], ring[i - 1], ring[i]]);
+  }
+  function bridge(faces, lower, upper) {
+    const n = Math.max(lower.length, upper.length);
+    for (let j = 0; j < n; ++j) {
+      const k = (j + 1) % n;
+      if (lower.length === 1) faces.push([lower[0], upper[k], upper[j]]);
+      else if (upper.length === 1) faces.push([lower[j], lower[k], upper[0]]);
+      else fan(faces, [lower[j], lower[k], upper[k], upper[j]]);
+    }
+  }
+  function box(size, bevel = 0) {
+    const h = vec(size, 'box size').map((x) => positive(x) / 2);
+    ok(
+      bevel >= 0 && Number.isFinite(bevel) && bevel < Math.min(...h),
+      'Bevel must fit inside every half extent'
+    );
+    const vertices = [],
+      faces = [],
+      signs = [-1, 1];
+    const inner = h.map((x) => x - bevel);
+    for (const u of signs)
+      for (const v of signs)
+        for (const w of signs) {
+          const corner = [u, v, w];
+          for (let axis = 0; axis < (bevel ? 3 : 1); ++axis)
+            vertices.push(corner.map((x, i) => x * (i === axis ? h[i] : inner[i])));
+        }
+    // The support planes cut six broad faces, twelve edge strips and eight corner facets.
+    for (let a = -1; a <= 1; a++)
+      for (let b = -1; b <= 1; b++)
+        for (let c = -1; c <= 1; c++) {
+          const n = [a, b, c],
+            dim = dot(n, n);
+          if (!dim || (!bevel && dim !== 1)) continue;
+          const peak = dot(n.map(Math.abs), inner) + bevel;
+          const ids = vertices
+            .map((_, i) => i)
+            .filter((i) => Math.abs(dot(n, vertices[i]) - peak) < 1e-10 * Math.max(...h));
+          const center = times(
+            ids.reduce((sum, i) => plus(sum, vertices[i]), [0, 0, 0]),
+            1 / ids.length
+          );
+          const [x, y] = basis(n);
+          function angle(i) {
+            const d = minus(vertices[i], center);
+            return Math.atan2(dot(d, y), dot(d, x));
+          }
+          fan(
+            faces,
+            ids.sort((i, j) => angle(i) - angle(j))
+          );
+        }
+    return { vertices, faces };
+  }
+  function lathe(profile, segments = 32, closed = false) {
+    count(segments);
+    ok(profile.length >= (closed ? 3 : 2), 'Too few lathe rings');
+    const vertices = [],
+      faces = [];
+    const rings = profile.map((step, i) => {
+      const [r, z] = vec(step, '[radius, height]', 2);
+      ok(
+        r > 0 || (r === 0 && !closed && (i === 0 || i === profile.length - 1)),
+        'Only an end pole can have zero radius'
+      );
+      if (!r) return [vertices.push([0, 0, z]) - 1];
+      return Array.from({ length: segments }, (_, j) => {
+        const a = (TAU * j) / segments;
+        return vertices.push([r * Math.cos(a), r * Math.sin(a), z]) - 1;
+      });
+    });
+    for (let i = 1; i < rings.length; i++) bridge(faces, rings[i - 1], rings[i]);
+    if (closed) bridge(faces, rings.at(-1), rings[0]);
+    else {
+      fan(faces, [...rings[0]].reverse());
+      fan(faces, rings.at(-1));
+    }
+    return { vertices, faces };
+  }
+  function sphere(segments = 24, rows = 12) {
+    count(rows);
+    const p = Array.from({ length: rows + 1 }, (_, i) => {
+      const a = (Math.PI * i) / rows;
+      return [i === 0 || i === rows ? 0 : Math.sin(a), -Math.cos(a)];
+    });
+    return lathe(p, segments);
+  }
+  function ring(radius, tube, segments = 48, sides = 10) {
+    ok(positive(tube) < positive(radius), 'Ring radius must exceed its tube radius');
+    const p = Array.from({ length: count(sides) }, (_, i) => {
+      const a = (TAU * i) / sides;
+      return [radius + tube * Math.cos(a), tube * Math.sin(a)];
+    });
+    return lathe(p, segments, true);
+  }
+  function sweep(points, radii, segments = 10) {
+    count(segments);
+    ok(points.length >= 2, 'A path needs at least two points');
+    points.forEach((p) => vec(p));
+    const widths = Array.isArray(radii) ? radii : points.map(() => radii);
+    ok(widths.length === points.length, 'Provide one radius per path point');
+    const legs = points.slice(1).map((p, i) => unit(minus(p, points[i])));
+    const vertices = [],
+      faces = [];
+    let [x] = basis(legs[0]),
+      prev = legs[0];
+    const rings = points.map((p, i) => {
+      const r = positive(widths[i], 'Tube radius');
+      const tangent =
+        i === 0 ? legs[0] : i === legs.length ? legs.at(-1) : unit(plus(legs[i - 1], legs[i]));
+      // Parallel transport avoids arbitrary frame flips when a cable becomes vertical.
+      const bend = cross(prev, tangent),
+        cos = dot(prev, tangent);
+      ok(cos > -0.999999, 'Split a path at a reversal');
+      x = unit(plus(plus(x, cross(bend, x)), times(cross(bend, cross(bend, x)), 1 / (1 + cos))));
+      const y = unit(cross(tangent, x));
+      prev = tangent;
+      return Array.from({ length: segments }, (_, j) => {
+        const a = (TAU * j) / segments;
+        return vertices.push(plus(p, plus(times(x, r * Math.cos(a)), times(y, r * Math.sin(a))))) - 1;
+      });
+    });
+    fan(faces, [...rings[0]].reverse());
+    for (let i = 1; i < rings.length; i++) bridge(faces, rings[i - 1], rings[i]);
+    fan(faces, rings.at(-1));
+    return { vertices, faces };
+  }
+  // Ear clipping for one simple outline. Holes require a custom mesh.
+  function extrude(outline, bottom, top) {
+    ok(Number.isFinite(bottom) && top > bottom && outline.length >= 3, 'Invalid extrusion');
+    const p = outline.map((q) => vec(q, 'outline point', 2)),
+      n = p.length;
+    function turn(a, b, c) {
+      return (p[b][0] - p[a][0]) * (p[c][1] - p[a][1]) - (p[b][1] - p[a][1]) * (p[c][0] - p[a][0]);
+    }
+    const area = p.slice(2).reduce((v, _, i) => v + turn(0, i + 1, i + 2), 0);
+    if (area < 0) p.reverse();
+    const eps = 1e-11 * Math.abs(area);
+    ok(Math.abs(area) > 0, 'Extrusion has no signed area');
+    for (let j = 0; j < n; ++j) {
+      const b = (j + 1) % n;
+      ok(Math.abs(turn(j, b, (j + 2) % n)) > eps, 'Remove duplicate or collinear outline points');
+      for (let k = j + 2; k < n; ++k) {
+        const d = (k + 1) % n;
+        if (d === j) continue;
+        const crosses = turn(j, b, k) * turn(j, b, d) <= 0 && turn(k, d, j) * turn(k, d, b) <= 0;
+        const separate = [0, 1].some(
+          (i) =>
+            Math.max(p[j][i], p[b][i]) < Math.min(p[k][i], p[d][i]) ||
+            Math.max(p[k][i], p[d][i]) < Math.min(p[j][i], p[b][i])
+        );
+        ok(!crosses || separate, 'Self-intersecting outline');
+      }
+    }
+    const vertices = [bottom, top].flatMap((z) => p.map(([x, y]) => [x, y, z]));
+    const ids = p.map((_, i) => i),
+      faces = [];
+    bridge(
+      faces,
+      ids,
+      ids.map((i) => i + n)
+    );
+    while (ids.length > 2) {
+      let cut = false;
+      for (let i = 0; i < ids.length; i++) {
+        const a = ids.at(i - 1),
+          b = ids[i],
+          c = ids[(i + 1) % ids.length];
+        if (turn(a, b, c) <= eps) continue;
+        const inside = ids.some(
+          (j) =>
+            j !== a &&
+            j !== b &&
+            j !== c &&
+            turn(a, b, j) >= -eps &&
+            turn(b, c, j) >= -eps &&
+            turn(c, a, j) >= -eps
+        );
+        if (inside) continue;
+        faces.push([c, b, a], [a + n, b + n, c + n]);
+        ids.splice(i, 1);
+        cut = true;
+        break;
+      }
+      ok(cut, 'Unable to triangulate the outline');
+    }
+    return { vertices, faces };
+  }
+  // Verify oriented edges and each connected shell before splitting render normals.
+  function prepare(shape, { open = false, crease = 0 } = {}) {
+    const vertices = shape.vertices.map((v) => vec(v).slice()),
+      faces = shape.faces.map((f) => f.slice());
+    ok(faces.length > 0, 'Mesh needs triangles');
+    ok(
+      Number.isFinite(crease) && crease >= 0 && crease <= 180,
+      'Crease angle must be 0 to 180 degrees'
+    );
+    const edges = new Map(),
+      incident = vertices.map(() => []),
+      neighbors = faces.map(() => []);
+    for (const [i, f] of faces.entries()) {
+      ok(
+        f.length === 3 && f.every((j) => Number.isInteger(j) && j >= 0 && j < vertices.length),
+        'Invalid triangle index'
+      );
+      const [a, b, c] = f.map((j) => vertices[j]);
+      const u = minus(b, a),
+        v = minus(c, a);
+      ok(length(cross(u, v)) > 1e-11 * length(u) * length(v), 'Degenerate triangle ' + i);
+      for (let k = 0; k < 3; k++) {
+        const j = f[k],
+          end = f[(k + 1) % 3],
+          key = Math.min(j, end) * vertices.length + Math.max(j, end);
+        incident[j].push(i);
+        const old = edges.get(key);
+        if (!old) edges.set(key, { from: j, face: i, paired: false });
+        else {
+          ok(
+            !old.paired && old.from === end,
+            'Non-manifold edge or inconsistent winding at triangle ' + i
+          );
+          old.paired = true;
+          neighbors[i].push(old.face);
+          neighbors[old.face].push(i);
+        }
+      }
+    }
+    ok(
+      incident.every((f) => f.length),
+      'Remove unreferenced vertices'
+    );
+    if (!open) {
+      for (const e of edges.values()) ok(e.paired, 'Open boundary on a solid at triangle ' + e.face);
+      const seen = new Set();
+      for (let start = 0; start < faces.length; start++) {
+        if (seen.has(start)) continue;
+        const pending = [start],
+          component = [],
+          ref = vertices[faces[start][0]];
+        let volume = 0;
+        while (pending.length) {
+          const i = pending.pop();
+          if (seen.has(i)) continue;
+          seen.add(i);
+          component.push(i);
+          const [a, b, c] = faces[i].map((j) => minus(vertices[j], ref));
+          volume += dot(a, cross(b, c));
+          for (const j of neighbors[i]) if (!seen.has(j)) pending.push(j);
+        }
+        ok(Number.isFinite(volume) && volume !== 0, 'Closed component has no volume');
+        if (volume < 0) for (const i of component) faces[i].reverse();
+      }
+    }
+    const normals = faces.map(([a, b, c]) =>
+      unit(cross(minus(vertices[b], vertices[a]), minus(vertices[c], vertices[a])))
+    );
+    const data = [],
+      indexes = [],
+      packed = vertices.map(() => new Map()),
+      limit = Math.cos(crease * M.DEG) - 1e-9;
+    // Reuse vertices on a face or a smooth patch. Area-independent weights protect small bevels.
+    for (const [i, f] of faces.entries())
+      for (const j of f) {
+        const n = normals[i];
+        const refs = incident[j].filter((k) => dot(n, normals[k]) >= limit);
+        const key = refs.join(',');
+        if (!packed[j].has(key)) {
+          const total = refs.reduce((v, k) => plus(v, normals[k]), [0, 0, 0]);
+          packed[j].set(key, data.length / 6);
+          data.push(...vertices[j], ...(length(total) > 1e-8 ? unit(total) : n));
+        }
+        indexes.push(packed[j].get(key));
+      }
+    const packedData = new Float32Array(data);
+    ok(packedData.every(Number.isFinite), 'Mesh is outside float32 range');
+    // Float32 conversion can merge nearby positions on large coordinates.
+    const rounded = vertices.map((v) => v.map(Math.fround));
+    for (const [i, j, k] of faces) {
+      const u = minus(rounded[j], rounded[i]),
+        v = minus(rounded[k], rounded[i]);
+      ok(
+        length(cross(u, v)) > 0,
+        'Triangle collapsed in float32. Move geometry nearer the local origin.'
+      );
+    }
+    return {
+      vertices,
+      faces,
+      open,
+      bounds: M.bounds(vertices),
+      data: packedData,
+      indices: new Uint32Array(indexes),
+    };
+  }
+  return { box, lathe, sphere, ring, sweep, extrude, prepare, positive };
+})();
+
+// Analytic visibility of a convex planar region. Clip each potential blocker against
+// the rays through the perimeter, the receiver plane and the near clipping plane.
+function regionVisibility(scene, cam, points, { ignore = [], gap = 0 } = {}) {
+  const { unit, minus, plus, times, dot, cross, length, transform, requireThat: ok } = M;
+  scene.update();
+  ok(Array.isArray(points) && points.length >= 3, 'A protected region needs at least three corners');
+  points.forEach((p) => M.vec(p));
+  ignore.forEach((id) => scene.node(id));
+  ok(Number.isFinite(gap) && gap >= 0, 'Receiver tolerance must be nonnegative');
+  const center = times(
+    points.reduce((sum, p) => plus(sum, p), [0, 0, 0]),
+    1 / points.length
+  );
+  const eps = Math.max(1e-13, M.bounds(points).radius * 1e-9);
+  const corners = points.map((p) => cam.project(p));
+  const inFrame = corners.every(
+    ([x, y, z]) =>
+      x >= 0 && x <= cam.width && y >= 0 && y <= cam.height && z >= cam.near && z <= cam.far
+  );
+  const start = points[0];
+  let normal = unit(cross(minus(points[1], start), minus(points[2], start)));
+  const facing = dot(normal, cam.ortho ? times(cam.forward, -1) : unit(minus(cam.eye, start)));
+  ok(Math.abs(facing) > 1e-8, 'The protected region is edge-on');
+  if (facing < 0) normal = times(normal, -1);
+  ok(
+    points.every((p) => Math.abs(dot(normal, minus(p, start))) < eps),
+    'The protected region must be planar'
+  );
+  const planes = [
+    [normal, dot(normal, start) + gap + eps],
+    [cam.forward, dot(cam.forward, cam.eye) + cam.near],
+    [times(cam.forward, -1), -dot(cam.forward, cam.eye) - cam.far],
+  ];
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i],
+      b = points[(i + 1) % points.length];
+    const edge = minus(b, a);
+    let side = unit(cross(edge, cam.ortho ? cam.forward : minus(cam.eye, a)));
+    if (dot(side, minus(center, a)) < 0) side = times(side, -1);
+    ok(
+      points.every((p) => dot(side, minus(p, a)) >= -eps),
+      'Provide a convex outline in boundary order'
+    );
+    planes.push([side, dot(side, a) + eps]);
+  }
+  function reachesBoundary(poly) {
+    for (const [n, w] of planes) {
+      const next = [];
+      let prev = poly.at(-1),
+        from = dot(n, prev) - w;
+      for (const p of poly) {
+        const to = dot(n, p) - w;
+        if (from >= 0 !== to >= 0) next.push(plus(prev, times(minus(p, prev), from / (from - to))));
+        if (to >= 0) next.push(p);
+        from = to;
+        prev = p;
+      }
+      if (next.length < 3) return false;
+      poly = next;
+    }
+    return poly
+      .slice(2)
+      .some((p, i) => length(cross(minus(poly[i + 1], poly[0]), minus(p, poly[0]))) > eps * eps);
+  }
+  const blockers = [];
+  for (const n of scene.draws) {
+    if (!n.shown || ignore.some((id) => scene.inside(n, id))) continue;
+    const { lo, hi } = n.box;
+    const outside = planes.some(
+      ([p, w]) =>
+        dot(
+          p,
+          hi.map((v, i) => (p[i] >= 0 ? v : lo[i]))
+        ) < w
+    );
+    if (outside) continue;
+    const positions = n.mesh.vertices.map((p) => transform(n.world, p));
+    if (n.mesh.faces.some((face) => reachesBoundary(face.map((i) => positions[i]))))
+      blockers.push(n.id);
+  }
+  return { inFrame, blockers, clear: inFrame && !blockers.length };
+}
+
+// A scene is ordinary, editable JavaScript. Only the viewer touches the DOM or WebGL.
+function createScene(author) {
+  const { plus, minus, times, unit, vec, requireThat: ok, transform, multiply, pose } = M;
+  const G = Geometry;
+  const config = {
+    title: 'Spatial study',
+    eyebrow: '',
+    description: '',
+    accent: '#ffbb68',
+    sky: '#25323e',
+    horizon: '#0d131c',
+    sun: [-4, -4, 7],
+    light: '#fff1db',
+    ambient: 0.48,
+    intensity: 1.08,
+    shadows: 1536,
+    exposure: 1,
+    ui: true,
+    playing: true,
+  };
+  const nodes = new Map(),
+    cache = new Map(),
+    views = [],
+    checks = [],
+    actions = [],
+    labels = [],
+    draws = [];
+  const hooks = {};
+  let parent = null,
+    revision = 0,
+    last = -1,
+    seed = 1,
+    solo = null;
+  const origin = [0, 0, 0];
+  function color(hex) {
+    ok(/^#[a-f0-9]{6}$/i.test(hex), 'Expected a six-digit hex color, got ' + hex);
+    return hex
+      .slice(1)
+      .match(/../g)
+      .map((x) => parseInt(x, 16) / 255);
+  }
+  function finish(m) {
+    const opts = typeof m === 'string' ? { color: m } : m;
+    const result = { metal: 0, roughness: 0.55, emit: 0, grain: 0, pattern: 'plain', ...opts };
+    result.rgb = color(result.color);
+    ok(['plain', 'stone', 'wood', 'brushed'].includes(result.pattern), 'Unknown surface pattern');
+    for (const k of ['roughness', 'metal', 'grain']) {
+      const v = result[k];
+      ok(Number.isFinite(v) && v >= 0 && v <= 1, k + ' must lie between zero and one');
+    }
+    ok(Number.isFinite(result.emit) && result.emit >= 0, 'Invalid emission strength');
+    return result;
+  }
+  function node(id) {
+    const n = nodes.get(id);
+    ok(n, 'Unknown part ' + id);
+    return n;
+  }
+  function local(n) {
+    if (!n.axis) return pose(n.at, n.turn, n.scale);
+    const tilt = M.axes(...M.basis(n.axis, n.hint));
+    return multiply(multiply(pose(n.at, n.turn), tilt), pose(origin, origin, n.scale));
+  }
+  function add(id, opts, mesh, mat) {
+    ok(typeof id === 'string' && id.trim() && !nodes.has(id), 'Missing or duplicate ID ' + id);
+    const n = {
+      id,
+      parent,
+      mesh,
+      mat: mesh ? finish(mat) : null,
+      at: opts.at ?? origin,
+      turn: opts.turn ?? origin,
+      scale: opts.scale ?? 1,
+      axis: opts.axis,
+      hint: opts.hint,
+      visible: opts.visible ?? true,
+      cast: opts.cast ?? true,
+      title: opts.title,
+      note: opts.note,
+      pick: opts.pick ?? true,
+      tag: opts.tag ?? 0,
+    };
+    ok(
+      Number.isFinite(n.tag) && typeof n.cast === 'boolean',
+      'Invalid tag or shadow setting for ' + id
+    );
+    n.local = local(n);
+    nodes.set(id, n);
+    if (mesh) draws.push(n);
+    revision++;
+    return n;
+  }
+  function make(id, type, args, factory, options, mat, defaultCrease = 0) {
+    try {
+      const crease = options.crease ?? defaultCrease,
+        open = !!options.open;
+      const key = type && JSON.stringify([type, args, crease, open]);
+      let mesh = key && cache.get(key);
+      if (!mesh) {
+        mesh = G.prepare(factory(), { crease, open });
+        if (key) cache.set(key, mesh);
+      }
+      return add(id, options, mesh, mat);
+    } catch (e) {
+      throw new Error('Part "' + id + '": ' + e.message);
+    }
+  }
+  function update() {
+    if (last === revision) return;
+    for (const n of nodes.values()) {
+      n.world = n.parent ? multiply(n.parent.world, n.local) : n.local;
+      n.shown = n.visible && (!n.parent || n.parent.shown);
+      if (n.mesh && solo && !inside(n, solo)) n.shown = false;
+      if (n.mesh) n.box = M.bounds(M.corners(n.mesh.bounds).map((p) => transform(n.world, p)));
+    }
+    last = revision;
+  }
+  function inside(n, id) {
+    for (; n; n = n.parent) if (n.id === id) return true;
+    return false;
+  }
+  function cornersOf(id, tight = true) {
+    update();
+    if (id !== undefined) node(id);
+    const parts = draws.filter((n) => (id === undefined ? n.shown : inside(n, id)));
+    return parts.flatMap((n) =>
+      tight ? n.mesh.vertices.map((p) => transform(n.world, p)) : M.corners(n.box)
+    );
+  }
+  function firstHit(ray, filter = () => true, min = 0, max = Infinity) {
+    update();
+    const r = { o: vec(ray.o), d: unit(vec(ray.d)) };
+    let nearest = null;
+    for (const n of draws) {
+      if (!n.shown || !filter(n) || !M.boxHit(r, n.box, max)) continue;
+      const vertices = n.mesh.vertices.map((p) => transform(n.world, p));
+      for (const [i, j, k] of n.mesh.faces) {
+        const t = M.triangleHit(r, vertices[i], vertices[j], vertices[k]);
+        if (t >= min && t < max) {
+          max = t;
+          nearest = { id: n.id, t, point: plus(r.o, times(r.d, t)), part: n };
+        }
+      }
+    }
+    return nearest;
+  }
+  function visibleFrom(cam, point, ignore = []) {
+    const [u, v, z] = cam.project(point);
+    if (z < cam.near || z > cam.far || u < 0 || v < 0 || u > cam.width || v > cam.height) return false;
+    const ray = cam.ray(u, v),
+      d = M.dot(ray.d, cam.forward);
+    return !firstHit(
+      ray,
+      (n) => !ignore.some((id) => inside(n, id)),
+      cam.near / d,
+      (z - cam.near * 0.001) / d
+    );
+  }
+  function change(id, delta) {
+    const n = node(id);
+    for (const k of ['at', 'turn', 'scale', 'visible']) if (delta[k] !== undefined) n[k] = delta[k];
+    if (delta.material !== undefined) {
+      ok(n.mesh, 'Change materials on a mesh rather than a group');
+      n.mat = finish(delta.material);
+    }
+    n.local = local(n);
+    revision++;
+  }
+  const s = {
+    math: M,
+    config,
+    nodes,
+    draws,
+    views,
+    actions,
+    labels,
+    hooks,
+    checks,
+    get revision() {
+      return revision;
+    },
+    get isolated() {
+      return solo;
+    },
+    isolate(id = null) {
+      if (id !== null) node(id);
+      solo = id;
+      revision++;
+    },
+    set(values) {
+      Object.assign(config, values);
+    },
+    seed(value) {
+      ok(Number.isInteger(value), 'Seed must be an integer');
+      seed = value >>> 0;
+    },
+    random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    },
+    view(id, label, camera = {}) {
+      ok(id && !views.some((v) => v.id === id), 'Missing or duplicate view ' + id);
+      views.push({ id, label, spec: camera });
+    },
+    group(id, options, fn) {
+      if (typeof options === 'function') {
+        fn = options;
+        options = {};
+      }
+      const prev = parent;
+      parent = add(id, options, null, null);
+      try {
+        fn();
+      } finally {
+        parent = prev;
+      }
+    },
+    box(id, at, size, mat, opts = {}) {
+      const bevel = opts.bevel ?? 0;
+      return make(id, 'box', [size, bevel], () => G.box(size, bevel), { ...opts, at }, mat);
+    },
+    beam(id, a, b, width, depth, mat, opts = {}) {
+      const d = minus(vec(b), vec(a));
+      return s.box(id, M.mid(a, b), [width, depth, M.length(d)], mat, { ...opts, axis: d });
+    },
+    lathe(id, at, profile, mat, opts = {}) {
+      const { segments = 32, closed = false } = opts;
+      return make(
+        id,
+        'lathe',
+        [profile, segments, closed],
+        () => G.lathe(profile, segments, closed),
+        { ...opts, at },
+        mat,
+        50
+      );
+    },
+    rod(id, a, b, r, mat, opts = {}) {
+      const d = minus(vec(b), vec(a)),
+        half = M.length(d) / 2;
+      return s.lathe(
+        id,
+        M.mid(a, b),
+        [
+          [r, -half],
+          [opts.end ?? r, half],
+        ],
+        mat,
+        { segments: 16, ...opts, axis: d }
+      );
+    },
+    sphere(id, at, r, mat, opts = {}) {
+      const { segments = 24, rows = 12 } = opts;
+      return make(
+        id,
+        'sphere',
+        [segments, rows],
+        () => G.sphere(segments, rows),
+        { ...opts, at, scale: r },
+        mat,
+        90
+      );
+    },
+    ring(id, at, radius, tube, mat, opts = {}) {
+      const { segments = 48, sides = 10 } = opts;
+      return make(
+        id,
+        'ring',
+        [radius, tube, segments, sides],
+        () => G.ring(radius, tube, segments, sides),
+        { ...opts, at },
+        mat,
+        90
+      );
+    },
+    tube(id, points, radii, mat, opts = {}) {
+      return make(id, null, [], () => G.sweep(points, radii, opts.segments), opts, mat, 62);
+    },
+    extrude(id, points, bottom, top, mat, opts = {}) {
+      return make(id, 'prism', [points, bottom, top], () => G.extrude(points, bottom, top), opts, mat);
+    },
+    mesh(id, vertices, faces, mat, opts = {}) {
+      return make(id, null, [], () => ({ vertices, faces }), opts, mat);
+    },
+    pose: change,
+    update,
+    node,
+    inside,
+    firstHit,
+    visibleFrom,
+    region(cam, polygon, opts) {
+      return regionVisibility(s, cam, polygon, opts);
+    },
+    bounds(id) {
+      return M.bounds(cornersOf(id));
+    },
+    point(id, local = origin) {
+      update();
+      return transform(node(id).world, vec(local));
+    },
+    label(id, local, text, opts = {}) {
+      labels.push({ id, local: vec(local), text, ...opts });
+    },
+    onFrame(fn) {
+      hooks.frame = fn;
+    },
+    onPick(fn) {
+      hooks.pick = fn;
+    },
+    onKey(fn) {
+      hooks.key = fn;
+    },
+    action(label, run, options = {}) {
+      actions.push({ label, run, pressed: options.pressed });
+    },
+    test(label, run) {
+      checks.push({ label, run });
+    },
+    expect: ok,
+    color,
+    animate(seconds, delta) {
+      hooks.frame?.(seconds, delta);
+      update();
+    },
+  };
+  author(s);
+  ok(draws.length, 'The scene contains no meshes');
+  for (const k of ['sky', 'horizon', 'accent', 'light']) color(config[k]);
+  unit(vec(config.sun, 'sun'));
+  for (const k of ['ambient', 'intensity', 'exposure'])
+    ok(Number.isFinite(config[k]) && config[k] >= 0, 'Invalid ' + k);
+  ok(
+    Number.isInteger(config.shadows) && config.shadows >= 0,
+    'Shadow map size must be a nonnegative integer'
+  );
+  s.animate(0, 0);
+  s.initial = M.bounds(cornersOf(undefined, false));
+  if (!views.length) s.view('home', 'Overview');
+  for (const v of views) {
+    v.spec = M.frame(s.initial, v.spec);
+    M.camera(v.spec, 1600, 1000);
+  }
+  for (const l of labels) node(l.id);
+  s.camera = (id = views[0].id, width = 1600, height = 1000) => {
+    const v = views.find((v) => v.id === id);
+    ok(v, 'Unknown view ' + id);
+    return M.camera(v.spec, width, height);
+  };
+  return s;
+}
+
+// WebGL 2 renderer. The mesh record used by the CPU is also the source for both GPU passes.
+function createRenderer(canvas, scene) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: true });
+  if (!gl) throw new Error('This scene needs a WebGL 2 browser with graphics acceleration enabled.');
+  const cfg = scene.config;
+  const header = '#version 300 es\nprecision highp float;\nprecision highp int;\n';
+  function program(vertex, fragment) {
+    const p = gl.createProgram();
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, vertex],
+      [gl.FRAGMENT_SHADER, fragment],
+    ]) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, header + source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+        throw new Error(gl.getShaderInfoLog(shader));
+      gl.attachShader(p, shader);
+      gl.deleteShader(shader);
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const loc = new Map();
+    function slot(name) {
+      if (!loc.has(name)) loc.set(name, gl.getUniformLocation(p, name));
+      return loc.get(name);
+    }
+    return {
+      use() {
+        gl.useProgram(p);
+        return this;
+      },
+      mat(k, v) {
+        gl.uniformMatrix4fv(slot(k), false, v);
+      },
+      num(k, v) {
+        gl.uniform1f(slot(k), v);
+      },
+      vec(k, v) {
+        gl.uniform3fv(slot(k), v);
+      },
+      sampler(k, t, i) {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.uniform1i(slot(k), i);
+      },
+    };
+  }
+  const shadowShader = program(
+    `
+    layout(location=0) in vec3 position;
+    layout(location=2) in mat4 model;
+    uniform mat4 sunMatrix;
+    void main(){ gl_Position=sunMatrix*model*vec4(position,1.); }
+  `,
+    'void main(){}'
+  );
+  const litShader = program(
+    `
+    layout(location=0) in vec3 position;
+    layout(location=1) in vec3 normal;
+    layout(location=2) in mat4 model;
+    layout(location=6) in vec4 colorRough;
+    layout(location=7) in vec4 response;
+    layout(location=8) in float tag;
+    uniform mat4 projection;
+    out vec3 world,n,local;
+    flat out vec4 paint,surface;
+    flat out float region;
+    void main(){
+      local=position;
+      world=(model*vec4(position,1.)).xyz;
+      n=transpose(inverse(mat3(model)))*normal;
+      paint=colorRough;surface=response;region=tag;
+      gl_Position=projection*vec4(world,1.);
+    }
+  `,
+    `
+    uniform vec3 eye,sun,solar,forward;
+    uniform highp sampler2D sunDepth;
+    uniform mat4 sunMatrix;
+    uniform float ambient,intensity,exposure,shadowStep,clay,seconds,parallel;
+    in vec3 world,n,local;
+    flat in vec4 paint,surface;
+    flat in float region;
+    out vec4 pixel;
+    float hash(vec3 p) {
+      p=fract(p*.1031);p+=dot(p,p.yzx+33.33);
+      return fract((p.x+p.y)*p.z);
+    }
+    float noise(vec3 p) {
+      vec3 a=floor(p),u=fract(p);
+      u=u*u*(3.-2.*u);
+      return mix(mix(mix(hash(a),hash(a+vec3(1,0,0)),u.x),
+                     mix(hash(a+vec3(0,1,0)),hash(a+vec3(1,1,0)),u.x),u.y),
+                 mix(mix(hash(a+vec3(0,0,1)),hash(a+vec3(1,0,1)),u.x),
+                     mix(hash(a+vec3(0,1,1)),hash(a+vec3(1,1,1)),u.x),u.y),u.z);
+    }
+    float shadow(vec3 q,float tilt) {
+      if(shadowStep==0.)return 1.;
+      vec3 st=(sunMatrix*vec4(q,1.)).xyz*.5+.5;
+      if(any(lessThan(st,vec3(0.)))||any(greaterThan(st,vec3(1.))))return 1.;
+      float z=st.z-shadowStep*(.15+.83*tilt);
+      float coverage=0.;
+      for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+        vec2 uv=st.xy+vec2(i,j)*shadowStep;
+        coverage+=step(z,texture(sunDepth,uv).r);
+      }
+      return coverage/9.;
+    }
+    vec3 film(vec3 c){
+      c=max(vec3(0.),c*exposure);
+      return pow(clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.),vec3(1./2.2));
+    }
+    void detail(inout vec3 color,inout vec3 N,inout float roughness,inout float emission) {
+      ${cfg.surface || ''}
+    }
+    void main(){
+      vec3 N=normalize(n)*(gl_FrontFacing?1.:-1.);
+      vec3 V=normalize(mix(eye-world,-forward,parallel));
+      vec3 color=paint.rgb;
+      float rough=paint.a,metal=surface.x,emit=surface.y;
+      if(clay>.5) {
+        color=vec3(.71,.70,.67);rough=.91;metal=0.;emit=0.;
+      } else {
+        if(surface.z>.001) {
+          vec3 uv=local;
+          if(surface.w>1.5) uv*=vec3(.42,7.,9.);
+          float pattern=noise(uv*5.27)*.59+noise(uv*21.)*.28+noise(uv*92.)*.13;
+          if(surface.w>2.5)pattern=.4+.23*sin(uv.y*227.+pattern*6.);
+          else if(surface.w>1.5)pattern=.47*pattern+.24+.21*sin(uv.y*8.+pattern*14.);
+          color*=1.+surface.z*1.3*(pattern-.5);
+          rough+=surface.z*.42*(pattern-.5);
+        }
+        detail(color,N,rough,emit);
+        N=normalize(N);
+      }
+      color=pow(max(color,vec3(0.)),vec3(2.2));
+      rough=clamp(rough,.09,1.);
+      float NL=clamp(dot(N,sun),0.,1.), NV=clamp(dot(N,V),.001,1.);
+      float vis=shadow(world,1.-NL);
+      vec3 H=normalize(sun+V+vec3(.00001));
+      float NH=max(0.,dot(N,H)),VH=clamp(dot(V,H),0.,1.);
+      vec3 f0=mix(vec3(.04),color,metal);
+      vec3 F=f0+(1.-f0)*pow(1.-VH,5.);
+      float a=rough*rough, d=1.+NH*NH*(a*a-1.);
+      float D=a*a/max(.00001,3.14159*d*d);
+      float k=(rough+1.)*(rough+1.)/8.;
+      float G=.25/((NL*(1.-k)+k)*(NV*(1.-k)+k));
+      vec3 reflected=reflect(-V,N);
+      vec3 env=mix(vec3(.15,.135,.12),vec3(.93,1.,1.18),smoothstep(-.6,.95,reflected.z));
+      float strip=smoothstep(.98-rough*.44,.999,abs(dot(reflected,normalize(vec3(-.57,.64,.54)))));
+      env+=strip*vec3(1.68,1.82,1.95)*(1.17-rough);
+      vec3 sky=mix(vec3(.39,.35,.31),vec3(.9,.95,1.06),.5+.5*N.z);
+      vec3 diffuse=color*(1.-metal);
+      vec3 direct=(diffuse*(1.-F)+D*G*F)*solar*intensity*NL*vis;
+      vec3 indirect=ambient*(diffuse*sky+env*(f0+(1.-f0)*pow(1.-NV,4.)*(1.-rough*.67)));
+      pixel=vec4(film(direct+indirect+color*emit),1.);
+    }
+  `
+  );
+  const composite = program(
+    `
+    out vec2 uv;
+    void main(){
+      uv=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+      gl_Position=vec4(2.*uv-1.,0.,1.);
+    }`,
+    `
+    in vec2 uv;
+    uniform highp sampler2D colors,depths;
+    uniform vec3 sky,horizon,depthInfo;
+    uniform float stepWorld;
+    out vec4 pixel;
+    void main(){
+      vec4 c=texture(colors,uv);
+      vec3 paper=mix(horizon,sky,smoothstep(.0,1.,uv.y));
+      paper*=1.-.15*dot(uv-.5,uv-.5);
+      float ao=0.;
+      if (c.a>.98) {
+        vec2 px=1./vec2(textureSize(colors,0));
+        float z=texture(depths,uv).r;
+        // Depth-buffer values vary linearly across a projected plane. Convert
+        // their differences to pixel units at the center of the footprint.
+        float near=depthInfo.x,far=depthInfo.y;
+        float scale=(far-near)/stepWorld;
+        if(depthInfo.z==0.)scale/=mix(far,near,z);
+        // A dense 5x5 footprint keeps narrow features from leaving offset copies.
+        // Opposite slopes cancel on a plane. Reject the pair across depth breaks.
+        for(int y=0;y<=2;y++)for(int x=-2;x<=2;x++){
+          if(y==0 && x<=0)continue;
+          vec2 offset=vec2(x,y);
+          float r2=dot(offset,offset);
+          vec2 t=offset*px;
+          vec2 dz=z-vec2(texture(depths,uv+t).r,texture(depths,uv-t).r);
+          // Ignore rounding of the three 24-bit depths on nearly flat faces.
+          float bend=smoothstep(2.,4.,(dz.x+dz.y)*16777215.);
+          vec2 d=dz*scale;
+          float contact=1.-smoothstep(4.,12.,max(abs(d.x),abs(d.y)));
+          vec2 slope=d*inversesqrt(d*d+r2);
+          ao+=max(0.,slope.x+slope.y-.04)*bend*contact*(1.-r2/9.);
+        }
+      }
+      pixel=vec4(c.rgb*(1.-min(.32,ao*.05))+paper*(1.-c.a),1.);
+    }
+  `
+  );
+  function buffer(type, data, usage) {
+    const b = gl.createBuffer();
+    gl.bindBuffer(type, b);
+    gl.bufferData(type, data, usage);
+    return b;
+  }
+  function attribute(i, n, stride, offset, divisor = 0) {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, n, gl.FLOAT, false, stride * 4, offset * 4);
+    gl.vertexAttribDivisor(i, divisor);
+  }
+  // Batch by mesh and shadow policy. A new finish or transform needs no geometry upload.
+  const batches = [];
+  for (const cast of [true, false]) {
+    const grouped = new Map();
+    for (const n of scene.draws)
+      if (n.cast === cast) {
+        if (!grouped.has(n.mesh)) grouped.set(n.mesh, []);
+        grouped.get(n.mesh).push(n);
+      }
+    for (const [mesh, nodes] of grouped) {
+      const vao = gl.createVertexArray(),
+        stride = 25;
+      gl.bindVertexArray(vao);
+      buffer(gl.ARRAY_BUFFER, mesh.data, gl.STATIC_DRAW);
+      attribute(0, 3, 6, 0);
+      attribute(1, 3, 6, 3);
+      buffer(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+      const data = new Float32Array(nodes.length * stride);
+      const instances = buffer(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+      for (let k = 0; k < 6; k++) attribute(2 + k, 4, stride, k * 4, 1);
+      attribute(8, 1, stride, 24, 1);
+      gl.bindVertexArray(null);
+      batches.push({
+        cast,
+        mesh,
+        vao,
+        count: 0,
+        fill() {
+          this.count = 0;
+          for (const n of nodes)
+            if (n.shown) {
+              const m = n.mat,
+                i = this.count++ * stride;
+              data.set(n.world, i);
+              data.set(m.rgb, i + 16);
+              data[i + 19] = m.roughness;
+              data[i + 20] = m.metal;
+              data[i + 21] = m.emit;
+              data[i + 22] = m.grain;
+              data[i + 23] = ['plain', 'stone', 'wood', 'brushed'].indexOf(m.pattern);
+              data[i + 24] = n.tag;
+            }
+          gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, data, 0, this.count * stride);
+        },
+      });
+    }
+  }
+  function draw(shadow) {
+    for (const b of batches)
+      if (b.count && (!shadow || b.cast)) {
+        if (b.mesh.open) gl.disable(gl.CULL_FACE);
+        else gl.enable(gl.CULL_FACE);
+        gl.bindVertexArray(b.vao);
+        gl.drawElementsInstanced(gl.TRIANGLES, b.mesh.indices.length, gl.UNSIGNED_INT, 0, b.count);
+      }
+    gl.bindVertexArray(null);
+    gl.disable(gl.CULL_FACE);
+  }
+  function texture(w, h, depth) {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, depth ? gl.DEPTH_COMPONENT24 : gl.RGBA8, w, h);
+    for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+    for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+  function target(w, h, samples = 0, sun = false) {
+    const fb = gl.createFramebuffer(),
+      textures = [],
+      buffers = [];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    function attach(point, depth) {
+      if (samples) {
+        const rb = gl.createRenderbuffer();
+        gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+        gl.renderbufferStorageMultisample(
+          gl.RENDERBUFFER,
+          samples,
+          depth ? gl.DEPTH_COMPONENT24 : gl.RGBA8,
+          w,
+          h
+        );
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, point, gl.RENDERBUFFER, rb);
+        buffers.push(rb);
+      } else {
+        const t = texture(w, h, depth);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, point, gl.TEXTURE_2D, t, 0);
+        textures.push(t);
+        return t;
+      }
+    }
+    if (sun) {
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
+    }
+    const depth = attach(gl.DEPTH_ATTACHMENT, true),
+      color = sun ? null : attach(gl.COLOR_ATTACHMENT0, false);
+    M.requireThat(
+      gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE,
+      'Unable to allocate a render target at ' + w + ' x ' + h
+    );
+    return {
+      fb,
+      w,
+      h,
+      depth,
+      color,
+      bind() {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.viewport(0, 0, w, h);
+      },
+      release() {
+        textures.forEach((t) => gl.deleteTexture(t));
+        buffers.forEach((b) => gl.deleteRenderbuffer(b));
+        gl.deleteFramebuffer(fb);
+      },
+    };
+  }
+  const sun = M.unit(cfg.sun),
+    shadowSize = Math.min(cfg.shadows || 1, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  const shadow = target(shadowSize, shadowSize, 0, true);
+  const depthSamples = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, gl.SAMPLES);
+  const commonSamples = Array.from(
+    gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA8, gl.SAMPLES)
+  ).filter((n) => depthSamples.includes(n) && n <= 4);
+  let initial = true,
+    screen,
+    ms,
+    tmpRevision = -1,
+    solarMatrix;
+  function render(cam, seconds, clay = false) {
+    const w = canvas.width,
+      h = canvas.height;
+    if (screen?.w !== w || screen?.h !== h) {
+      screen?.release();
+      ms?.release();
+      screen = target(w, h);
+      const samples = Math.max(0, ...commonSamples.filter((n) => n <= (w * h > 5000000 ? 2 : 4)));
+      ms = samples ? target(w, h, samples) : null;
+    }
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    scene.update();
+    if (initial || tmpRevision !== scene.revision) {
+      initial = false;
+      tmpRevision = scene.revision;
+      for (const b of batches) b.fill();
+      const bounds = scene.initial;
+      const radius = cfg.shadowRadius || bounds.radius * 1.11;
+      const lightCamera = M.camera(
+        {
+          target: cfg.shadowCenter || bounds.center,
+          span: 2 * radius,
+          yaw: Math.atan2(sun[0], -sun[1]) / M.DEG,
+          pitch: Math.asin(sun[2]) / M.DEG,
+          distance: 2 * radius,
+          near: radius * 0.25,
+          far: radius * 3.75,
+        },
+        shadowSize,
+        shadowSize
+      );
+      solarMatrix = lightCamera.matrix;
+      shadow.bind();
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      if (cfg.shadows) {
+        shadowShader.use().mat('sunMatrix', solarMatrix);
+        gl.enable(gl.POLYGON_OFFSET_FILL);
+        gl.polygonOffset(1.1, 1);
+        draw(true);
+        gl.disable(gl.POLYGON_OFFSET_FILL);
+      }
+    }
+    (ms || screen).bind();
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const p = litShader.use();
+    p.mat('projection', cam.matrix);
+    p.mat('sunMatrix', solarMatrix);
+    p.vec('eye', cam.eye);
+    p.vec('sun', sun);
+    p.vec('solar', scene.color(cfg.light));
+    p.vec('forward', cam.forward);
+    p.num('parallel', Number(cam.ortho));
+    p.num('shadowStep', cfg.shadows ? 1 / shadowSize : 0);
+    p.sampler('sunDepth', shadow.depth, 0);
+    p.num('seconds', seconds);
+    p.num('clay', Number(clay));
+    for (const key of ['ambient', 'intensity', 'exposure']) p.num(key, cfg[key]);
+    draw(false);
+    if (ms) {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ms.fb);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, screen.fb);
+      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    gl.disable(gl.DEPTH_TEST);
+    composite.use();
+    composite.sampler('colors', screen.color, 0);
+    composite.sampler('depths', screen.depth, 1);
+    composite.vec('sky', scene.color(cfg.sky));
+    composite.vec('horizon', scene.color(cfg.horizon));
+    composite.num('stepWorld', (2 * cam.sx) / w);
+    composite.vec('depthInfo', [cam.near, cam.far, Number(cam.ortho)]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  // A coverage count is read back only on request, never in the animation loop.
+  function coverage() {
+    const { w, h, fb } = screen;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
+    const rgba = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    let x0 = w,
+      x1 = -1,
+      y0 = h,
+      y1 = -1,
+      pixels = 0;
+    for (let i = 0; i < w * h; i++)
+      if (rgba[i * 4 + 3]) {
+        const x = i % w,
+          y = h - 1 - Math.floor(i / w);
+        x0 = Math.min(x, x0);
+        x1 = Math.max(x, x1);
+        y0 = Math.min(y, y0);
+        y1 = Math.max(y, y1);
+        pixels++;
+      }
+    return { w, h, pixels, box: pixels ? [x0, y0, x1, y1] : null };
+  }
+  return { render, gl, coverage, batches: batches.length };
+}
+
+function mount(s, fail) {
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('space'),
+    cfg = s.config;
+  const animated = !!(s.hooks.frame || cfg.live);
+  const reference = $('source').hasAttribute('src');
+  let renderer = createRenderer(canvas, s);
+  let play = animated && cfg.playing && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let current = 0,
+    lens,
+    cam,
+    clock = 0,
+    prior,
+    request = 0,
+    lost = false;
+  let selected = null,
+    saved = null,
+    comparing = false,
+    clay = false,
+    bare = !cfg.ui;
+  const icon = (path) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>';
+  document.title = cfg.title;
+  document.documentElement.style.setProperty('--accent', cfg.accent);
+  $('eyebrow').textContent = cfg.eyebrow;
+  $('title').textContent = cfg.title;
+  $('description').textContent = cfg.description;
+  if (cfg.pickHelp) $('pickHelp').textContent = cfg.pickHelp;
+  canvas.setAttribute('aria-label', cfg.title + ' / Interactive 3D view');
+  $('reset').innerHTML = icon('M4 11a8 8 0 1 1 1.6 6.2M4 5v6h6');
+  $('play').hidden = $('motionKey').hidden = $('motionHelp').hidden = !animated;
+  $('compare').hidden = $('compareKey').hidden = $('compareHelp').hidden = !reference;
+  const cameras = s.views.map((view, i) => {
+    const b = document.createElement('button');
+    b.textContent = view.label;
+    b.dataset.view = view.id;
+    b.onclick = () => choose(i);
+    $('cameras').append(b);
+    return b;
+  });
+  $('cameras').hidden = cameras.length < 2;
+  const pins = s.labels.map(() => {
+    const span = document.createElement('span');
+    span.className = 'pin';
+    $('labels').append(span);
+    return span;
+  });
+  const buttons = [];
+  function syncActions() {
+    if (cfg.status) {
+      $('readout').hidden = false;
+      $('readout').textContent = cfg.status();
+    }
+    s.actions.forEach((a, i) => {
+      if (a.pressed) buttons[i].setAttribute('aria-pressed', String(!!a.pressed()));
+    });
+  }
+  function sizeViewer() {
+    // An opt-in layout allowance. Never reframe a comparison against a fixed plate.
+    let reserve = 0;
+    if (cfg.clearFooter && !bare && !comparing) {
+      const y = Math.min(
+        ...Array.from(
+          document.querySelectorAll('footer .bar:not([hidden])'),
+          (el) => el.getBoundingClientRect().top
+        )
+      );
+      reserve = Math.max(0, Math.ceil(innerHeight - y - innerHeight * 0.091));
+    }
+    canvas.style.height = 'calc(100% - ' + reserve + 'px)';
+    document.body.style.backgroundColor = cfg.horizon;
+    repaint();
+  }
+  function refreshUI() {
+    $('interface').hidden = bare;
+    $('description').hidden = current !== 0 || comparing || !!s.isolated;
+    $('labels').hidden = bare || comparing || !!s.isolated || clay;
+    $('clay').setAttribute('aria-pressed', String(clay));
+    $('compare').setAttribute('aria-pressed', String(comparing));
+    $('comparison').hidden = !comparing;
+    $('play').setAttribute('aria-label', play ? 'Pause motion' : 'Play motion');
+    $('play').innerHTML = icon(play ? 'M8 5v14M16 5v14' : 'M6 4v16l13-8Z');
+    cameras.forEach((b, i) => b.setAttribute('aria-pressed', String(i === current && !s.isolated)));
+    $('play').hidden = !animated || !!s.isolated || comparing;
+    $('actions').hidden = !s.actions.length || !!s.isolated || comparing;
+    $('selection').hidden = !selected || comparing;
+    syncActions();
+    sizeViewer();
+    if (selected) {
+      const n = s.node(selected);
+      $('name').textContent = n.title || n.id;
+      $('details').textContent = n.note || '';
+      $('solo').textContent = s.isolated ? 'Show scene' : 'Isolate';
+    }
+  }
+  function updateLabels() {
+    if ($('labels').hidden) return;
+    s.labels.forEach((l, i) => {
+      const element = pins[i],
+        point = s.point(l.id, l.local),
+        [x, y, d] = cam.project(point);
+      element.hidden =
+        !s.node(l.id).shown ||
+        d < cam.near ||
+        d > cam.far ||
+        x < 0 ||
+        x > cam.width ||
+        y < 0 ||
+        y > cam.height ||
+        (!!l.occlude && !s.visibleFrom(cam, point, l.ignore || []));
+      if (!element.hidden) {
+        const value = typeof l.text === 'function' ? l.text(clock) : l.text;
+        if (element.textContent !== String(value)) element.textContent = value;
+        element.style.left = x + 'px';
+        element.style.top = y + 'px';
+      }
+    });
+  }
+  function repaint() {
+    if (!request && !lost) request = requestAnimationFrame(frame);
+  }
+  function render() {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    if (!w || !h || lost) return;
+    const ratio = Math.min(
+      devicePixelRatio || 1,
+      cfg.maxDpr ?? 2,
+      renderer.gl.getParameter(renderer.gl.MAX_RENDERBUFFER_SIZE) / Math.max(w, h)
+    );
+    const x = Math.max(1, Math.round(w * ratio)),
+      y = Math.max(1, Math.round(h * ratio));
+    if (canvas.width !== x || canvas.height !== y) {
+      canvas.width = x;
+      canvas.height = y;
+    }
+    cam = M.camera(lens, w, h);
+    renderer.render(cam, clock, clay);
+    updateLabels();
+    api.frames++;
+    if (!api.ready) {
+      const gl = renderer.gl;
+      const error = gl.getError();
+      if (error !== gl.NO_ERROR) throw new Error('WebGL initialization error ' + error);
+      api.ready = true;
+      $('notice').hidden = true;
+    }
+  }
+  function frame(now) {
+    request = 0;
+    const dt = prior === undefined ? 0 : Math.min(0.08, (now - prior) * 0.001);
+    prior = now;
+    const running = play && !comparing && !s.isolated && !$('guide').open;
+    if (running) {
+      clock += dt;
+      s.animate(clock, dt);
+    }
+    render();
+    if (running) repaint();
+  }
+  function show(id) {
+    if (s.isolated) isolate(null);
+    selected = id;
+    refreshUI();
+    repaint();
+  }
+  function isolate(id) {
+    prior = undefined;
+    if (!id) {
+      s.isolate();
+      if (saved) lens = saved;
+      saved = null;
+    } else {
+      if (!s.isolated) saved = lens;
+      const box = s.bounds(id);
+      selected = id;
+      s.isolate(id);
+      lens = M.frame(box, { yaw: 30, pitch: 24, fov: 42, padding: 1.39 });
+    }
+    refreshUI();
+    repaint();
+  }
+  let returnView = null;
+  function choose(i) {
+    if (typeof i === 'string') i = s.views.findIndex((v) => v.id === i);
+    if (!s.views[i]) throw new Error('Unknown view');
+    if (s.isolated) isolate(null);
+    selected = null;
+    comparing = false;
+    prior = undefined;
+    returnView = null;
+    current = i;
+    lens = { ...s.views[i].spec };
+    refreshUI();
+    repaint();
+  }
+  function comparison(value) {
+    if (!reference || !!value === comparing) return;
+    if (value) {
+      if (s.isolated) isolate(null);
+      const previous = { current, lens, bare, clay };
+      choose(0);
+      returnView = previous;
+      lens.compact = 1;
+      bare = false;
+      clay = false;
+    } else if (returnView) {
+      ({ current, lens, bare, clay } = returnView);
+      returnView = null;
+    }
+    comparing = !!value;
+    prior = undefined;
+    refreshUI();
+    repaint();
+  }
+  function setPlaying(value) {
+    play = !!value && animated;
+    prior = undefined;
+    refreshUI();
+    repaint();
+  }
+  function setClay(value) {
+    if (comparing) comparison(false);
+    clay = !!value;
+    refreshUI();
+    repaint();
+  }
+  function pick(x, y) {
+    const r = cam.ray(x, y),
+      d = M.dot(cam.forward, r.d);
+    return s.firstHit(r, (n) => n.pick, cam.near / d, cam.far / d);
+  }
+  function click(x, y) {
+    const hit = pick(x, y);
+    if (s.hooks.pick?.(hit, { x, y, cam, viewer: api }) === true) {
+      syncActions();
+      repaint();
+      return;
+    }
+    if (s.isolated) return;
+    let n = hit?.part;
+    while (n && !n.title && !n.note && n.parent) n = n.parent;
+    show(n?.title || n?.note ? n.id : hit?.id || null);
+  }
+  function rotate(dx, dy) {
+    lens.yaw = (lens.yaw - dx * 0.31) % 360;
+    lens.pitch = M.clamp(lens.pitch + dy * 0.31, -89.99, 89.99);
+    repaint();
+  }
+  function pan(dx, dy) {
+    const k = (2 * cam.sx * (cam.ortho ? 1 : lens.distance)) / cam.width;
+    lens.target = M.plus(lens.target, M.plus(M.times(cam.right, -dx * k), M.times(cam.up, dy * k)));
+    repaint();
+  }
+  function zoom(factor) {
+    const key = lens.span === undefined ? 'distance' : 'span';
+    const base = s.isolated ? M.length(s.bounds(s.isolated).size) : s.views[current].spec[key];
+    lens[key] = M.clamp(lens[key] * factor, base * 0.025, base * 24);
+    repaint();
+  }
+  const pointers = new Map();
+  let tap = null;
+  function gesture() {
+    const [a, b] = pointers.values();
+    if (!b) return { p: a, apart: 0 };
+    return { p: M.mid(a, b), apart: Math.hypot(a[0] - b[0], a[1] - b[1]) };
+  }
+  const xy = (e) => [
+    e.clientX - canvas.getBoundingClientRect().left,
+    e.clientY - canvas.getBoundingClientRect().top,
+  ];
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!cam || e.button > 2) return;
+    canvas.focus({ preventScroll: true });
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, xy(e));
+    tap = pointers.size === 1 && e.button === 0 ? xy(e) : null;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const old = gesture(),
+      p = xy(e);
+    pointers.set(e.pointerId, p);
+    if (tap && M.length(M.minus(tap, p)) < 4) return;
+    tap = null;
+    if (cfg.orbit === false) return;
+    const next = gesture(),
+      delta = M.minus(next.p, old.p);
+    if (old.apart > 0 || e.shiftKey || e.buttons & 6) {
+      pan(...delta);
+      if (next.apart > 0 && old.apart > 0) zoom(old.apart / next.apart);
+    } else rotate(...delta);
+  });
+  function release(e) {
+    const valid = tap && pointers.size === 1 && e.type === 'pointerup';
+    pointers.delete(e.pointerId);
+    tap = null;
+    if (valid) click(...xy(e));
+  }
+  for (const k of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    canvas.addEventListener(k, release);
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      if (!cam || cfg.orbit === false) return;
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1;
+      zoom(Math.exp(M.clamp(e.deltaY * unit * 0.0012, -0.8, 0.8)));
+    },
+    { passive: false }
+  );
+  function help() {
+    $('guide').showModal();
+  }
+  $('guide').onclose = () => {
+    prior = undefined;
+    repaint();
+  };
+  $('play').onclick = () => setPlaying(!play);
+  $('reset').onclick = () => choose(0);
+  $('clay').onclick = () => setClay(!clay);
+  $('compare').onclick = () => comparison(!comparing);
+  $('divider').oninput = (e) => $('comparison').style.setProperty('--cut', e.target.value + '%');
+  $('help').onclick = help;
+  $('clear').onclick = () => show(null);
+  $('solo').onclick = () => isolate(s.isolated ? null : selected);
+  window.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || $('guide').open) return;
+    const key = e.key.toLowerCase();
+    if (e.target.matches('button') && (key === ' ' || key === 'enter')) return;
+    if (e.target.matches('input') && key !== 'escape' && key !== 'c') return;
+    if (s.hooks.key?.(e, api) === true) {
+      e.preventDefault();
+      syncActions();
+      repaint();
+      return;
+    }
+    if (key === 'escape') {
+      if (comparing) comparison(false);
+      else if (s.isolated) isolate(null);
+      else if (selected) show(null);
+      else {
+        bare = !cfg.ui;
+        refreshUI();
+        repaint();
+      }
+    } else if (key === '0') choose(0);
+    else if (/^[1-9]$/.test(key) && s.views[+key - 1]) choose(+key - 1);
+    else if (key === 'n') setClay(!clay);
+    else if (key === 'c') comparison(!comparing);
+    else if (key === 'h') {
+      bare = !bare;
+      refreshUI();
+      repaint();
+    } else if (key === ' ' && !s.isolated && !comparing) setPlaying(!play);
+    else if (key === '?') help();
+    else if (cfg.orbit !== false && !comparing) {
+      if (key === 'arrowleft') rotate(15, 0);
+      else if (key === 'arrowright') rotate(-15, 0);
+      else if (key === 'arrowup') rotate(0, 15);
+      else if (key === 'arrowdown') rotate(0, -15);
+      else if (key === '+' || key === '=') zoom(0.88);
+      else if (key === '-') zoom(1.14);
+      else return;
+    } else return;
+    e.preventDefault();
+  });
+  const api = (window.html3d = {
+    ready: false,
+    frames: 0,
+    scene: s,
+    render,
+    repaint,
+    pick,
+    choose,
+    comparison,
+    isolate,
+    show,
+    coverage: () => renderer.coverage(),
+    get camera() {
+      return cam;
+    },
+    get time() {
+      return clock;
+    },
+    get playing() {
+      return play;
+    },
+    get gl() {
+      return renderer.gl;
+    },
+    get clay() {
+      return clay;
+    },
+    get selection() {
+      return selected;
+    },
+    get view() {
+      return s.views[current].id;
+    },
+    get lens() {
+      return { ...lens, target: [...lens.target] };
+    },
+    setPlaying,
+    setClay,
+    syncActions,
+    setTime(t) {
+      M.requireThat(Number.isFinite(t), 'Time must be finite');
+      clock = t;
+      s.animate(t, 0);
+      prior = undefined;
+      repaint();
+    },
+    setBare(value) {
+      bare = !!value;
+      refreshUI();
+      repaint();
+    },
+  });
+  for (const action of s.actions) {
+    const b = document.createElement('button');
+    b.textContent = action.label;
+    buttons.push(b);
+    b.onclick = () => {
+      action.run(api, b);
+      syncActions();
+      sizeViewer();
+    };
+    $('actions').hidden = false;
+    $('actions').append(b);
+  }
+  window.addEventListener('resize', sizeViewer);
+  $('actions').setAttribute('aria-label', cfg.actionsLabel || 'Scene actions');
+  document.addEventListener('visibilitychange', () => {
+    prior = undefined;
+    repaint();
+  });
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    lost = true;
+    cancelAnimationFrame(request);
+    request = 0;
+    api.ready = false;
+    $('notice').textContent =
+      'Graphics temporarily unavailable. Waiting for the browser to restore the scene.';
+    $('notice').hidden = false;
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    try {
+      renderer = createRenderer(canvas, s);
+      lost = false;
+      prior = undefined;
+      repaint();
+    } catch (e) {
+      fail(e);
+    }
+  });
+  if (reference) {
+    const image = $('source');
+    image.onerror = () => fail(new Error('Cannot decode the reference image'));
+    image
+      .decode()
+      .then(() => {
+        const aspect = image.naturalWidth / image.naturalHeight;
+        if (Math.abs(aspect - s.views[0].spec.aspect) * image.naturalHeight > 1.01)
+          fail(new Error('Match the first camera aspect to the reference image before comparing.'));
+      })
+      .catch(fail);
+  }
+  function followLocation() {
+    const preset = s.views.findIndex((v) => '#' + encodeURIComponent(v.id) === location.hash);
+    choose(preset === -1 ? 0 : preset);
+    if (location.hash === '#compare') comparison(true);
+  }
+  window.addEventListener('hashchange', followLocation);
+  followLocation();
+}
+
+  try { mount(createScene(design), fail); } catch (error) { fail(error); }
+})();
+</script>
+</body>
+</html>
