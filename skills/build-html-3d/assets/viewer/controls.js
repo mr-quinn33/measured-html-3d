@@ -5,7 +5,11 @@ function mount(s, fail) {
   const animated = !!(s.hooks.frame || cfg.live);
   const reference = $('source').hasAttribute('src');
   let renderer = createRenderer(canvas, s);
-  let play = animated && cfg.playing && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let play = animated && cfg.playing && !motion.matches;
+  motion.addEventListener('change', () => {
+    if (motion.matches) setPlaying(false);
+  });
   let current = 0,
     lens,
     cam,
@@ -48,7 +52,8 @@ function mount(s, fail) {
   function syncActions() {
     if (cfg.status) {
       $('readout').hidden = false;
-      $('readout').textContent = cfg.status();
+      const text = String(cfg.status());
+      if ($('readout').textContent !== text) $('readout').textContent = text;
     }
     s.actions.forEach((a, i) => {
       if (a.pressed) buttons[i].setAttribute('aria-pressed', String(!!a.pressed()));
@@ -71,7 +76,10 @@ function mount(s, fail) {
     repaint();
   }
   function refreshUI() {
+    const focus = document.activeElement;
+    const announcement = $('announcement');
     $('interface').hidden = bare;
+    $('explore').hidden = comparing;
     $('description').hidden = current !== 0 || comparing || !!s.isolated;
     $('labels').hidden = bare || comparing || !!s.isolated || clay;
     $('clay').setAttribute('aria-pressed', String(clay));
@@ -85,12 +93,19 @@ function mount(s, fail) {
     $('selection').hidden = !selected || comparing;
     syncActions();
     sizeViewer();
+    if (focus?.closest('[hidden]')) {
+      if (bare) canvas.focus();
+      else if (comparing) $('divider').focus();
+      else $('explore').focus();
+    }
     if (selected) {
       const n = s.node(selected);
       $('name').textContent = n.title || n.id;
       $('details').textContent = n.note || '';
       $('solo').textContent = s.isolated ? 'Show scene' : 'Isolate';
-    }
+      const message = $('name').textContent + '. ' + $('details').textContent;
+      if (announcement.textContent !== message) announcement.textContent = message;
+    } else if (announcement.textContent) announcement.textContent = '';
   }
   function updateLabels() {
     if ($('labels').hidden) return;
@@ -149,7 +164,7 @@ function mount(s, fail) {
     request = 0;
     const dt = prior === undefined ? 0 : Math.min(0.08, (now - prior) * 0.001);
     prior = now;
-    const running = play && !comparing && !s.isolated && !$('guide').open;
+    const running = play && !comparing && !s.isolated && !$('guide').open && !$('inspector').open;
     if (running) {
       clock += dt;
       s.animate(clock, dt);
@@ -237,9 +252,12 @@ function mount(s, fail) {
       return;
     }
     if (s.isolated) return;
-    let n = hit?.part;
+    show(inspectable(hit?.part));
+  }
+  function inspectable(part) {
+    let n = part;
     while (n && !n.title && !n.note && n.parent) n = n.parent;
-    show(n?.title || n?.note ? n.id : hit?.id || null);
+    return n?.title || n?.note ? n.id : part?.id || null;
   }
   function rotate(dx, dy) {
     lens.yaw = (lens.yaw - dx * 0.31) % 360;
@@ -302,17 +320,60 @@ function mount(s, fail) {
   canvas.addEventListener(
     'wheel',
     (e) => {
-      if (!cam || cfg.orbit === false) return;
+      if (e.ctrlKey || !cam || cfg.orbit === false) return;
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1;
       zoom(Math.exp(M.clamp(e.deltaY * unit * 0.0012, -0.8, 0.8)));
     },
     { passive: false }
   );
+  function explore() {
+    if (comparing) return;
+    if (bare) {
+      bare = false;
+      refreshUI();
+    }
+    const list = $('parts');
+    list.replaceChildren();
+    s.update();
+    const ids = new Set(s.draws.filter(n => n.shown && n.pick).map(inspectable));
+    for (const id of ids) {
+      const title = s.node(id).title;
+      list.add(new Option(title ? title + ' (' + id + ')' : id, id));
+    }
+    if (ids.has(selected)) list.value = selected;
+    list.disabled = $('inspect').querySelector('button').disabled = !ids.size;
+    if (!ids.size) list.add(new Option('No selectable parts'));
+    $('inspector').showModal();
+    if (ids.size) list.focus();
+  }
+  $('explore').onclick = explore;
+  $('inspect').onsubmit = (e) => {
+    e.preventDefault();
+    $('inspector').close();
+    show($('parts').value);
+    $('solo').focus();
+  };
+  if (cfg.orbit !== false) {
+    for (const [label, move] of [['Orbit', rotate], ['Pan', pan], ['Zoom', zoom]]) {
+      const row = document.createElement('div');
+      row.textContent = label;
+      const steps = move === zoom ? { In: [0.88], Out: [1.14] }
+        : { Left: [24, 0], Right: [-24, 0], Up: [0, 24], Down: [0, -24] };
+      for (const [name, args] of Object.entries(steps)) {
+        const b = document.createElement('button');
+        b.textContent = name;
+        b.setAttribute('aria-label', label + ' ' + name);
+        b.onclick = () => move(...args);
+        row.append(b);
+      }
+      $('moves').append(row);
+    }
+  }
   function help() {
     $('guide').showModal();
   }
-  $('guide').onclose = () => {
+  $('inspector').onclose = $('guide').onclose = () => {
     prior = undefined;
     repaint();
   };
@@ -325,7 +386,7 @@ function mount(s, fail) {
   $('clear').onclick = () => show(null);
   $('solo').onclick = () => isolate(s.isolated ? null : selected);
   window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey || $('guide').open) return;
+    if (e.ctrlKey || e.altKey || e.metaKey || $('guide').open || $('inspector').open) return;
     const key = e.key.toLowerCase();
     if (e.target.matches('button') && (key === ' ' || key === 'enter')) return;
     if (e.target.matches('input') && key !== 'escape' && key !== 'c') return;
@@ -354,11 +415,13 @@ function mount(s, fail) {
       repaint();
     } else if (key === ' ' && !s.isolated && !comparing) setPlaying(!play);
     else if (key === '?') help();
+    else if (key === 'p') explore();
     else if (cfg.orbit !== false && !comparing) {
-      if (key === 'arrowleft') rotate(15, 0);
-      else if (key === 'arrowright') rotate(-15, 0);
-      else if (key === 'arrowup') rotate(0, 15);
-      else if (key === 'arrowdown') rotate(0, -15);
+      const move = e.shiftKey ? pan : rotate;
+      if (key === 'arrowleft') move(15, 0);
+      else if (key === 'arrowright') move(-15, 0);
+      else if (key === 'arrowup') move(0, 15);
+      else if (key === 'arrowdown') move(0, -15);
       else if (key === '+' || key === '=') zoom(0.88);
       else if (key === '-') zoom(1.14);
       else return;
