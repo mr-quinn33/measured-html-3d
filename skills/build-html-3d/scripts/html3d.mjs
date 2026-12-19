@@ -2,9 +2,10 @@
 import { parseArgs } from 'node:util';
 import path from 'node:path';
 import fs from 'node:fs';
-import { home, read, output, load, check, bundle, reference, audit, extract } from './source.mjs';
+import { fileURLToPath } from 'node:url';
 
-const examples = fs
+const home = fileURLToPath(new URL('../', import.meta.url));
+const examples = process.argv[2] === 'doctor' ? ['NAME'] : fs
   .readdirSync(path.join(home, 'assets/examples'))
   .filter((name) => name.endsWith('.js'))
   .map((name) => name.slice(0, -3))
@@ -17,12 +18,51 @@ const usage = `Measured HTML 3D
   node html3d.mjs audit scene.html
   node html3d.mjs glb scene.js scene.glb
   node html3d.mjs fit landmarks.json
+  node html3d.mjs doctor [--full] [--json] [--quiet] [--browser PATH]
+  node html3d.mjs views|maps INPUT NEW_DIR [--size WxH] [--views front,right,top]
+    [--passes all|LIST] [--part NAME] [--time SECONDS] [--units mm|cm|m]
+    [--pairs JSONFILE] [--hidden] [--transparent] [--browser PATH]
+    [--dry-run] [--strict] [--json]
+
+Views default to beauty,clay,lines,sheet. Maps default to mask,part,material,depth,depth-preview,normals.
+Use comma-separated lists. Both commands run trusted .js or matching kit HTML even in dry runs.
+Strict mode rejects omitted motion or interactions. Export directories must be new.
 
 Use --force only to replace a known output. Create the parent directory first.
 The build, check and glb commands run trusted scene code. The audit command checks
 the packaging template without executing the input. Use preview.mjs for a browser test.`;
 
+const action = process.argv[2];
+const technical = ['doctor', 'views', 'maps'].includes(action);
+
 async function main() {
+  if (technical) {
+    const string = { type: 'string' }, flag = { type: 'boolean' };
+    const common = { json: flag, browser: string, help: { ...flag, short: 'h' } };
+    const { values, positionals } = parseArgs({
+      args: process.argv.slice(3), allowPositionals: true,
+      options: action === 'doctor' ? { ...common, full: flag, quiet: flag } : {
+        ...common, size: string, views: string, passes: string, part: string, time: string,
+        units: string, pairs: string, hidden: flag, transparent: flag, strict: flag, 'dry-run': flag,
+      },
+    });
+    if (values.help) return console.log(usage);
+    if (action === 'doctor') {
+      if (positionals.length) throw Error('doctor takes options only');
+      const { doctor } = await import('./doctor.mjs');
+      await doctor(values);
+      return;
+    }
+    if (positionals.length !== 2) throw Error('Expected INPUT NEW_DIR');
+    const { run } = await import('./export/run.mjs');
+    const report = await run(action, positionals[0], positionals[1], values);
+    if (values.json) return report;
+    console.log((report.dryRun ? 'Planned ' : 'Wrote ') + report.files.length + ' files');
+    console.log(report.files.join('\n'));
+    for (const loss of report.losses) console.log(loss);
+    return;
+  }
+  const { read, output, load, check, bundle, reference, audit, extract } = await import('./source.mjs');
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -83,6 +123,11 @@ main()
     if (data) console.log(JSON.stringify(data, null, 2));
   })
   .catch((error) => {
+    if (technical && process.argv.includes('--json')) {
+      console.error(JSON.stringify({ ok: false, error: error.message }));
+      process.exitCode = 1;
+      return;
+    }
     console.error('html3d: ' + error.message);
     if (process.env.HTML3D_DEBUG) console.error(error.stack);
     process.exitCode = 1;
