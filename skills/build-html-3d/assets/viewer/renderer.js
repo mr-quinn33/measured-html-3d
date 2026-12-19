@@ -1,6 +1,6 @@
 // WebGL 2 renderer. The mesh record used by the CPU is also the source for both GPU passes.
-function createRenderer(canvas, scene) {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: true });
+function createRenderer(canvas, scene, { transparent = false, origin = [0, 0, 0] } = {}) {
+  const gl = canvas.getContext('webgl2', { alpha: transparent, antialias: false, depth: true });
   if (!gl) throw new Error('This scene needs a WebGL 2 browser with graphics acceleration enabled.');
   const cfg = scene.config;
   const header = '#version 300 es\nprecision highp float;\nprecision highp int;\n';
@@ -64,15 +64,15 @@ function createRenderer(canvas, scene) {
     layout(location=7) in vec4 response;
     layout(location=8) in float tag;
     uniform mat4 projection;
-    out vec3 world,n,local;
+    out vec3 renderPosition,n,local;
     flat out vec4 paint,surface;
     flat out float region;
     void main(){
       local=position;
-      world=(model*vec4(position,1.)).xyz;
+      renderPosition=(model*vec4(position,1.)).xyz;
       n=transpose(inverse(mat3(model)))*normal;
       paint=colorRough;surface=response;region=tag;
-      gl_Position=projection*vec4(world,1.);
+      gl_Position=projection*vec4(renderPosition,1.);
     }
   `,
     `
@@ -80,7 +80,8 @@ function createRenderer(canvas, scene) {
     uniform highp sampler2D sunDepth;
     uniform mat4 sunMatrix;
     uniform float ambient,intensity,exposure,shadowStep,clay,seconds,parallel;
-    in vec3 world,n,local;
+    uniform vec3 worldOffset;
+    in vec3 renderPosition,n,local;
     flat in vec4 paint,surface;
     flat in float region;
     out vec4 pixel;
@@ -112,12 +113,12 @@ function createRenderer(canvas, scene) {
       c=max(vec3(0.),c*exposure);
       return pow(clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.),vec3(1./2.2));
     }
-    void detail(inout vec3 color,inout vec3 N,inout float roughness,inout float emission) {
+    void detail(inout vec3 color,inout vec3 N,inout float roughness,inout float emission,vec3 world) {
       ${cfg.surface || ''}
     }
     void main(){
       vec3 N=normalize(n)*(gl_FrontFacing?1.:-1.);
-      vec3 V=normalize(mix(eye-world,-forward,parallel));
+      vec3 V=normalize(mix(eye-renderPosition,-forward,parallel));
       vec3 color=paint.rgb;
       float rough=paint.a,metal=surface.x,emit=surface.y;
       if(clay>.5) {
@@ -132,13 +133,13 @@ function createRenderer(canvas, scene) {
           color*=1.+surface.z*1.3*(pattern-.5);
           rough+=surface.z*.42*(pattern-.5);
         }
-        detail(color,N,rough,emit);
+        detail(color,N,rough,emit,renderPosition+worldOffset);
         N=normalize(N);
       }
       color=pow(max(color,vec3(0.)),vec3(2.2));
       rough=clamp(rough,.09,1.);
       float NL=clamp(dot(N,sun),0.,1.), NV=clamp(dot(N,V),.001,1.);
-      float vis=shadow(world,1.-NL);
+      float vis=shadow(renderPosition,1.-NL);
       vec3 H=normalize(sun+V+vec3(.00001));
       float NH=max(0.,dot(N,H)),VH=clamp(dot(V,H),0.,1.);
       vec3 f0=mix(vec3(.04),color,metal);
@@ -201,7 +202,9 @@ function createRenderer(canvas, scene) {
           ao+=max(0.,slope.x+slope.y-.04)*bend*contact*(1.-r2/9.);
         }
       }
-      pixel=vec4(c.rgb*(1.-min(.32,ao*.05))+paper*(1.-c.a),1.);
+      // Resolved MSAA color is premultiplied by coverage on a transparent canvas.
+      vec3 shaded=c.rgb*(1.-min(.32,ao*.05));
+      pixel=${transparent ? 'vec4(shaded,c.a)' : 'vec4(shaded+paper*(1.-c.a),1.)'};
     }
   `
   );
@@ -399,6 +402,7 @@ function createRenderer(canvas, scene) {
     p.mat('projection', cam.matrix);
     p.mat('sunMatrix', solarMatrix);
     p.vec('eye', cam.eye);
+    p.vec('worldOffset', origin);
     p.vec('sun', sun);
     p.vec('solar', scene.color(cfg.light));
     p.vec('forward', cam.forward);

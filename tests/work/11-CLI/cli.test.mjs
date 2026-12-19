@@ -66,6 +66,12 @@ test('failed requests leave no package', t => {
   refuse(/Unknown part/, 'maps', fan, out, '--part', 'no-such-part');
   refuse(/BROWSER/, 'views', fan, out, '--browser', join(dir, 'missing'));
   refuse(/omissions/, 'views', fan, out, '--strict');
+  const shader = join(dir, 'live.js');
+  fs.writeFileSync(shader, "s.set({live:true,seekable:true,surface:'color.r=sin(seconds);'});" +
+    "s.box('a',[0,0,0],[2,2,2],'#123456');");
+  refuse(/omissions/, 'views', shader, out, '--strict', '--dry-run');
+  const sampled = request('views', shader, out, '--time', '0.5', '--dry-run');
+  assert.ok(sampled.lossClasses.includes('omission'));
   refuse(/units|mm/, 'maps', fan, out, '--units', 'in');
   refuse(/view/, 'views', fan, out, '--views', 'left,left');
   refuse(/force/, 'maps', fan, out, '--force');

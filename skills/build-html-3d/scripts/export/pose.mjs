@@ -29,13 +29,13 @@ export function snapshot(source, { time = 0, part = null } = {}) {
     losses.push(message);
     lossClasses.push(kind);
   }
-  if (scene.hooks.frame) {
+  if (scene.hooks.frame || scene.config.live) {
     if (scene.config.seekable !== true) {
-      if (time) throw Error('Replay unavailable. Use time zero or author a seekable onFrame.');
-      note('omission', 'Replay unavailable for this callback. Initial pose only.');
+      if (time) throw Error('Replay unavailable. Use time zero or declare an absolute-time design seekable.');
+      note('omission', 'Replay unavailable for this animation. Initial pose only.');
     } else if (time) scene.animate(time, 0);
     note('omission', 'Motion frozen at the selected time.');
-  } else if (time) throw Error('Nonzero time requires a seekable onFrame');
+  } else if (time) throw Error('Nonzero time requires a seekable onFrame or live shader');
   if (scene.actions.length || scene.hooks.pick || scene.hooks.key) note('omission', 'Interactions omitted.');
   note('precision', 'Geometry uses the viewer’s float32 vertex samples.');
 

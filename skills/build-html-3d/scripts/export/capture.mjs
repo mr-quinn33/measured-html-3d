@@ -15,33 +15,33 @@ export async function withBrowser({ browser }, run) {
 
 // Keep shared meshes shared across the wire. Playwright's recursive object
 // serializer is expensive on large numeric arrays, so send one JSON string.
-function pack({ draws, config, bounds }) {
+function pack({ draws, config, bounds }, origin) {
+  // Subtract the same world-space center in double precision before the
+  // instance buffer, camera and shadow pass are narrowed to GPU floats.
+  const offset = p => p.map((n,i) => n-origin[i]);
   const ids = new Map();
   const instances = draws.map(({ mesh, ...draw }) => {
     if (!ids.has(mesh)) ids.set(mesh, ids.size);
-    return { ...draw, mesh: ids.get(mesh) };
+    const world = [...draw.world];
+    for (let i=0; i<3; i++) world[12+i] -= origin[i];
+    return { ...draw, world, mesh: ids.get(mesh) };
   });
-  return JSON.stringify({ instances, meshes: [...ids.keys()], config, bounds });
+  return JSON.stringify({
+    instances, meshes: [...ids.keys()], origin,
+    bounds: { min:offset(bounds.min), max:offset(bounds.max) },
+    config: { ...config, shadowCenter:config.shadowCenter && offset(config.shadowCenter) },
+  });
 }
 
-function runtime(transparent) {
-  let renderer = resource('assets/viewer/renderer.js');
-  if (transparent) {
-    // The resolved MSAA colors already contain premultiplied coverage.
-    // Preserve it through the composite and let the canvas encode straight PNG.
-    const background = '+paper*(1.-c.a),1.';
-    if (!renderer.includes(background) || !renderer.includes('alpha: false')) {
-      throw Error('Incompatible viewer composite for transparent capture');
-    }
-    renderer = renderer.replace('alpha: false', 'alpha: true').replace(background, ',c.a');
-  }
+function runtime() {
+  const renderer = resource('assets/viewer/renderer.js');
   // Only installed viewer code enters this script. Scene values are passed as data.
   return `(() => {
     ${resource('assets/viewer/math.js')}
     ${renderer}
-    window.prepareCapture = payload => {
+    window.prepareCapture = ({payload,transparent}) => {
       window.fixedFrame?.gl.getExtension('WEBGL_lose_context')?.loseContext();
-      const { instances, meshes, config, bounds } = JSON.parse(payload);
+      const { instances, meshes, config, bounds, origin } = JSON.parse(payload);
       for (const mesh of meshes) {
         mesh.data = new Float32Array(mesh.data);
         mesh.indices = new Uint32Array(mesh.indices);
@@ -53,7 +53,7 @@ function runtime(transparent) {
         draws: instances.map(n => ({ ...n, shown: true, mesh: meshes[n.mesh] })),
         color: hex => hex.slice(1).match(/../g).map(x => parseInt(x, 16) / 255),
       };
-      window.fixedFrame = { canvas, ...createRenderer(canvas, scene) };
+      window.fixedFrame = { canvas, ...createRenderer(canvas, scene, {transparent,origin}) };
     };
   })()`;
 }
@@ -61,14 +61,17 @@ function runtime(transparent) {
 const prepared = new WeakMap();
 
 export async function capture(page, snapshot, view, { clay = false, transparent = false } = {}) {
+  const { min, max } = snapshot.bounds;
+  const origin = min.map((n,i) => n + (max[i]-n)/2);
   const previous = prepared.get(page);
   if (previous?.snapshot !== snapshot || previous.transparent !== transparent) {
     prepared.delete(page);
-    await page.evaluate(runtime(transparent));
-    await page.evaluate(data => window.prepareCapture(data), pack(snapshot));
+    await page.evaluate(runtime());
+    await page.evaluate(data => window.prepareCapture(data), {payload:pack(snapshot,origin),transparent});
     prepared.set(page, { snapshot, transparent });
   }
-  const { matrix, eye, forward, ortho, sx, near, far } = camera(view);
+  const relative = view.origin.map((n,i) => n-origin[i]);
+  const { matrix, eye, forward, ortho, sx, near, far } = camera({ ...view, origin:relative });
   const cam = { matrix: [...matrix], eye, forward, ortho, sx, near, far };
   const url = await page.evaluate(({ width, height, cam, seconds, clay }) => {
     const { canvas, gl, render } = window.fixedFrame;

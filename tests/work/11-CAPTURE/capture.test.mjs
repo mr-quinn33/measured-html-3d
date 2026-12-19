@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { pixels } from '../../export/views/png.mjs';
+import { raster } from '../../../skills/build-html-3d/scripts/export/raster.mjs';
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,6 +11,53 @@ import { resource } from '../../../skills/build-html-3d/scripts/source.mjs';
 
 test('unavailable executable reports a remedy', async () => {
   await assert.rejects(withBrowser({ browser: 'missing-browser-test.exe' }, () => {}), /--browser/);
+});
+
+test('distant coordinates keep the same outline and absolute shader inputs', async () => {
+  const source = (offset) => [
+    "s.set({ shadows: 128, shadowCenter: " + JSON.stringify(offset) + ",",
+    "  surface:'color = world.z>200000. ? vec3(1.,0.,0.) : vec3(0.,0.,1.);' });",
+    "s.group('far', { at: "+JSON.stringify(offset)+" }, () => {",
+    "  s.box('plate',[0,0,0],[2,2,2],'#ad8617');",
+    "  s.box('mark',[0,-1.05,0],[.08,.1,.08],'#ff0000');",
+    "});",
+  ].join('\n');
+  const offset = [100000,250000,300000];
+  await withBrowser({}, async page => {
+    const local = snapshot(source([0,0,0]));
+    const far = snapshot(source(offset) + "s.box('other',[0,0,0],[1,1,1],'#123456');", {part:'far'});
+    const original = JSON.stringify(far);
+    const reference = views(local.bounds);
+    for (const [i,v] of views(far.bounds).entries()) {
+      const sample = async (s,view) => pixels(await capture(page,s,view,{transparent:true}),800,800,4);
+      const a = await sample(local,reference[i]), b = await sample(far,v);
+      const {part} = raster(far,v);
+      let missing = 0, mismatch = 0;
+      for (let k=0;k<part.length;k++) {
+        if (part[k] && !b[4*k+3]) missing++;
+        if (a[4*k+3]!==b[4*k+3]) mismatch++;
+      }
+      console.log(v.id,{missing,mismatch});
+      assert.equal(missing,0);
+      assert.equal(mismatch,0);
+      const center = (400*800+400)*4;
+      assert.ok(a[center+2] > a[center] && b[center] > b[center+2]);
+    }
+    assert.equal(JSON.stringify(far),original);
+  });
+});
+
+test('seekable shader-only animation samples seconds without a frame callback',async () => {
+  const program = "s.set({live:true,seekable:true,shadows:0,surface:'color.r=sin(seconds);'});" +
+    "s.box('red',[0,0,0],[2,2,2],'#7e1212');";
+  const at = t => snapshot(program,{time:t});
+  await withBrowser({},async page => {
+    const frame = async s => {
+      const [v] = views(s.bounds,{width:100,height:100});
+      return pixels(await capture(page,s,v,{transparent:true}),100,100,4)[4*5050];
+    };
+    assert.ok(await frame(at(0)) < await frame(at(1.5)));
+  });
 });
 
 test('registered offline fan, exact dimensions and compositing', async () => {
