@@ -71,6 +71,15 @@ try {
       fragment
     );
     assert.equal(await page.evaluate(() => window.html3dError), undefined);
+    if (process.env.HTML3D_EXPECT_GPU) {
+      const actual = await page.evaluate(() => {
+        const gl = html3d.gl;
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown';
+      });
+      assert.equal(actual, process.env.HTML3D_EXPECT_GPU, 'Unexpected browser suite renderer');
+      report.renderer = actual;
+    }
     assert.equal(await page.evaluate(() => html3d.gl.getError()), 0);
   }
   async function open(name) {

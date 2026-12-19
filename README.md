@@ -113,12 +113,17 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 
 ## Verify changes
 
+[Hinged lamp tutorial](docs/start/README.md) · [Setup](docs/development/README.md) · [Help](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Compatibility](docs/compatibility/README.md) · [Changes](CHANGELOG.md)
+
+- In a Git checkout, `npm run check` runs style, links, demo drift, dependencies, provenance and tests. Use `npm run check:negative` for failure cases.
+- `npm run visual` runs the Chrome smoke check. For [full visual review](tests/visual/README.md) use `npm run visual -- --full --hardware`.
+
 - `npm run privacy` checks the staged files and Git history for common private data patterns. See [the pre-publication checklist](SECURITY.md#before-sharing-changes).
 - `npm test` checks camera math, mesh validity, example builds, source recovery and exported geometry. It uses no installed packages. Set `HTML3D_VALIDATOR` to a local Khronos `gltf-validator` module for an additional validator pass.
 - `npm run examples -- --replace` rebuilds the checked-in HTML examples. Run it after modifying the viewer or example sources and review the changes.
 - `npm run browser` exercises the examples in offline Chrome with Playwright Core. It checks for ghost outlines in perspective and orthographic views, tries different screen sizes and tests the controls, including a complete puzzle solution. Add `-- --write-covers` to refresh the README pictures.
 - For your own file, use `node skills/build-html-3d/scripts/preview.mjs my-scene.html proof`. Follow [Testing and delivery](skills/build-html-3d/references/testing.md) for the optional browser setup, captures and timing limits.
-- `npm run release` uses Python 3.10+ and the standard library to create a skill ZIP, repository ZIP and checksums in a fresh `dist/` directory. It reads the members back before reporting success.
+- In a clean Git checkout with Node and Python 3.10+, `npm run release` creates both ZIPs with manifests and checksums in a fresh `dist/`. Run `npm run release -- --verify` to compare them with a rebuild. See the [release checklist](docs/release/README.md).
 
 Scene source is executable JavaScript. Review it before building, checking or exporting. The template audit checks packaging and cannot establish whether a program is safe. The viewer targets procedural meshes and rigid assemblies. It has no general model importer, skeletal rig or physics engine.
 

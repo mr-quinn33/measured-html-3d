@@ -145,6 +145,7 @@ if (values.full) {
   for (const script of ['tests/browser.mjs', 'tests/visual/regressions.mjs']) {
     const result = spawnSync(process.execPath, [fileURLToPath(new URL(script, root))], {
       timeout: 300000, stdio: 'inherit',
+      env: { ...process.env, HTML3D_EXPECT_GPU: values.hardware ? report.gpu : '' },
     });
     assert.equal(result.status, 0, script);
   }

@@ -8,6 +8,12 @@ Use reviewed local source, Git, Node 20+ and Python 3.10+ with the standard libr
 2. Confirm version, source revision, paired onboarding, notices and changelog. Record affected surfaces, fixes, limitations, migration, rollback and actual OS, browser, GPU and tool versions. Never overwrite a published version with a different build. A rehearsal can retain the development version.
 3. Run the local, browser, privacy and independent redacted scanner checks. Inspect actual frames and changes. Review failures and missing coverage with a second reviewer. Hold on unexplained differences.
 
+## Local gate and proposed repository controls
+
+From the clean checkout, configure [optional tools](../development/README.md). Run `npm test`, `npm run check -- --require-validator`, `npm run check:negative`, `npm run privacy` and `npm run visual -- --full --hardware`. Keep visual evidence per [review instructions](../../tests/visual/README.md). Run a redacted history scan. Walk a synthetic report through [triage](../triage/README.md). Record unavailable combinations explicitly.
+
+For owner decision only, consider requiring pull requests and an independent review for main, blocking force pushes and deletion and invalidating stale approvals. Assign the core maintainer to runtime and examples, and the owner plus an independent reviewer to packaging, dependencies and security. Record local evidence in review until an approved check provider exists. Do not require a status that no job emits. Candidate required checks are local verification, privacy and clean package verification, plus hardware review for viewer changes. Keep publishing manual. Avoid long-lived shared tokens. If access is needed, restrict it to one repository, grant only the required permission, expire promptly and revoke on role changes or exposure.
+
 ## Rehearsal
 
 Run from the root in **two** clean checkouts of the same commit with fresh dist directories and matching Python and zlib versions.

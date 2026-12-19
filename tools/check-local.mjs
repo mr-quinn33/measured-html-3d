@@ -71,6 +71,7 @@ if (process.argv.includes('--self-test')) {
   console.log('Passed negative fixtures, failure status, timeout, cancellation and two-job limit');
 } else {
   const jobs = [
+    ['dependencies', 'tools/check-dependencies.mjs'],
     ['style', 'tools/check-style.mjs'],
     ['generated', 'tools/check-generated.mjs'],
     ['provenance', 'docs/provenance/audit.mjs'],

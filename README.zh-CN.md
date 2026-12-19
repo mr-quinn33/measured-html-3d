@@ -117,12 +117,17 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 
 ## 验证更改
 
+[可调台灯教程](docs/start/README.zh-CN.md) · [开发环境](docs/development/README.md) · [获取帮助](SUPPORT.md) · [参与贡献](CONTRIBUTING.md) · [兼容性](docs/compatibility/README.md) · [变更记录](CHANGELOG.md)
+
+- 在 Git 工作目录中运行 `npm run check`，检查代码格式、链接、示例一致性、依赖和素材来源，并执行测试。运行 `npm run check:negative` 验证异常情况。
+- 运行 `npm run visual` 在 Chrome 中进行快速检查。使用 `npm run visual -- --full --hardware` 进行[完整视觉检查](tests/visual/README.md)。
+
 - `npm run privacy` 检查暂存文件和 Git 历史中常见的敏感信息。详见[发布前检查清单](SECURITY.md#before-sharing-changes)。
 - `npm test` 检查相机计算、网格有效性、示例构建、源码恢复和导出的几何数据。运行测试无需安装第三方包。将 `HTML3D_VALIDATOR` 设为本地 Khronos `gltf-validator` 模块的路径，还可以额外执行一次格式验证。
 - `npm run examples -- --replace` 重新构建仓库中的 HTML 示例。修改查看器或示例源码后，请运行此命令并检查改动。
 - `npm run browser` 通过 Playwright Core 在离线的 Chrome 中测试示例。测试会检查透视和正交视图中的重影，在不同屏幕尺寸下检查布局，并实际操作控件，包括完整解开电路谜题。加上 `-- --write-covers` 可更新 README 中的预览图。
 - 要检查自己的文件，请运行 `node skills/build-html-3d/scripts/preview.mjs my-scene.html proof`。有关可选的浏览器配置、截图方法和计时结果的适用范围，请参阅[测试与交付](skills/build-html-3d/references/testing.md)。
-- `npm run release` 使用 Python 3.10 或更高版本及其标准库，在新的 `dist/` 目录中生成技能压缩包、仓库压缩包和校验和。打包脚本会逐项读回压缩包内容，核对无误后才报告成功。
+- 在干净的 Git 工作目录中，使用 Node 和 Python 3.10 或更高版本运行 `npm run release`，在新的 `dist/` 目录中生成两个 ZIP 压缩包、清单和校验和。运行 `npm run release -- --verify` 重新构建并逐字节比对。详见[发布检查表](docs/release/README.md)。
 
 场景源码是可执行的 JavaScript。请在构建、检查或导出前先审阅代码。模板审计只检查打包结果，无法判断程序是否安全。查看器适用于程序化生成的网格和刚性组件，不包含通用模型导入器、骨骼绑定系统或物理引擎。
 
