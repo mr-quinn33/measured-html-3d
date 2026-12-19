@@ -28,7 +28,9 @@ node skills/build-html-3d/scripts/html3d.mjs check skills/build-html-3d/assets/e
 
 ## 安装技能
 
-试用 1.2 候选版时，请使用对应的项目版本，或将已校验的独立技能压缩包解压到空目录。下方下载和安装链接指向公开分支，内容可能与候选版不同。
+[可选的 FBX 和虚幻引擎工具](docs/adapters/README.zh-CN.md)独立于离线技能运行。
+
+试用 1.3 候选版时，请使用对应的项目版本，或将已校验的独立技能压缩包解压到空目录。下方下载和安装链接指向公开分支，内容可能与候选版不同。
 
 [下载仓库压缩包](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip)并解压，或用 Git 克隆仓库。请完整复制 **[skills/build-html-3d](skills/build-html-3d)** 文件夹，保留其中的 `SKILL.md`、`agents`、`assets`、`scripts`、`references` 和 `LICENSE`。
 
@@ -171,7 +173,7 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 - `npm run examples -- --replace` 重新构建仓库中的 HTML 示例。修改查看器或示例源码后，请运行此命令并检查改动。
 - `npm run browser` 通过 Playwright Core 在离线的 Chrome 中测试示例。测试会检查透视和正交视图中的重影，在不同屏幕尺寸下检查布局，并实际操作控件，包括完整解开电路谜题。加上 `-- --write-covers` 可更新 README 中的预览图。
 - 要检查自己的文件，请运行 `node skills/build-html-3d/scripts/preview.mjs my-scene.html proof`。有关可选的浏览器配置、截图方法和计时结果的适用范围，请参阅[测试与交付](skills/build-html-3d/references/testing.md)。
-- 在干净的 Git 工作目录中，使用 Node 和 Python 3.10 或更高版本运行 `npm run release`，在新的 `dist/` 目录中生成两个 ZIP 压缩包、清单和校验和。运行 `npm run release -- --verify` 重新构建并逐字节比对。详见[发布检查表](docs/release/README.md)。
+- 在干净的 Git 工作目录中，使用 Node 和 Python 3.10 或更高版本运行 `npm run release`，在新的 `dist/` 目录中生成四个 ZIP 压缩包、清单和校验和。运行 `npm run release -- --verify` 重新构建并逐字节比对。详见[发布检查表](docs/release/README.md)。
 
 场景源码是可执行的 JavaScript。请在构建、检查或导出前先审阅代码。模板审计只检查打包结果，无法判断程序是否安全。查看器适用于程序化生成的网格和刚性组件，不包含通用模型导入器、骨骼绑定系统或物理引擎。
 

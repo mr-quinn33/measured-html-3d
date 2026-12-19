@@ -24,7 +24,7 @@ npm run release
 npm run release -- --verify
 ```
 
-Compare both SHA256SUMS files exactly. Verification rebuilds both ZIPs in memory and compares all bytes, including the sums. Compare to an independently trusted digest before opening any externally supplied copy. Checksums alone cannot authenticate a publisher. Each MANIFEST.json records the commit, version, toolkit inventory, external tools and SHA-256 of every payload member excluding the manifest itself. External tools are build or test context and are absent from the payload. Inspect the single top-level folder, file set, license and demo notices. Never extract an unverified ZIP over an installation.
+Compare both SHA256SUMS files exactly. Verification rebuilds all four ZIPs in memory and compares all bytes, including the sums. Compare to an independently trusted digest before opening any externally supplied copy. Checksums alone cannot authenticate a publisher. Each MANIFEST.json records the commit, version, toolkit inventory, external tools and SHA-256 of every payload member excluding the manifest itself. External tools are build or test context and are absent from the payload. Inspect the single top-level folder, file set, license and demo notices. Never extract an unverified ZIP over an installation.
 
 In a fresh empty directory unpack the verified skill. From its parent try the following with no additional packages.
 
@@ -35,7 +35,15 @@ node build-html-3d/scripts/html3d.mjs build sample.js sample.html
 node build-html-3d/scripts/html3d.mjs audit sample.html
 ```
 
-For the 1.2 candidate, run the [portable checks](../development/README.md#portable-checks).
+For 1.3 extract measured-fbx and measured-unreal separately. Check LICENSE,
+manifests, and the [paired guide](../adapters/README.md). From the extracted
+project generate fresh fixtures. Convert both containers, relocate the FBX
+outputs, run the offline application and verify each editor route in a fresh
+test project. Reopen each level. Check scale, guard, rotor, materials,
+overrides and failed-update recovery. Record packaged results separately.
+Inspect the base skill ZIP for unexpected tools and native binaries.
+
+For portable regression coverage, run the [portable checks](../development/README.md#portable-checks).
 Inspect the relocated assets, preview channels and declared losses. Compare both fan files at matching times.
 
 For the same candidate, also run the [registered export checks](../development/README.md#registered-export-checks)
@@ -50,4 +58,4 @@ Unpack the project separately, run `npm test` from its root and open a trusted d
 
 ## Decision
 
-Record revision, both hashes, actual coverage, gaps and reviewers. Require explicit owner approval for any publication, release notes, advisory coordination and distribution channel. Mark previews clearly and keep them separate from stable downloads. The packer accepts numeric versions only. A prerelease identifier needs a reviewed packaging change. If a distributed build proves defective, stop promotion, preserve evidence, mark it withdrawn with affected hashes, notify users through approved channels and point to a verified safe replacement. Coordinate sensitive fixes [privately](../security/README.md). Never reuse the withdrawn identifier.
+Record revision, all four hashes, actual coverage, gaps and reviewers. Require explicit owner approval for any publication, release notes, advisory coordination and distribution channel. Mark previews clearly and keep them separate from stable downloads. The packer accepts numeric versions only. A prerelease identifier needs a reviewed packaging change. If a distributed build proves defective, stop promotion, preserve evidence, mark it withdrawn with affected hashes, notify users through approved channels and point to a verified safe replacement. Coordinate sensitive fixes [privately](../security/README.md). Never reuse the withdrawn identifier.

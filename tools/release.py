@@ -53,6 +53,39 @@ SKILL_FILES = (
     *(f"assets/examples/{name}.js" for name in SCENES),
 )
 PROJECT_FILES = (
+    "contracts/adapters-v1/README.md",
+    "exporters/fbx/profiles/README.md",
+    "exporters/fbx/profiles/export.py",
+    "exporters/fbx/provider/README.md",
+    "exporters/fbx/provider/driver.py",
+    "exporters/fbx/provider/index.mjs",
+    "integrations/unreal/assembly/README.md",
+    "integrations/unreal/assembly/check.py",
+    "integrations/unreal/assembly/measured_assembly.py",
+    "integrations/unreal/import/README.md",
+    "integrations/unreal/import/check.py",
+    "integrations/unreal/import/measured_import.py",
+    "integrations/unreal/materials/README.md",
+    "integrations/unreal/materials/check.py",
+    "integrations/unreal/materials/measured_materials.py",
+    "integrations/unreal/reimport/README.md",
+    "integrations/unreal/reimport/check.py",
+    "integrations/unreal/reimport/measured_reimport.py",
+    "tests/engine/fbx/README.md",
+    "tests/engine/fbx/check.mjs",
+    "tests/engine/fixtures/calibration.md",
+    "tests/engine/fixtures/generate.mjs",
+    "tests/engine/fixtures/ruler.js",
+    "tests/engine/unreal/FBX-usage.md",
+    "tests/engine/unreal/README.md",
+    "tests/engine/unreal/check.py",
+    "tests/engine/unreal/flatten.py",
+    "tests/engine/unreal/measure.py",
+    "tests/engine/unreal/measured_fbx.py",
+    "tests/work/13-FBX/provider.test.mjs",
+    "tests/work/13-FBXDATA/reader.py",
+    "docs/adapters/README.md",
+    "docs/adapters/README.zh-CN.md",
     "contracts/asset-v1/README.md",
     "contracts/asset-v1/asset.test.mjs",
     "contracts/material-v1/README.md",
@@ -263,7 +296,16 @@ def main():
                    input="\n".join(project).encode(), check=True)
     inventory = json.loads(subprocess.check_output(["node", "tools/check-dependencies.mjs"], cwd=ROOT))
     outputs = {}
-    for stem, payload in [("build-html-3d", skill), ("measured-html-3d", project)]:
+    packages = {"build-html-3d": skill, "measured-html-3d": project}
+    for label, prefix in (("fbx", "exporters/fbx/"), ("unreal", "integrations/unreal/")):
+        adapter = {k: v for k, v in project.items() if k.startswith(prefix) or
+                   (label == "unreal" and k.startswith("tests/engine/unreal/"))}
+        if not adapter or any(Path(k).suffix not in (".py", ".mjs", ".md", ".json") for k in adapter):
+            raise ValueError("Review optional adapter payload")
+        adapter.update({k: v for k, v in project.items()
+                        if k == "LICENSE" or k.startswith(("docs/adapters/", "contracts/adapters-v1/"))})
+        packages["measured-" + label] = adapter
+    for stem, payload in packages.items():
         outputs[f"{stem}-{VERSION}.zip"] = archive(stem, payload, revision, inventory)
     sums = "".join(f"{sha256(v).hexdigest()}  {k}\n" for k, v in outputs.items())
     outputs["SHA256SUMS"] = sums.encode("ascii")

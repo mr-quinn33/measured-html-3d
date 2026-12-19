@@ -24,6 +24,7 @@ function inventory(pkg, paths) {
     name: pkg.name, version: pkg.version, license: pkg.license,
     node: pkg.engines.node, runtimePackages: [], hostedWorkflows: [],
     externalTestTools: ['playwright-core', 'gltf-validator', 'Chrome'],
+    optionalAdapterTools: ['Blender 5.2.6', 'Unreal Editor 5.8.4', 'Three.js r187 for tests'],
     packaging: 'Git and Python 3.10+ standard library'
   };
 }

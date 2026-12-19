@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes target the latest 1.0.x patch of the skill and project. The 1.2 candidate remains under review. Report findings against its exact commit privately. Include the generator version when reporting a problem in a standalone page. Existing copies stay unchanged when you upgrade. Review the source and regenerate affected pages with the fixed toolkit. We make no backport commitment for older snapshots.
+Security fixes target the latest 1.0.x patch of the skill and project. The 1.3 candidate remains under review. Report findings against its exact commit privately. Include the generator version when reporting a problem in a standalone page. Existing copies stay unchanged when you upgrade. Review the source and regenerate affected pages with the fixed toolkit. We make no backport commitment for older snapshots.
 
 ## Report a problem privately
 
@@ -24,6 +24,6 @@ If the private form is unavailable, keep the details private and retry later. Do
 
 1. Check your repository’s author and committer identities. Use your [GitHub no-reply address](https://docs.github.com/en/account-and-profile/reference/email-addresses-reference) for private email. Set it locally before committing. Review author and co-author fields too.
 2. Review the exact staged diff, including binary and generated files. Run `npm run privacy` in a Git checkout with Python 3.10 or newer. This checks common credential patterns, emails, machine paths and private artifacts in the index and reachable history. Findings identify an object and category without logging the matched value. Run a dedicated secret scanner with redaction as a second check.
-3. Use `npm run release` in a clean checkout for distribution. Its file allowlist and privacy checks apply to both packages. Review the resulting members and verify their checksums before uploading. Local Git hooks are specific to each checkout.
+3. Use `npm run release` in a clean checkout for distribution. Its file allowlist and privacy checks apply to all four packages. Review the resulting members and verify their checksums before uploading. Local Git hooks are specific to each checkout.
 
 These checks are conservative and can miss unknown secrets, encoded content and information displayed in images. They do not assess the behavior of arbitrary programs.

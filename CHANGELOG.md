@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.3 candidate
+
+- Added separate [FBX and Unreal adapters](docs/adapters/README.md), measured calibration fixtures and application checks. No engine or converter is bundled.
+- Added selective Unreal geometry updates, material mapping and a rigid fan sequence. Keep previous levels and original portable assets. Only the documented Windows configuration was exercised.
+
 ### 1.2 candidate
 
 - Added [portable assets](skills/build-html-3d/references/assets.md) with textured or animated GLB, editable glTF, offline material previews, file hashes and loss reports. The existing static `glb` command and 1.1 viewer remain available.

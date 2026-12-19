@@ -28,7 +28,9 @@ The bundled viewer lets anyone review a model offline in a WebGL 2 browser. The 
 
 ## Install the skill
 
-For a 1.2 candidate, use the matching project checkout or extract the verified standalone skill ZIP into an empty folder. The download and installer links below follow the published branch, which can differ from the candidate.
+[Optional FBX and Unreal tools](docs/adapters/README.md) run separately from the offline skill.
+
+For a 1.3 candidate, use the matching project checkout or extract the verified standalone skill ZIP into an empty folder. The download and installer links below follow the published branch, which can differ from the candidate.
 
 [Download the repository](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip) and extract it, or clone it with Git. Copy **[skills/build-html-3d](skills/build-html-3d)** as a complete folder. Keep `SKILL.md`, `agents`, `assets`, `scripts`, `references` and `LICENSE` together.
 
@@ -167,7 +169,7 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 - `npm run examples -- --replace` rebuilds the checked-in HTML examples. Run it after modifying the viewer or example sources and review the changes.
 - `npm run browser` exercises the examples in offline Chrome with Playwright Core. It checks for ghost outlines in perspective and orthographic views, tries different screen sizes and tests the controls, including a complete puzzle solution. Add `-- --write-covers` to refresh the README pictures.
 - For your own file, use `node skills/build-html-3d/scripts/preview.mjs my-scene.html proof`. Follow [Testing and delivery](skills/build-html-3d/references/testing.md) for the optional browser setup, captures and timing limits.
-- In a clean Git checkout with Node and Python 3.10+, `npm run release` creates both ZIPs with manifests and checksums in a fresh `dist/`. Run `npm run release -- --verify` to compare them with a rebuild. See the [release checklist](docs/release/README.md).
+- In a clean Git checkout with Node and Python 3.10+, `npm run release` creates four ZIPs with manifests and checksums in a fresh `dist/`. Run `npm run release -- --verify` to compare them with a rebuild. See the [release checklist](docs/release/README.md).
 
 Scene source is executable JavaScript. Review it before building, checking or exporting. The template audit checks packaging and cannot establish whether a program is safe. The viewer targets procedural meshes and rigid assemblies. It has no general model importer, skeletal rig or physics engine.
 

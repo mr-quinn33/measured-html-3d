@@ -1,4 +1,6 @@
-# Compatibility through 1.2
+# Compatibility through 1.3
+
+The [optional adapters](../adapters/README.md) consume the unchanged 1.2 portable format. The asset generator still identifies itself as 1.2.0. No viewer or authoring API changes. Install each tool separately. Keep older exports and editable designs for rollback.
 
 The additive `asset` command creates a fresh directory. It uses a separate
 manifest from 1.1 drawings. Source IDs are stable across formats, but numeric
