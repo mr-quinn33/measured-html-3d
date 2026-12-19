@@ -1,0 +1,41 @@
+# Developing the toolkit
+
+Use a clean Git checkout with a writable working directory. Review code before running it, including scenes and test scripts. No install step or account is required.
+
+## Environment
+
+Use Git, Node.js 20+ with npm and Python 3.10+ with its standard library for privacy and release checks. These are compatibility floors. Prefer patched, maintained releases. The skill itself needs only Node to build. Its output opens offline in a browser with WebGL 2.
+
+- Windows PowerShell — ensure `node`, `npm.cmd`, `python` and `git` resolve on PATH. Use `npm.cmd` for the commands below if script policy blocks the npm wrapper.
+- Linux and macOS — use a POSIX shell and provide a `python` executable on PATH, for example by activating a Python 3 virtual environment. A shell alias alone will not reach npm scripts. Keep filename case exact.
+- Use `node --version`, `npm --version`, `python --version` and `git --version` to record the actual environment. Support evidence is specific to each test run. The initial setup check covered Windows with Node 24 and Python 3.10. POSIX combinations remain unverified by that check.
+
+## From the repository root
+
+```sh
+node tools/check-style.mjs --self-test
+node tools/check-style.mjs
+npm test
+npm run examples
+git diff --exit-code HEAD -- examples
+npm run privacy
+```
+
+The style check reads tracked and nonignored new files in a Git checkout. It checks UTF-8 without BOM, LF, a final newline, no tabs or trailing spaces, JS syntax and JSON parsing. Binary JPG, PNG, GLB and ZIP files are exempt. Use two spaces per level, four for Python and match neighboring code. Review the diff instead of reformatting unrelated code. Privacy checks cover staged changes and history, so stage intended paths explicitly before running them.
+
+`npm test` exercises math and the pipeline, including equality with all six checked-in demos. To prove drift detection in a disposable clone, append a space to `examples/starter.html` and run `npm test` again. Expect the rebuild diagnostic. Restore only that disposable file with `git restore -- examples/starter.html`. For intentional changes inspect any HTML edits first. Recover source before replacing unique work. Run `npm run examples -- --replace`, inspect the diff and rerun tests. Ordinary regeneration refuses changed output.
+
+## Where to edit
+
+| Location | Purpose |
+| --- | --- |
+| `skills/build-html-3d/` | Standalone skill instructions, agent metadata, references and license |
+| Skill `assets/examples/` | Editable scene bodies and landmark data |
+| Skill `assets/viewer/` | Shared runtime, controls, rendering and HTML template |
+| Skill `scripts/` | CLI, bundling, camera fit, GLB and optional preview |
+| `examples/` | Generated starter, fan, headland, orrery, relay and signal HTML |
+| `docs/` | Guides and curated screenshots, refreshed separately |
+| `tests/`, `tools/` | Regression tests and maintainer utilities |
+| `proof/`, `dist/` | Ignored local evidence and release outputs. Keep private inputs separate. |
+
+Keep build and runtime free of required third-party packages. Review licenses, versions, integrity and installation scripts before adding tools. Use reviewed, separately installed modules for optional tests. Set `HTML3D_VALIDATOR` to the gltf-validator module for independent GLB checks during `npm test`. For `npm run browser`, set `HTML3D_PLAYWRIGHT` to a Playwright driver and `CHROME_PATH` to a compatible executable. See [browser proof](../../skills/build-html-3d/references/testing.md#browser-proof). Report unavailable checks explicitly. Rehearse `npm run release` only in a fresh clean checkout with no previous dist outputs.
