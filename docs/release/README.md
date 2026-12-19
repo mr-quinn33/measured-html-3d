@@ -1,0 +1,36 @@
+# Maintainer rehearsal
+
+Use reviewed local source, Git, Node 20+ and Python 3.10+ with the standard library. Reserve a clean checkout of the exact commit. Keep reviewed source and independently obtained hashes outside the output folder. A project ZIP has no Git metadata. Build releases from Git.
+
+## Before building
+
+1. Resolve open blockers, verify scope, owner and backup coverage, check [compatibility](../compatibility/README.md), [security](../../SECURITY.md), [rights](../provenance/README.md) and [supply chain](../supply-chain/README.md). Review every path in the explicit allowlist. Keep proof, references and private reports outside archives.
+2. Confirm version, source revision, paired onboarding, notices and changelog. Record affected surfaces, fixes, limitations, migration, rollback and actual OS, browser, GPU and tool versions. Never overwrite a published version with a different build. A rehearsal can retain the development version.
+3. Run the local, browser, privacy and independent redacted scanner checks. Inspect actual frames and changes. Review failures and missing coverage with a second reviewer. Hold on unexplained differences.
+
+## Rehearsal
+
+Run from the root in **two** clean checkouts of the same commit with fresh dist directories and matching Python and zlib versions.
+
+```sh
+git rev-parse HEAD
+npm run release
+npm run release -- --verify
+```
+
+Compare both SHA256SUMS files exactly. Verification rebuilds both ZIPs in memory and compares all bytes, including the sums. Compare to an independently trusted digest before opening any externally supplied copy. Checksums alone cannot authenticate a publisher. Each MANIFEST.json records the commit, version, toolkit inventory, external tools and SHA-256 of every payload member excluding the manifest itself. External tools are build or test context and are absent from the payload. Inspect the single top-level folder, file set, license and demo notices. Never extract an unverified ZIP over an installation.
+
+In a fresh empty directory unpack the verified skill. From its parent try the following with no additional packages.
+
+```sh
+node build-html-3d/scripts/html3d.mjs init sample.js --example starter
+node build-html-3d/scripts/html3d.mjs check sample.js
+node build-html-3d/scripts/html3d.mjs build sample.js sample.html
+node build-html-3d/scripts/html3d.mjs audit sample.html
+```
+
+Unpack the project separately, run `npm test` from its root and open a trusted demo offline. Keep the previous verified skill, the original editable scenes, custom templates and private references in separate locations. To rehearse rollback, switch the local skill selection back to a separately extracted prior archive after checking its digest against the saved record. Repeat the commands in that fresh directory and compare the same source and expected views. Audit historical HTML with its matching builder. Leave the failed candidate quarantined and restore no vulnerable build.
+
+## Decision
+
+Record revision, both hashes, actual coverage, gaps and reviewers. Require explicit owner approval for any publication, release notes, advisory coordination and distribution channel. Mark previews clearly and keep them separate from stable downloads. The packer accepts numeric versions only. A prerelease identifier needs a reviewed packaging change. If a distributed build proves defective, stop promotion, preserve evidence, mark it withdrawn with affected hashes, notify users through approved channels and point to a verified safe replacement. Coordinate sensitive fixes [privately](../security/README.md). Never reuse the withdrawn identifier.

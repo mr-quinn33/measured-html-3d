@@ -1,6 +1,10 @@
-"""Pack the shareable project and the independently installable skill. Standard library only."""
+"""Pack the shareable project and the independently installable skill. Run from a clean Git checkout."""
 from hashlib import sha256
 from pathlib import Path
+import argparse
+import hashlib
+from io import BytesIO
+import subprocess
 import json
 import re
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -28,13 +32,83 @@ SKILL_FILES = (
     *(f"assets/examples/{name}.js" for name in SCENES),
 )
 PROJECT_FILES = (
-    ".gitattributes", ".gitignore", "LICENSE", "README.md", "README.zh-CN.md", "package.json",
-    "tests/math.test.mjs", "tests/pipeline.test.mjs", "tests/browser.mjs",
-    "SECURITY.md", "tools/examples.mjs", "tools/release.py", "tools/privacy.py",
+    ".editorconfig",
+    ".gitattributes",
+    ".github/ISSUE_TEMPLATE/bug.md",
+    ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/ISSUE_TEMPLATE/docs.md",
+    ".github/ISSUE_TEMPLATE/feature.md",
+    ".github/ISSUE_TEMPLATE/import.md",
+    ".github/ISSUE_TEMPLATE/performance.md",
+    ".github/ISSUE_TEMPLATE/render.md",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".gitignore",
+    "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "GOVERNANCE.md",
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md",
+    "SECURITY.md",
+    "SUPPORT.md",
+    "THIRD_PARTY_NOTICES.md",
+    "docs/architecture/README.md",
+    "docs/architecture/README.zh-CN.md",
+    "docs/compatibility/README.md",
+    "docs/decisions/README.md",
+    "docs/development/README.md",
+    "docs/fan.jpg",
+    "docs/faq/README.md",
+    "docs/faq/README.zh-CN.md",
+    "docs/headland.jpg",
+    "docs/orrery.jpg",
+    "docs/provenance/README.md",
+    "docs/provenance/audit.mjs",
+    "docs/relay.jpg",
+    "docs/release/README.md",
+    "docs/security/README.md",
+    "docs/signal.jpg",
+    "docs/start/README.md",
+    "docs/start/README.zh-CN.md",
+    "docs/supply-chain/README.md",
+    "docs/triage/README.md",
+    "examples/fan.html",
+    "examples/headland.html",
+    "examples/orrery.html",
+    "examples/relay.html",
+    "examples/signal.html",
+    "examples/starter.html",
+    "package.json",
+    "tests/browser.mjs",
+    "tests/math.test.mjs",
+    "tests/pipeline.test.mjs",
+    "tests/visual/README.md",
+    "tests/visual/regressions.mjs",
+    "tools/check-dependencies.mjs",
+    "tools/check-generated.mjs",
+    "tools/check-local.mjs",
+    "tools/check-style.mjs",
+    "tools/check-visual.mjs",
+    "tools/examples.mjs",
+    "tools/privacy.py",
+    "tools/release.py",
     "tools/test_privacy.py",
-    *(f"examples/{name}.html" for name in SCENES),
-    *(f"docs/{name}.jpg" for name in SCENES if name != "starter"),
 )
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def source_revision():
+    revision = git("rev-parse", "--verify", "HEAD").decode().strip()
+    if not re.fullmatch("[0-9a-f]{40}|[0-9a-f]{64}", revision):
+        raise ValueError("Invalid revision")
+    if git("status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("Use a clean checkout")
+    return revision
+
 
 def files_for(base, names):
     result = {}
@@ -43,49 +117,94 @@ def files_for(base, names):
         if file.resolve() != file or not file.is_file() or file.stat().st_nlink != 1:
             raise ValueError(f"Expected a regular release input at {name}")
         data = file.read_bytes()
-        try:
-            inspect_file(name, data)
-        except ValueError as error:
-            raise ValueError(f"Review release input {name} — {error}") from None
+        inspect_file(name, data)
         result[name] = data
     return result
 
 
-def archive(stem, contents):
-    path = DIST / f"{stem}-{VERSION}.zip"
-    # Refuse to follow a symlink or silently replace a prior release.
-    if path.exists() or path.is_symlink():
-        raise FileExistsError(path)
-    entries = {f"{stem}/{name}": data for name, data in sorted(contents.items())}
-    with ZipFile(path, "x", compression=ZIP_DEFLATED) as out:
-        for name, data in entries.items():
-            item = ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+def verify_sources(project, revision):
+    # Compare raw bytes as well as Git status (filters and skip-worktree can hide drift).
+    tree = git("ls-tree", "-rz", revision).split(b"\0")[:-1]
+    if len(tree) != len(project):
+        raise ValueError("Review release allowlist")
+    for entry in tree:
+        meta, name = entry.split(b"\t", 1)
+        mode, kind, oid = meta.split()
+        if mode not in (b"100644", b"100755") or kind != b"blob":
+            raise ValueError("Unexpected source type")
+        data = project[name.decode()]
+        digest = hashlib.new("sha1" if len(oid) == 40 else "sha256")
+        digest.update(f"blob {len(data)}\0".encode() + data)
+        if digest.hexdigest().encode() != oid:
+            raise ValueError("Release input differs from commit")
+
+
+def archive(stem, contents, revision, inventory):
+    record = {
+        "format": 1, "package": stem, "version": VERSION,
+        "sourceRevision": revision, "license": "MIT",
+        "sbom": inventory,
+        "files": {k: sha256(v).hexdigest() for k, v in contents.items()},
+    }
+    manifest = (json.dumps(record, sort_keys=True, indent=2) + "\n").encode()
+    inspect_file("MANIFEST.json", manifest)
+    entries = {**contents, "MANIFEST.json": manifest}
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as out:
+        for name, data in sorted(entries.items()):
+            item = ZipInfo(f"{stem}/{name}", (1980, 1, 1, 0, 0, 0))
             item.create_system = 3
-            item.external_attr = (0o100644 << 16)
+            item.external_attr = 0o100644 << 16
             out.writestr(item, data, compress_type=ZIP_DEFLATED, compresslevel=9)
-    with ZipFile(path) as check:
-        if check.namelist() != list(entries) or any(check.read(k) != v for k, v in entries.items()):
-            raise ValueError(f"Archive readback failed for {path.name}")
-    print(f"{path.name}  {len(entries)} files")
-    return f"{sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+    with ZipFile(buffer) as check:
+        if check.namelist() != [f"{stem}/{k}" for k in sorted(entries)]:
+            raise ValueError("Archive member mismatch")
+        for name, data in entries.items():
+            if check.read(f"{stem}/{name}") != data:
+                raise ValueError("Archive readback failed")
+    return buffer.getvalue()
+
+
+def compare(path, expected):
+    if (path.resolve() != path or not path.is_file() or path.stat().st_nlink != 1
+            or path.stat().st_size != len(expected) or path.read_bytes() != expected):
+        raise ValueError(f"Unexpected release bytes for {path.name}")
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify", action="store_true", help="rebuild in memory and compare dist")
+    args = parser.parse_args()
     if DIST.resolve() != DIST:
         raise ValueError("Refusing a redirected output directory")
-    DIST.mkdir(exist_ok=True)
-    manifest = DIST / "SHA256SUMS"
-    if manifest.exists() or manifest.is_symlink():
-        raise FileExistsError("Move the previous release out of dist before creating another")
+    if not args.verify and DIST.exists() and any(DIST.iterdir()):
+        raise FileExistsError("Use a fresh dist directory")
+    revision = source_revision()
     skill = files_for(SKILL, SKILL_FILES)
     project = files_for(ROOT, PROJECT_FILES)
     if project["LICENSE"] != skill["LICENSE"]:
         raise ValueError("License copies differ")
     project.update({"skills/build-html-3d/" + k: v for k, v in skill.items()})
-    checks = archive("build-html-3d", skill) + archive("measured-html-3d", project)
-    with manifest.open("x", encoding="ascii", newline="\n") as out:
-        out.write(checks)
-    print(checks, end="")
+    verify_sources(project, revision)
+    subprocess.run(["node", "docs/provenance/audit.mjs", "--stdin"], cwd=ROOT,
+                   input="\n".join(project).encode(), check=True)
+    inventory = json.loads(subprocess.check_output(["node", "tools/check-dependencies.mjs"], cwd=ROOT))
+    outputs = {}
+    for stem, payload in [("build-html-3d", skill), ("measured-html-3d", project)]:
+        outputs[f"{stem}-{VERSION}.zip"] = archive(stem, payload, revision, inventory)
+    sums = "".join(f"{sha256(v).hexdigest()}  {k}\n" for k, v in outputs.items())
+    outputs["SHA256SUMS"] = sums.encode("ascii")
+    if not args.verify:
+        DIST.mkdir(exist_ok=True)
+        for name, data in outputs.items():
+            with (DIST / name).open("xb") as out:
+                out.write(data)
+    if {p.name for p in DIST.iterdir()} != set(outputs):
+        raise ValueError("Unexpected release inventory")
+    for name, data in outputs.items():
+        compare(DIST / name, data)
+    print(revision)
+    print(sums, end="")
 
 
 if __name__ == "__main__":
