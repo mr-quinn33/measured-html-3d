@@ -8,6 +8,10 @@ function draw(source,hidden=false) {
   const [v]=views(s.bounds,{width:160,height:120,margin:20,ids:['front']});
   return lines(s,v,{hidden});
 }
+// An exactly edge-on face between two shallow bevels still has a contour.
+const bevel = snapshot("s.extrude('bevel',[[0,-1],[1.8,-1],[2,-.25],[2,.25],[1.8,1],[0,1]],0,2,'#123456');");
+const [side] = views(bevel.bounds,{width:248,height:248});
+assert.match(lines(bevel,side), /M224 (24L224 224|224L224 24)/);
 const cube = draw("s.box('box',[0,0,0],[2,2,2],'#aabbcc');");
 for (const [,x,y,X,Y] of cube.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g))
   assert.ok(x===X || y===Y);

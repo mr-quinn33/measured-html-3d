@@ -17,6 +17,12 @@ function contours(draw, view, grid) {
     }
     vertices.push(unique.get(key));
   }
+  // A face parallel to the ray has no projected area. Its front rim
+  // still outlines the object, even on a bevel below the crease angle.
+  function facing(n) {
+    const cosine = dot(n,view.forward);
+    return Math.abs(cosine)<1e-12 ? 0 : Math.sign(cosine);
+  }
   function edge(a,b,n) {
     if (a.index>b.index) [a,b]=[b,a];
     const key = a.index*unique.size+b.index;
@@ -24,8 +30,7 @@ function contours(draw, view, grid) {
     if (!prior) pairs.set(key,{a:a.q,b:b.q,n,boundary:true});
     else {
       prior.boundary = false;
-      const facing = dot(prior.n,view.forward)*dot(n,view.forward);
-      if (facing < 0 || dot(prior.n,n) < crease) prior.feature = true;
+      if (facing(prior.n)!==facing(n) || dot(prior.n,n) < crease) prior.feature = true;
     }
   }
   for (let i=0; i<indices.length; i+=3) {
