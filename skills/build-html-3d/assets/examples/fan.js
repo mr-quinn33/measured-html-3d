@@ -34,6 +34,7 @@ s.set({
   light: '#ffedcf',
   intensity: 1.17,
   shadows: 1536,
+  seekable: true,
   metresPerUnit: 0.01,
   description: 'Press a speed key on the base or below. Drag to turn the fan.',
   pickHelp: 'Press a speed key on the base or select a part to inspect it.',

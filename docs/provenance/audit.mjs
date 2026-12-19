@@ -14,7 +14,7 @@ const pins = new Map([
   ['docs/relay.jpg', '64d4a8db6911aff8f8537fbc86ad562c817ea24ec698e9ca0e43390cbdc8a5a3'],
   ['docs/signal.jpg', 'd1bfb16b359ce732a0daeaa952f139e52f29fe573833f17625da19e90f6bc722'],
   ['skills/build-html-3d/LICENSE', 'af307eb4c72e27387c00d78890b1c6c6a806ad3060ce2f148625fb1d67ccfa85'],
-  ['skills/build-html-3d/assets/examples/fan.js', '1472cfe075b12c459003145a33379b64723464683b2f5011326efe93426d8d00'],
+  ['skills/build-html-3d/assets/examples/fan.js', '378cd2addd062d8f2e0827eba0f2b98c4d512c16ad73653b16583826b73bfa95'],
   ['skills/build-html-3d/assets/examples/headland.js', 'f0724a43897b875de508a58189a02e3923e57993dab74fe164763f313d4ba2f2'],
   ['skills/build-html-3d/assets/examples/landmarks.json', 'f64a2e2d378700c5b9644d1249eb22a6259cd0df497a4e042aa0a7ebb153ab73'],
   ['skills/build-html-3d/assets/examples/orrery.js', 'd45c97e64f1a27e7f1b8cd3301abeb6f4ba3f9e288051ac689ab73e37d6fef73'],

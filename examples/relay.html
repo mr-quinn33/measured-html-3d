@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="generator" content="Measured HTML 3D">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-ydG4P7vckl6cvjOvjcVixL/CED1n391FZO1+/ctPylo=' 'sha256-4wfzFdpmRRdWy2i/bbpDyXUZFE+56vGEZmGiXjBTx28='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-ydG4P7vckl6cvjOvjcVixL/CED1n391FZO1+/ctPylo=' 'sha256-gP6v+c+jP4i3qX8TdUrSy9bTJ9dL/UqcOGrTCEYwMP8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Relay</title>
 <style>* {
   box-sizing: border-box;
@@ -83,7 +83,7 @@ footer {
 }
 #heading {
   max-width: min(48vw, 570px);
-  text-shadow: 0 2px 16px #081019c9;
+  text-shadow: 0 1px 3px #081019, 0 0 7px #081019, 0 2px 16px #081019c9;
 }
 .kicker {
   color: var(--accent);
@@ -188,6 +188,7 @@ button:focus-visible,
 input:focus-visible {
   outline: 2px solid white;
   outline-offset: -3px;
+  box-shadow: inset 0 0 0 4px #09121c;
 }
 button svg {
   width: 18px;
@@ -210,7 +211,7 @@ button svg {
   overflow-wrap: anywhere;
 }
 #clear,
-dialog button {
+dialog form[method="dialog"] button {
   position: absolute;
   top: 5px;
   right: 5px;
@@ -220,7 +221,7 @@ dialog button {
   margin-top: 13px;
   font-size: 12px;
   padding: 8px 16px;
-  min-height: 30px;
+  min-height: 36px;
 }
 #labels {
   overflow: hidden;
@@ -376,6 +377,85 @@ noscript {
     gap: 7px 13px;
   }
 }
+
+canvas:focus-visible,
+#comparison:focus-within {
+  outline: 3px solid white;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 7px #09121c;
+}
+#announcement {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#inspector {
+  margin: auto 12px 12px auto;
+  padding: 15px;
+  width: min(352px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+}
+#inspector::backdrop {
+  background: transparent;
+}
+#inspect,
+#moves > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+#inspect {
+  flex-wrap: wrap;
+}
+#inspect label {
+  width: 100%;
+}
+#parts {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  font: inherit;
+}
+#moves > div {
+  justify-content: flex-end;
+}
+#moves button:first-child {
+  margin-left: auto;
+}
+#inspector button:not([aria-label="Close explorer"]) {
+  background: #ffffff19;
+  padding: 6px;
+  min-height: 40px;
+}
+@media (max-width: 420px) {
+  #tools button {
+    padding-inline: 6px;
+  }
+  #tools {
+    flex-wrap: wrap;
+  }
+  #moves > div {
+    flex-wrap: wrap;
+  }
+}
+@media (max-height: 430px) {
+  #heading {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #selection {
+    max-height: calc(100vh - 192px);
+    bottom: 116px;
+  }
+}
 </style>
 </head>
 <body>
@@ -397,11 +477,12 @@ noscript {
       <button id="play" title="Play or pause motion (Space)" aria-label="Pause motion" hidden></button>
       <button id="clay" aria-pressed="false" title="Neutral material (N)">Clay</button>
       <button id="compare" aria-pressed="false" title="Compare reference (C)" hidden>Compare</button>
+      <button id="explore" aria-haspopup="dialog" title="Inspect parts and move camera (P)">Explore</button>
       <button id="reset" aria-label="Reset view" title="Reset view (0)"></button>
-      <button id="help" aria-label="Viewer help" title="Viewer help (?)">?</button>
+      <button id="help" aria-haspopup="dialog" aria-label="Viewer help" title="Viewer help (?)">?</button>
     </nav>
   </header>
-  <aside hidden id="selection">
+  <aside hidden id="selection" aria-labelledby="name" aria-describedby="details">
     <div class="kicker">Selection</div>
     <button aria-label="Clear selection" id="clear">&#215;</button>
     <h2 id="name"></h2><p id="details"></p>
@@ -412,13 +493,25 @@ noscript {
     <nav aria-label="Scene actions" id="actions" class="bar" hidden></nav>
   </footer>
 </div>
+<div id="announcement" role="status" aria-atomic="true"></div>
+<dialog id="inspector" aria-labelledby="inspect-title">
+  <form method="dialog"><button aria-label="Close explorer">&#215;</button></form>
+  <h2 id="inspect-title">Explore</h2>
+  <form id="inspect">
+    <label for="parts">Visible parts</label>
+    <select id="parts"></select>
+    <button type="submit">Inspect</button>
+  </form>
+  <div id="moves"></div>
+</dialog>
 <dialog id="guide" aria-labelledby="guide-title">
   <form method="dialog"><button aria-label="Close help">&#215;</button></form>
   <h2 id="guide-title">Explore the scene</h2>
   <dl>
     <dt>Orbit</dt><dd>Drag or use the arrow keys</dd>
-    <dt>Pan</dt><dd>Shift-drag or slide two fingers</dd>
+    <dt>Pan</dt><dd>Shift + arrow keys, Shift-drag or slide two fingers</dd>
     <dt>Zoom</dt><dd>Wheel, pinch or use + and -</dd>
+    <dt>Explore</dt><dd>P opens part selection and camera buttons. Inspect a part, then use Isolate for a close view.</dd>
     <dt>Click</dt><dd id="pickHelp">Select a part to inspect it</dd>
     <dt>Cameras</dt><dd>1 to 9. Press 0 to reset.</dd>
     <dt>Material</dt><dd>N toggles clay</dd>
@@ -429,7 +522,7 @@ noscript {
   </dl>
 </dialog>
 <div id="notice" role="status">Preparing the scene&#8230;</div>
-<noscript>Enable JavaScript to view this 3D scene.</noscript>
+<noscript><style>#notice,#interface,canvas{display:none}</style>Enable JavaScript to view this 3D scene.</noscript>
 <!--
 The embedded rendering toolkit is distributed under these terms.
 MIT License
@@ -2175,7 +2268,11 @@ function mount(s, fail) {
   const animated = !!(s.hooks.frame || cfg.live);
   const reference = $('source').hasAttribute('src');
   let renderer = createRenderer(canvas, s);
-  let play = animated && cfg.playing && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let play = animated && cfg.playing && !motion.matches;
+  motion.addEventListener('change', () => {
+    if (motion.matches) setPlaying(false);
+  });
   let current = 0,
     lens,
     cam,
@@ -2218,7 +2315,8 @@ function mount(s, fail) {
   function syncActions() {
     if (cfg.status) {
       $('readout').hidden = false;
-      $('readout').textContent = cfg.status();
+      const text = String(cfg.status());
+      if ($('readout').textContent !== text) $('readout').textContent = text;
     }
     s.actions.forEach((a, i) => {
       if (a.pressed) buttons[i].setAttribute('aria-pressed', String(!!a.pressed()));
@@ -2241,7 +2339,10 @@ function mount(s, fail) {
     repaint();
   }
   function refreshUI() {
+    const focus = document.activeElement;
+    const announcement = $('announcement');
     $('interface').hidden = bare;
+    $('explore').hidden = comparing;
     $('description').hidden = current !== 0 || comparing || !!s.isolated;
     $('labels').hidden = bare || comparing || !!s.isolated || clay;
     $('clay').setAttribute('aria-pressed', String(clay));
@@ -2255,12 +2356,19 @@ function mount(s, fail) {
     $('selection').hidden = !selected || comparing;
     syncActions();
     sizeViewer();
+    if (focus?.closest('[hidden]')) {
+      if (bare) canvas.focus();
+      else if (comparing) $('divider').focus();
+      else $('explore').focus();
+    }
     if (selected) {
       const n = s.node(selected);
       $('name').textContent = n.title || n.id;
       $('details').textContent = n.note || '';
       $('solo').textContent = s.isolated ? 'Show scene' : 'Isolate';
-    }
+      const message = $('name').textContent + '. ' + $('details').textContent;
+      if (announcement.textContent !== message) announcement.textContent = message;
+    } else if (announcement.textContent) announcement.textContent = '';
   }
   function updateLabels() {
     if ($('labels').hidden) return;
@@ -2319,7 +2427,7 @@ function mount(s, fail) {
     request = 0;
     const dt = prior === undefined ? 0 : Math.min(0.08, (now - prior) * 0.001);
     prior = now;
-    const running = play && !comparing && !s.isolated && !$('guide').open;
+    const running = play && !comparing && !s.isolated && !$('guide').open && !$('inspector').open;
     if (running) {
       clock += dt;
       s.animate(clock, dt);
@@ -2407,9 +2515,12 @@ function mount(s, fail) {
       return;
     }
     if (s.isolated) return;
-    let n = hit?.part;
+    show(inspectable(hit?.part));
+  }
+  function inspectable(part) {
+    let n = part;
     while (n && !n.title && !n.note && n.parent) n = n.parent;
-    show(n?.title || n?.note ? n.id : hit?.id || null);
+    return n?.title || n?.note ? n.id : part?.id || null;
   }
   function rotate(dx, dy) {
     lens.yaw = (lens.yaw - dx * 0.31) % 360;
@@ -2472,17 +2583,60 @@ function mount(s, fail) {
   canvas.addEventListener(
     'wheel',
     (e) => {
-      if (!cam || cfg.orbit === false) return;
+      if (e.ctrlKey || !cam || cfg.orbit === false) return;
       e.preventDefault();
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1;
       zoom(Math.exp(M.clamp(e.deltaY * unit * 0.0012, -0.8, 0.8)));
     },
     { passive: false }
   );
+  function explore() {
+    if (comparing) return;
+    if (bare) {
+      bare = false;
+      refreshUI();
+    }
+    const list = $('parts');
+    list.replaceChildren();
+    s.update();
+    const ids = new Set(s.draws.filter(n => n.shown && n.pick).map(inspectable));
+    for (const id of ids) {
+      const title = s.node(id).title;
+      list.add(new Option(title ? title + ' (' + id + ')' : id, id));
+    }
+    if (ids.has(selected)) list.value = selected;
+    list.disabled = $('inspect').querySelector('button').disabled = !ids.size;
+    if (!ids.size) list.add(new Option('No selectable parts'));
+    $('inspector').showModal();
+    if (ids.size) list.focus();
+  }
+  $('explore').onclick = explore;
+  $('inspect').onsubmit = (e) => {
+    e.preventDefault();
+    $('inspector').close();
+    show($('parts').value);
+    $('solo').focus();
+  };
+  if (cfg.orbit !== false) {
+    for (const [label, move] of [['Orbit', rotate], ['Pan', pan], ['Zoom', zoom]]) {
+      const row = document.createElement('div');
+      row.textContent = label;
+      const steps = move === zoom ? { In: [0.88], Out: [1.14] }
+        : { Left: [24, 0], Right: [-24, 0], Up: [0, 24], Down: [0, -24] };
+      for (const [name, args] of Object.entries(steps)) {
+        const b = document.createElement('button');
+        b.textContent = name;
+        b.setAttribute('aria-label', label + ' ' + name);
+        b.onclick = () => move(...args);
+        row.append(b);
+      }
+      $('moves').append(row);
+    }
+  }
   function help() {
     $('guide').showModal();
   }
-  $('guide').onclose = () => {
+  $('inspector').onclose = $('guide').onclose = () => {
     prior = undefined;
     repaint();
   };
@@ -2495,7 +2649,7 @@ function mount(s, fail) {
   $('clear').onclick = () => show(null);
   $('solo').onclick = () => isolate(s.isolated ? null : selected);
   window.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey || $('guide').open) return;
+    if (e.ctrlKey || e.altKey || e.metaKey || $('guide').open || $('inspector').open) return;
     const key = e.key.toLowerCase();
     if (e.target.matches('button') && (key === ' ' || key === 'enter')) return;
     if (e.target.matches('input') && key !== 'escape' && key !== 'c') return;
@@ -2524,11 +2678,13 @@ function mount(s, fail) {
       repaint();
     } else if (key === ' ' && !s.isolated && !comparing) setPlaying(!play);
     else if (key === '?') help();
+    else if (key === 'p') explore();
     else if (cfg.orbit !== false && !comparing) {
-      if (key === 'arrowleft') rotate(15, 0);
-      else if (key === 'arrowright') rotate(-15, 0);
-      else if (key === 'arrowup') rotate(0, 15);
-      else if (key === 'arrowdown') rotate(0, -15);
+      const move = e.shiftKey ? pan : rotate;
+      if (key === 'arrowleft') move(15, 0);
+      else if (key === 'arrowright') move(-15, 0);
+      else if (key === 'arrowup') move(0, 15);
+      else if (key === 'arrowdown') move(0, -15);
       else if (key === '+' || key === '=') zoom(0.88);
       else if (key === '-') zoom(1.14);
       else return;
