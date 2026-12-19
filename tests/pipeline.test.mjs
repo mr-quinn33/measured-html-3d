@@ -26,28 +26,20 @@ const cli = path.join(home, 'scripts', 'html3d.mjs');
 const all = fs.readdirSync(path.join(home, 'assets', 'examples')).filter((f) => f.endsWith('.js'));
 const { M } = tools;
 
-test('Both translations stay visible with in-page language links in either README', () => {
-  function translations(file, order) {
-    const text = read(path.join(root, file));
-    assert.doesNotMatch(text, /<details|<summary|(?:href="|\]\()README[^)]*\.md/i);
-    const sections = text.split('\n\n---\n\n');
-    assert.equal(sections.length, 2);
-    return Object.fromEntries(sections.map((section, index) => {
-      const language = order[index];
-      const anchor = '<a name="guide-' + language + '"';
-      assert.ok(section.includes(anchor));
-      // GitHub prefixes anchor names when it renders Markdown.
-      for (const target of order) {
-        assert.ok(section.includes('href="#user-content-guide-' + target + '"'));
-      }
-      assert.match(section, /\]\(SECURITY\.md\)/);
-      return [language, section.slice(section.indexOf(anchor)).trim()];
-    }));
+test('Each README shows one language and links to the other translation', () => {
+  const en = read(path.join(root, 'README.md'));
+  const zh = read(path.join(root, 'README.zh-CN.md'));
+  assert.ok(en.includes('[简体中文 (zh-CN)](README.zh-CN.md)'));
+  assert.ok(zh.includes('[English (EN)](README.md)'));
+  for (const [text, heading, other] of [
+    [en, 'Install the skill', '安装技能'],
+    [zh, '安装技能', 'Install the skill'],
+  ]) {
+    assert.ok(text.includes('## ' + heading));
+    assert.ok(!text.includes('## ' + other));
+    assert.doesNotMatch(text, /<details|<summary|#user-content-guide-/i);
+    assert.match(text, /\]\(SECURITY\.md\)/);
   }
-  assert.deepEqual(
-    translations('README.md', ['en', 'zh-cn']),
-    translations('README.zh-CN.md', ['zh-cn', 'en'])
-  );
 });
 
 const validator = process.env.HTML3D_VALIDATOR
