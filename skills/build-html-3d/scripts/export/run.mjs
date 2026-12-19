@@ -62,7 +62,7 @@ export async function run(command, input, directory, options) {
     losses.push(message);
   }
   if (has('beauty') || has('clay')) note('approximation', 'Display shading and edge coverage depend on the GPU.');
-  if (has('lines') || has('sheet')) note('approximation', 'Line visibility uses sampled depth.');
+  if (has('lines') || has('sheet')) note('approximation', 'Line work uses mesh contours and creases of at least 30 degrees.');
   if (passes.some(p => maps.includes(p))) note('precision', 'Numeric maps sample pixel centers without blending.');
   if (options.strict && lossClasses.includes('omission'))
     throw Error('Strict export rejected omissions. ' + losses.filter((_, i) => lossClasses[i] === 'omission').join(' '));
@@ -83,13 +83,13 @@ export async function run(command, input, directory, options) {
         const data = await capture(page, scene, view, { clay: role === 'clay', transparent });
         entries.push({ role, view: view.id, data });
       }
-      if (!has('lines') && !has('sheet') && !maps.some(has)) continue;
-      const samples = raster(scene, view);
       if (has('lines') || has('sheet')) {
-        const data = lines(scene, view, samples, { hidden });
+        const data = lines(scene, view, { hidden });
         if (has('lines')) entries.push({ role: 'lines', view: view.id, data });
         if (has('sheet')) svgs.push(data);
       }
+      if (!maps.some(has)) continue;
+      const samples = raster(scene, view);
       if (categories.some(has)) entries.push(...masks(samples, view).filter(e => has(e.role)));
       if (surfaces.some(has)) entries.push(...surface(samples, view).filter(e => has(e.role)));
     }

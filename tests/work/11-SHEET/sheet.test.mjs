@@ -7,7 +7,6 @@ import { withBrowser } from '../../../skills/build-html-3d/scripts/export/captur
 import { snapshot } from '../../../skills/build-html-3d/scripts/export/pose.mjs';
 import { views } from '../../../skills/build-html-3d/scripts/export/views.mjs';
 import { lines } from '../../../skills/build-html-3d/scripts/export/lines.mjs';
-import { raster } from '../../../skills/build-html-3d/scripts/export/raster.mjs';
 import { sheet } from '../../../skills/build-html-3d/scripts/export/sheet.mjs';
 
 const ruler = snapshot(readFileSync(new URL('../../fixtures/measure/ruler.js',import.meta.url),'utf8'));
@@ -41,7 +40,7 @@ test('A3 fan, narrow and wide inputs, authored measurements and print sizing',as
     const dir = process.env.SHEET_EVIDENCE;
     async function render(name,model,layout,options) {
       const v = views(model.bounds,layout);
-      const drawings = v.map(camera=>lines(model,camera,raster(model,camera)));
+      const drawings = v.map(camera=>lines(model,camera));
       const entries = await sheet(page,model,v,drawings,options);
       const [{data:svg},{data:png}] = entries;
       assert.equal(png.readUInt32BE(16),3360);
