@@ -39,7 +39,7 @@ def yaw_keys(bundle):
 def assemble(scene, sockets=None):
     """sockets maps names to (parent source ID, UE centimetre offset)."""
     import unreal as ue
-    from measured_import import check_empty, validate
+    from measured_import import check_empty, validate, save_map
 
     actors = scene["actors"]
     keys = yaw_keys(scene["bundle"])
@@ -53,6 +53,11 @@ def assemble(scene, sockets=None):
     check_empty(path, ue.Paths.convert_relative_path_to_full(ue.Paths.project_content_dir()))
     if ue.EditorAssetLibrary.does_asset_exist(path):
         raise FileExistsError(path)
+    # Bind possessables only after the world has its final package path.
+    level = save_map(scene)
+    world = ue.get_editor_subsystem(ue.UnrealEditorSubsystem).get_editor_world()
+    if world.get_path_name().split(".")[0] != level:
+        raise RuntimeError("Expected the new assembly level")
     sequence = ue.AssetToolsHelpers.get_asset_tools().create_asset(
         "Spin", destination, ue.LevelSequence, ue.LevelSequenceFactoryNew())
     sequence.set_display_rate(ue.FrameRate(30, 1))
@@ -95,6 +100,8 @@ def assemble(scene, sockets=None):
         marker.attach_to_actor(actors[parent], "None", keep, keep, keep, False)
         marker.set_actor_relative_location(ue.Vector(*offset), False, True)
         markers[key] = marker
+    if not ue.get_editor_subsystem(ue.LevelEditorSubsystem).save_current_level():
+        raise RuntimeError("Cannot persist sequence player and attachment markers")
     return dict(sequence=sequence, player=player, sockets=markers, mobile=sorted(mobile),
                 report=["Sockets are attachment markers", "No authored proxy: collision off",
                         "No authored LOD chain: base only", "No lightmap hints: use dynamic lighting",

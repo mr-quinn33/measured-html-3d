@@ -12,7 +12,7 @@ plan = import_bundle(folder, "/Game/Transfer/Fan")
 print(plan["bundle"]["manifest"]["idMap"])
 scene = import_bundle(folder, plan["destination"], dry_run=False)
 print(scene["actors"]["rotor"].get_actor_location())
-# Apply optional materials and motion before saving the current level.
+# Apply optional materials here. For motion use assemble(scene) IN PLACE OF save_map.
 save_map(scene)
 ```
 

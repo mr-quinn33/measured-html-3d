@@ -7,11 +7,13 @@ optional materials, before saving the map, run the following in the editor.
 
 ```python
 from measured_assembly import assemble
-from measured_import import save_map
 rig = assemble(scene, sockets={"Axle": ("rotor", (0, 0, 0))})
 print(rig["mobile"], rig["report"])
-save_map(scene)
 ```
+
+The call saves the new Assembly map before binding the rotor, then saves
+the sequence player and markers in that same map. Do not call save_map
+again. Close and reopen the saved level to check playback.
 
 Open Spin in Sequencer. Inspect frames 0, 15, 30, 45 and 60. A linear
 quaternion clip about local Z becomes continuous yaw, including the turn
