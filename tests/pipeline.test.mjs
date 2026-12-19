@@ -32,11 +32,16 @@ test('Each README switches in place and carries the same two complete translatio
     const sections = [...text.matchAll(/<details name="readme-language"( open)?>([\s\S]*?)<\/details>/g)];
     assert.equal(sections.length, 2);
     assert.equal(sections.filter(([, open]) => open).length, 1);
+    // GitHub prefixes anchor names when it renders the Markdown.
+    for (const language of ['en', 'zh-cn']) {
+      assert.ok(text.includes('href="#user-content-guide-' + language + '"'));
+    }
     return Object.fromEntries(sections.map(([, open, contents]) => {
       const language = contents.match(/name="guide-(en|zh-cn)"/)[1];
       assert.equal(!!open, language === defaultLanguage);
       assert.match(contents, /\]\(SECURITY\.md\)/);
-      return [language, contents.replace(/<a href="#guide-[a-z-]+"><kbd>[^<]+<\/kbd><\/a> · /, '')];
+      const body = contents.split('</summary>')[1];
+      return [language, body.replace(/<a href="#user-content-guide-[a-z-]+"><kbd>[^<]+<\/kbd><\/a> · /, '')];
     }));
   }
   assert.deepEqual(translations('README.md', 'en'), translations('README.zh-CN.md', 'zh-cn'));

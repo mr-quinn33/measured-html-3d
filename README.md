@@ -1,11 +1,11 @@
 # Measured HTML 3D
 
 <details name="readme-language">
-<summary><kbd><strong>简体中文 (zh-CN)</strong></kbd></summary>
+<summary><a href="#user-content-guide-zh-cn"><kbd><strong>简体中文 (zh-CN)</strong></kbd></a></summary>
 
 <a name="guide-zh-cn"></a>
 
-<a href="#guide-en"><kbd>English (EN)</kbd></a> · [安全指南与漏洞私下报告](SECURITY.md) · 场景文件会执行 JavaScript。请在构建或预览前审阅代码。
+<a href="#user-content-guide-en"><kbd>English (EN)</kbd></a> · [安全指南与漏洞私下报告](SECURITY.md) · 场景文件会执行 JavaScript。请在构建或预览前审阅代码。
 
 **用一个离线 HTML 文件构建真正的三维场景。** 先设定相机参数，按统一的世界单位建模，再换个角度检查。渲染、拾取、可见性检测和导出都使用同一组三角面。
 

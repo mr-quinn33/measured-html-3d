@@ -1,11 +1,11 @@
 # Measured HTML 3D
 
 <details name="readme-language">
-<summary><kbd><strong>English (EN)</strong></kbd></summary>
+<summary><a href="#user-content-guide-en"><kbd><strong>English (EN)</strong></kbd></a></summary>
 
 <a name="guide-en"></a>
 
-<a href="#guide-zh-cn"><kbd>简体中文 (zh-CN)</kbd></a> · [Security and private reporting](SECURITY.md) · Scene files execute JavaScript. Review them before building or previewing.
+<a href="#user-content-guide-zh-cn"><kbd>简体中文 (zh-CN)</kbd></a> · [Security and private reporting](SECURITY.md) · Scene files execute JavaScript. Review them before building or previewing.
 
 **Build a real 3D scene in one offline HTML file.** Set the lens, construct the model in world units and check it from another angle. The same triangles drive rendering, picking, visibility tests and export.
 
