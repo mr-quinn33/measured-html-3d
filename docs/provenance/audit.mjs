@@ -23,8 +23,8 @@ const pins = new Map([
   ['skills/build-html-3d/assets/examples/starter.js', 'db05d749fbbd0ee97ee2f4b2f9b6a0aa4c9cb285bc04ec7d28f5e5658a01a668'],
 ]);
 const sha = data => createHash('sha256').update(data).digest('hex');
-const projectText = /^(?:[\w.-]+\.md|\.gitignore|\.gitattributes|\.editorconfig|package\.json|(?:docs|tools|tests|\.github)\/(?:[\w.-]+\/)*[\w.-]+\.(?:md|mjs|py|yml|yaml))$/;
-const skillText = /^(?:SKILL\.md|agents\/openai\.yaml|references\/[\w-]+\.md|scripts\/[\w-]+\.mjs|assets\/viewer\/(?:[\w-]+\.js|shell\.html|style\.css))$/;
+const projectText = /^(?:[\w.-]+\.md|contracts\/export-v1\/(?:README\.md|example\.test\.mjs|(?:in)?valid\.json)|tests\/baseline\/expected\.json|tests\/fixtures\/measure\/(?:wedge|hinge|rod|ruler|scaled|occluded)\.js|\.gitignore|\.gitattributes|\.editorconfig|package\.json|(?:docs|tools|tests|\.github)\/(?:[\w.-]+\/)*[\w.-]+\.(?:md|mjs|py|yml|yaml))$/;
+const skillText = /^(?:SKILL\.md|agents\/openai\.yaml|references\/[\w-]+\.md|scripts\/(?:export\/)?[\w-]+\.mjs|assets\/viewer\/(?:[\w-]+\.js|shell\.html|style\.css))$/;
 const scenes = ['starter', 'fan', 'headland', 'orrery', 'relay', 'signal'];
 
 function check(paths, read = readFileSync) {

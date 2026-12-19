@@ -11,7 +11,7 @@ permission from a commit.
 
 | Files and origin | Distribution and replacement |
 | --- | --- |
-| Root policy, metadata, licenses, configuration, Markdown, .github templates, docs text, tools and tests are project-maintained source. | Project checkout and selected project archive files. Edit the original text or code and review the diff. Keep both licenses identical. |
+| Root policy, metadata, licenses, configuration, Markdown, .github templates, docs text, tools, export contracts, measurement fixtures and tests are project-maintained source. | Project checkout and selected project archive files. Edit the original text or code and review the diff. Keep both licenses identical. |
 | Under `skills/build-html-3d/`, SKILL.md, agent metadata, references, scripts and viewer code are project sources. Viewer controls draw inline SVG paths in controls.js. style.css requests local system fonts. | Both archives. Replace paths in controls.js or edit the style sheet and rebuild. No font file or separate icon package ships. |
 | The skill's assets/examples contains the six project scene programs. starter is a measurement scene, fan a mechanism, headland a landscape, orrery an animated model, relay a puzzle and signal a synthetic dataset generated in code. landmarks.json uses rounded starter measurements. | Both archives. Edit the scene source and remeasure affected points, including holdouts. Keep data sources documented. |
 | examples/{starter,fan,headland,orrery,relay,signal}.html embed the corresponding program, shell, viewer and MIT text via scripts/source.mjs. No reference image is embedded. | Project and individual HTML distribution. Regenerate with `npm run examples -- --replace` after saving manual changes elsewhere. Inspect the result. |

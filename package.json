@@ -12,7 +12,7 @@
     "check": "node tools/check-local.mjs",
     "check:negative": "node tools/check-local.mjs --self-test && node tools/check-style.mjs --self-test && node docs/provenance/audit.mjs --self-test && node tools/check-dependencies.mjs --self-test",
     "visual": "node tools/check-visual.mjs",
-    "test": "node --test tests/math.test.mjs tests/pipeline.test.mjs",
+    "test": "node --test tests/math.test.mjs tests/pipeline.test.mjs contracts/export-v1/example.test.mjs tests/fixtures/measure/measure.test.mjs tests/work/shared/check.mjs tests/work/11-VIEW/check.mjs tests/work/11-DOCTOR/check.mjs tests/work/11-POSE/pose.test.mjs tests/work/11-FILES/files.test.mjs tests/work/11-LINES/check.mjs tests/work/11-DEPTH/check.mjs",
     "examples": "node tools/examples.mjs",
     "browser": "node tests/browser.mjs",
     "privacy": "python tools/test_privacy.py && python tools/privacy.py staged && python tools/privacy.py history",
