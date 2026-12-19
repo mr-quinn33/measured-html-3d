@@ -90,6 +90,10 @@ export function sampleClip(source, {
   if (replay) losses.push('Simulation sampled by fixed-step replay, runtime behavior omitted');
 
   const nodes = [...s.nodes.values()];
+  // Mirror the snapshot's inclusion rule. Empty groups cannot be targets.
+  const visible = new Set();
+  for (const draw of s.draws) if (draw.shown)
+    for (let p = draw; p && !visible.has(p); p = p.parent) visible.add(p);
   const meshes = [...new Set(s.draws.map(n => n.mesh))];
   const fingerprint = mesh => digest(mesh.data) + digest(mesh.indices);
   const hashes = meshes.map(fingerprint);
@@ -132,8 +136,8 @@ export function sampleClip(source, {
     if (offset === duration) break;
   }
   const tracks = [];
-  for (const [i, { rest, samples, shown }] of state.entries()) {
-    if (!shown) continue;
+  for (const [i, { rest, samples }] of state.entries()) {
+    if (!visible.has(nodes[i])) continue;
     for (const path of Object.keys(rest)) {
       const values = samples.map(trs => trs[path]);
       if (values.every(v => v.every((x, k) => Math.abs(x - rest[path][k]) <= Math.min(1e-12, tolerance)))) continue;

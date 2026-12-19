@@ -59,3 +59,16 @@ test('stateful replay, start offset, translation, scale and step', () => {
     options), /topology/);
   assert.throws(() => decompose([1,0,0,0, 1,1,0,0, 0,0,1,0, 0,0,0,1]), /shear/);
 });
+
+test('omit animated empty groups pruned by the static snapshot', () => {
+  const source = `
+    s.set({seekable:true});
+    s.group('empty', () => {});
+    s.box('visible',[0,0,0],[1,1,1],'#ffffff');
+    s.onFrame(t => {
+      s.pose('empty',{at:[t,0,0]});
+      s.pose('visible',{at:[0,t,0]});
+    });
+  `;
+  assert.deepEqual(sampleClip(source).tracks.map(t=>t.id),['visible']);
+});
