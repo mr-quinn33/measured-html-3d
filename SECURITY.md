@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes target the latest 1.0.x patch of the skill and project. Include the generator version when reporting a problem in a standalone page. Existing copies stay unchanged when you upgrade. Review the source and regenerate affected pages with the fixed toolkit. We make no backport commitment for older snapshots.
+Security fixes target the latest 1.0.x patch of the skill and project. The 1.1 candidate remains under review. Report findings against its exact commit privately. Include the generator version when reporting a problem in a standalone page. Existing copies stay unchanged when you upgrade. Review the source and regenerate affected pages with the fixed toolkit. We make no backport commitment for older snapshots.
 
 ## Report a problem privately
 
@@ -14,9 +14,10 @@ If the private form is unavailable, keep the details private and retry later. Do
 
 ## Trust boundaries
 
-- Treat designs as executable programs. Review them and the project before running build, check, GLB export, tests or example generation. Node’s [VM module](https://nodejs.org/api/vm.html) provides no security isolation. Never run untrusted designs with access to personal files, credentials or a privileged CI environment.
+- Treat designs as executable programs. Review them and the project before running build, check, GLB export, views, maps, tests or example generation. This includes export dry runs and designs recovered from matching HTML. Node’s [VM module](https://nodejs.org/api/vm.html) provides no security isolation. Never run untrusted designs with access to personal files, credentials or a privileged CI environment.
 - Treat generated HTML as an application. The viewer embeds its design source and any supplied comparison image. Leave private references out. The script hashes in new builds restrict extra inline scripts. Anyone who can replace the entire HTML can also replace its policy.
 - Audit checks template reproducibility. Extraction reads source text. Neither operation proves a scene is trustworthy. Preview executes the page in a browser. Review the local browser driver and its installation directory first.
+- Choose a trusted local output parent for exports. Avoid untrusted simultaneous writers. Output checksums detect byte changes against a known manifest. They do not identify who created the files. Review SVG as active content before opening files from others.
 - Keep proof directories, screenshots, diagnostics, local configuration and original assets private. Inspect images for visible personal information as well as metadata. Publish only reviewed artifacts.
 
 ## Before sharing changes

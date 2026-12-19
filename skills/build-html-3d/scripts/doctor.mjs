@@ -45,7 +45,7 @@ export async function diagnose({ full=false, browser, directory='.' } = {}) {
   }
   record('NODE', Number(process.versions.node.split('.')[0]) >= 20, {version:process.versions.node});
   const files = ['SKILL.md', 'LICENSE', 'agents/openai.yaml',
-    ...['authoring','reconstruction','rendering','testing'].map(f => 'references/'+f+'.md'),
+    ...['authoring','reconstruction','rendering','testing','exports','exports-zh-CN'].map(f => 'references/'+f+'.md'),
     ...['fit','glb','html3d','preview','source','doctor'].map(f => 'scripts/'+f+'.mjs'),
     ...['capture','files','lines','masks','png','pose','raster','run','sheet','surface','views']
       .map(f => 'scripts/export/'+f+'.mjs'),

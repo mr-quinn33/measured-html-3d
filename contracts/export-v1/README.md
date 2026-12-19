@@ -33,6 +33,26 @@ before interpreting coordinates. Readers may ignore additional fields.
   Keep export options in `settings`. Reject missing parts, empty geometry,
   inconsistent scales, unresolved references and invalid transforms.
 
+## Builder metadata and errors
+
+The 1.1 commands add `snapshotId`, a lowercase 64-digit SHA-256 of the
+UTF-8 JSON serialization of the detached snapshot, including indexed meshes,
+transforms, renderer inputs, pose, materials and losses before pass-specific
+settings. This is an equality check within a builder revision. A reader can
+use it without reproducing internal serialization. The minimal examples
+omit these builder additions. Match the cameras and units separately.
+`settings` also records width, height, selected passes, hidden-line and
+transparent options and authored point pairs. `lossClasses` classifies
+each same-index loss as `omission`, `approximation` or `precision`.
+Strict mode rejects omissions. A frozen image retains one pose while
+motion over time and interactions are omitted.
+
+On invalid input, unknown versions, unavailable required capabilities,
+unsafe destinations or write failures the export command exits with status
+1. With `--json` it sends an error object to stderr. Use a fresh trusted
+directory. Check all file sizes, hashes, references and paths before use.
+SHA-256 alone does not establish origin. See the [command guide](../../skills/build-html-3d/references/exports.md).
+
 ## Projection
 
 Each entry in `views` has a unique ID, integer pixel width and height,
@@ -82,10 +102,15 @@ Use `<view>-<role>.png` unless specified below. A package may omit passes.
 - `depth` uses `<view>-depth.f32`, headerless little-endian IEEE binary32,
   one positive d per hit, zero invalid. Storage rounding alone is at most
   half a representable step (relative error ≤ 2⁻²⁴ for normal values).
-  Renderer precision is additional. Use `depth-preview` only for display.
-- `normals` encodes world XYZ unit components as RGB bytes rounded from
+  Geometry and renderer precision are additional. `depth-preview` maps
+  the clipping interval from gray 255 to 1 with zero invalid, for display only.
+- `normals` uses inverse-transpose vertex normals interpolated across
+  the triangle, flipped for visible back faces of open meshes and
+  normalized before material effects. Encode world XYZ unit components as RGB bytes rounded from
   127.5 × (component + 1). Discard background via mask, divide by 127.5,
   subtract one and normalize.
 - `lines` uses `<view>-lines.svg` in pixel coordinates with part groups.
+  It clips boundary, silhouette and crease edges against projected
+  triangles. Thin line segments can survive between pixel-center samples.
   `sheet` uses `sheet.svg` or `sheet.png` with null view for the composite.
   The example test supplies exact SVG bytes for the three manifest entries.

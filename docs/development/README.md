@@ -32,10 +32,31 @@ The style check reads tracked and nonignored new files in a Git checkout. It che
 | `skills/build-html-3d/` | Standalone skill instructions, agent metadata, references and license |
 | Skill `assets/examples/` | Editable scene bodies and landmark data |
 | Skill `assets/viewer/` | Shared runtime, controls, rendering and HTML template |
-| Skill `scripts/` | CLI, bundling, camera fit, GLB and optional preview |
+| Skill `scripts/` | CLI, bundling, camera fit, GLB, registered exports and optional preview |
 | `examples/` | Generated starter, fan, headland, orrery, relay and signal HTML |
 | `docs/` | Guides and curated screenshots, refreshed separately |
 | `tests/`, `tools/` | Regression tests and maintainer utilities |
 | `proof/`, `dist/` | Ignored local evidence and release outputs. Keep private inputs separate. |
+
+## Registered export checks
+
+`npm test` includes the versioned manifest example, measurement fixtures,
+projection, snapshot, output safety, surface maps, line clipping and CLI.
+The full fan CLI invocation is optional. Set `HTML3D_CLI_BROWSER=1` to include
+it. With browser tools configured, run the following from the project root.
+Choose a fresh evidence directory. Keep the resulting files private.
+
+```sh
+node tests/baseline/check.mjs
+node tests/work/11-UX/check.mjs
+node --test tests/work/11-CAPTURE/capture.test.mjs tests/work/11-SHEET/sheet.test.mjs
+node tests/export/views/generate.mjs proof/registered
+node tests/export/views/check.mjs proof/registered
+```
+
+The independent reader uses Node built-ins and analytic fixtures. Review the
+actual outputs at native size, including wires, stair edges, the pendulum
+and the shared scale. A multisampled display edge may cover only part of a
+pixel. Compare categorical maps at pixel centers. See the [map contract](../../contracts/export-v1/README.md).
 
 Keep build and runtime free of required third-party packages. Review licenses, versions, integrity and installation scripts before adding tools. Use reviewed, separately installed modules for optional tests. Set `HTML3D_VALIDATOR` to the gltf-validator module for independent GLB checks during `npm test`. For `npm run browser`, set `HTML3D_PLAYWRIGHT` to a Playwright driver and `CHROME_PATH` to a compatible executable. See [browser proof](../../skills/build-html-3d/references/testing.md#browser-proof). Report unavailable checks explicitly. Rehearse `npm run release` only in a fresh clean checkout with no previous dist outputs.

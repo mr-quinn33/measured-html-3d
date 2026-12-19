@@ -20,6 +20,8 @@ node "$SKILL_DIR/scripts/html3d.mjs" glb design.js scene.glb
 - `audit` confirms that the file can be reproduced by this version of the template and identifies the embedded design by digest. It makes no judgment about code safety, shader compilation or visual quality. `extract` reads the embedded design only. It does not recover custom shell edits or a separate image. Re-supply the authorized reference when rebuilding a comparison.
 - `glb` writes visible geometry, transforms and approximate base materials at time zero. The root converts Z-up authoring units to Y-up metres. Shader details, interactivity, animation and lighting remain in the HTML. Verify a required handoff by reloading the GLB in an independent reader and checking scale, winding and landmarks.
 
+For a measured handoff, see [Registered views and technical maps](exports.md). Run `doctor --full --json` before WebGL capture. Use a new directory for each export. Check registration, units, foreground IDs and one depth reconstruction independently.
+
 ## Browser proof
 
 First open the HTML in an otherwise empty directory with networking disabled. Check the console, model, controls, selection, orbit, narrow viewport and the requested interaction. Reload it under another filename. For a static deployment confirm that the intended host permits inline scripts. A local file test and a hosted test answer different questions.

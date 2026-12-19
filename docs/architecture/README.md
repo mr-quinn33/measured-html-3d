@@ -18,6 +18,8 @@ landmarks.json -> fit -> camera settings -> design.js
                                      WebGL 2 + controls
 ```
 
+For [registered exports](../../skills/build-html-3d/references/exports.md), `views` and `maps` freeze a scene once. The CPU rasterizer shares pixel-center hits across numeric maps. Vector drawings clip mesh edges against projected triangles. Headless WebGL uses the same pose and camera basis with centered transforms for precision. Only the export commands load these modules.
+
 ## Glossary
 
 - **Local frame** means coordinates relative to the parent. The **pivot** is the local origin, fixed during local rotation.

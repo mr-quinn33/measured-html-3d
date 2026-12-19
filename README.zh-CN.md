@@ -6,7 +6,7 @@
 
 **用一个离线 HTML 文件构建真正的三维场景。** 先设定相机参数，按统一的世界单位建模，再换个角度检查。渲染、拾取、可见性检测和导出都使用同一组三角面。
 
-[安装技能](#安装技能) · [构建场景](#构建场景) · [根据参考图拟合相机](#根据参考图拟合相机) · [示例](#示例) · [MIT 许可证](LICENSE)
+[安装技能](#安装技能) · [构建场景](#构建场景) · [风扇图纸](#导出风扇尺寸图) · [根据参考图拟合相机](#根据参考图拟合相机) · [示例](#示例) · [MIT 许可证](LICENSE)
 
 [![海岛剖面模型，岛上有条纹灯塔和守塔人的小屋，海面波光起伏，码头旁系着一艘小船](docs/headland.jpg)](examples/headland.html)
 
@@ -15,6 +15,8 @@
 用支持 WebGL 2 的浏览器直接打开 HTML 文件即可查看场景，无需先构建。查看器使用原生 JavaScript 和 GLSL，不依赖 Three.js、外部运行时、CDN 或服务器。制作场景只需 Node.js 20 或更高版本及其内置模块，浏览器自动化工具可按需安装。
 
 ## 安装技能
+
+试用 1.1 候选版时，请使用对应的项目版本，或将已校验的独立技能压缩包解压到空目录。下方下载和安装链接指向公开分支，内容可能与候选版不同。
 
 [下载仓库压缩包](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip)并解压，或用 Git 克隆仓库。请完整复制 **[skills/build-html-3d](skills/build-html-3d)** 文件夹，保留其中的 `SKILL.md`、`agents`、`assets`、`scripts`、`references` 和 `LICENSE`。
 
@@ -49,7 +51,7 @@ node skills/build-html-3d/scripts/html3d.mjs build my-scene.js my-scene.html
 node skills/build-html-3d/scripts/html3d.mjs audit my-scene.html
 ```
 
-直接打开 `my-scene.html`。拖动可环绕观察，按住 **Shift** 拖动可平移，使用滚轮可缩放。选中部件后，点击 **Isolate** 即可单独查看。按 **N** 切换白模模式，按 **H** 隐藏或显示控件，按 **?** 查看帮助。示例也支持触控。
+直接打开 `my-scene.html`。拖动可环绕观察，按住 **Shift** 拖动可平移，使用滚轮可缩放。选中部件后，点击 **Isolate** 即可单独查看。按 **P** 打开部件列表和相机按钮，无需拖动也能操作。按 **Shift + 方向键** 平移，按 **0** 复位。按 **N** 切换白模模式，按 **H** 隐藏或显示控件，按 **?** 查看帮助。示例也支持触控。
 
 重新构建时，可以换一个输出文件名，或在确认可以覆盖原文件后加上 `--force`。
 
@@ -77,6 +79,25 @@ s.test('Axle bears on the foot', () => {
 ```
 
 有关网格、嵌套变换、事件处理、标签和自定义控件的用法，请参阅[场景编写指南](skills/build-html-3d/references/authoring.md)。
+
+## 导出风扇尺寸图
+
+生成图纸和渲染图前，请先[配置浏览器](skills/build-html-3d/references/testing.md#browser-proof)。如需指定路径，可将 `HTML3D_PLAYWRIGHT` 指向已审查的驱动模块，将 `CHROME_PATH` 指向 Chrome 程序。在项目根目录运行以下命令，输出目录必须尚未创建。
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs doctor --full --json
+node skills/build-html-3d/scripts/html3d.mjs views skills/build-html-3d/assets/examples/fan.js fan-package --passes all --pairs skills/build-html-3d/assets/examples/fan-dimensions.json --json
+```
+
+打开 `fan-package/sheet.svg` 或 `sheet.png`。风扇总宽 234.6 毫米，前箍外径 230.58 毫米，差值来自两侧紧固件。打印时选用 A3 横向纸张和 100% 比例。输出共 30 个文件，包括两种格式的图纸、三个视图各九个文件和清单 `manifest.json`。三视图使用同一姿态和比例。
+
+只需要数值图时，使用 Node 即可从当前模板生成的可信页面中提取转子在 0.25 秒时的状态。
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs maps examples/fan.html rotor-maps --part rotor --time 0.25 --views front,right,top --size 640x900 --units cm
+```
+
+两个命令都会执行场景代码，使用 `--dry-run` 时也一样。请先审阅源码。图纸单位只影响标注，数值深度仍使用场景单位。详见[视图轴向、测量点对和图层解码](skills/build-html-3d/references/exports-zh-CN.md)及[带版本号的清单示例](contracts/export-v1/README.md)。
 
 ## 根据参考图拟合相机
 
@@ -123,7 +144,7 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 - 运行 `npm run visual` 在 Chrome 中进行快速检查。使用 `npm run visual -- --full --hardware` 进行[完整视觉检查](tests/visual/README.md)。
 
 - `npm run privacy` 检查暂存文件和 Git 历史中常见的敏感信息。详见[发布前检查清单](SECURITY.md#before-sharing-changes)。
-- `npm test` 检查相机计算、网格有效性、示例构建、源码恢复和导出的几何数据。运行测试无需安装第三方包。将 `HTML3D_VALIDATOR` 设为本地 Khronos `gltf-validator` 模块的路径，还可以额外执行一次格式验证。
+- `npm test` 检查相机计算、网格有效性、示例构建、源码恢复、导出命令、尺寸和数值图。运行测试无需安装第三方包。将 `HTML3D_VALIDATOR` 设为本地 Khronos `gltf-validator` 模块的路径，还可以额外执行一次格式验证。
 - `npm run examples -- --replace` 重新构建仓库中的 HTML 示例。修改查看器或示例源码后，请运行此命令并检查改动。
 - `npm run browser` 通过 Playwright Core 在离线的 Chrome 中测试示例。测试会检查透视和正交视图中的重影，在不同屏幕尺寸下检查布局，并实际操作控件，包括完整解开电路谜题。加上 `-- --write-covers` 可更新 README 中的预览图。
 - 要检查自己的文件，请运行 `node skills/build-html-3d/scripts/preview.mjs my-scene.html proof`。有关可选的浏览器配置、截图方法和计时结果的适用范围，请参阅[测试与交付](skills/build-html-3d/references/testing.md)。

@@ -35,6 +35,14 @@ node build-html-3d/scripts/html3d.mjs build sample.js sample.html
 node build-html-3d/scripts/html3d.mjs audit sample.html
 ```
 
+For the 1.1 candidate, also run the [registered export checks](../development/README.md#registered-export-checks)
+and the [standalone fan procedure](../../skills/build-html-3d/references/exports.md#make-the-fan-drawing).
+Verify the extracted version with `doctor`. Check three aligned views, the
+two authored distances, overall dimensions, ID lookups, binary depth and
+the A3 scale bar. Compare manifests using the same machine and browser.
+Rehearse `glb` and `extract` with fresh output names. Keep the previous
+verified kit to reopen historical deliverables.
+
 Unpack the project separately, run `npm test` from its root and open a trusted demo offline. Keep the previous verified skill, the original editable scenes, custom templates and private references in separate locations. To rehearse rollback, switch the local skill selection back to a separately extracted prior archive after checking its digest against the saved record. Repeat the commands in that fresh directory and compare the same source and expected views. Audit historical HTML with its matching builder. Leave the failed candidate quarantined and restore no vulnerable build.
 
 ## Decision

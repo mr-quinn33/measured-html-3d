@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### 1.1 candidate
+
+- Added [registered exports](skills/build-html-3d/references/exports.md) with `views` and `maps`, shared orthographic scale, selectable assemblies and poses, SVG line work, A3 sheets, PNGs, binary depth and a [versioned manifest](contracts/export-v1/README.md).
+- Added `doctor` for local capability checks and a measured fan example in both README files.
+- Added keyboard selection with **P**, camera buttons, **Shift + arrows** for panning, focus return, reduced-motion updates and selection announcements.
+- Changed the offline viewer template and regenerated all six demos. Existing pages retain their embedded code. Use the matching builder for audits. To migrate, extract and review the design and rebuild into a new file. To roll back, restore the previous verified skill and original HTML. Keep the sources and approved reference files separately.
+- Added independent checks for registration, dimensions, depth, IDs and normals. Browser-dependent steps remain optional. No engine import, cross-platform or physical print certification is implied.
+
+### Earlier maintenance work
+
 - Added bilingual lamp tutorials, contributor guidance, issue templates and [triage examples](docs/triage/README.md).
 - Added local checks and opt-in hardware and visual regression tests.
 - Changed packaging to require a clean Git checkout with Node and Python. Both archives now include a manifest tied to the commit. The skill still needs no installed runtime packages.

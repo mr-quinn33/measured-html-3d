@@ -75,6 +75,8 @@ s.set({
 
 Register camera-dependent checks with `s.test`. The kit creates `s.camera(viewId, width, height)` after construction and initial poses, once the extents are known. Use `viewer.camera` for the live camera in a browser event. See [Camera and construction](reconstruction.md) for screen rays and testing a complete planar region.
 
+For [registered exports](exports.md), `metresPerUnit` controls unit conversion. The optional `sourceUnit` must agree. Use `seekable:true` only for direct replay from absolute seconds, including a time-only `live:true` shader. The exported pose never replays a user's input history.
+
 One callback per event type. Build all mesh topology during construction, then move parts with `pose`. For custom interfaces use `ui:false` and optionally `orbit:false`. Use `playing:false` for a paused start and `live:true` for time-dependent shader animation without a frame callback. The browser also respects reduced-motion preferences. `maxDpr` caps pixel density, default 2.
 
 Use `s.inside(hit.part, groupId)` to treat a hit on any child as an action on a single assembly. It also matches the group itself. Keep one authority for selection. For example, the [fan](../assets/examples/fan.js) uses the same index for key travel, rotor speed and pressed buttons.

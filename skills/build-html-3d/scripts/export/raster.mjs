@@ -1,4 +1,4 @@
-// One orthographic sample per pixel for all numeric passes and line visibility.
+// One orthographic sample per pixel for all numeric passes.
 import { tools } from '../source.mjs';
 const { transform, minus, dot, cross } = tools.M;
 

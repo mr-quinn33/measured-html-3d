@@ -6,7 +6,7 @@
 
 **Build a real 3D scene in one offline HTML file.** Set the lens, construct the model in world units and check it from another angle. The same triangles drive rendering, picking, visibility tests and export.
 
-[Install the skill](#install-the-skill) · [Build a scene](#build-a-scene) · [Camera fitting](#match-a-reference) · [Examples](#examples) · [MIT license](LICENSE)
+[Install the skill](#install-the-skill) · [Build a scene](#build-a-scene) · [Fan drawing](#export-a-measured-fan) · [Camera fitting](#match-a-reference) · [Examples](#examples) · [MIT license](LICENSE)
 
 [![A cutaway island with a striped lighthouse, keeper's cottage, moving water and a moored boat](docs/headland.jpg)](examples/headland.html)
 
@@ -15,6 +15,8 @@
 The viewer runs directly in a WebGL 2 browser. It uses vanilla JavaScript and GLSL, with no Three.js, external runtime, CDN, server or build step for the reader. Authoring uses Node.js 20 or newer and its built-in modules. Browser automation is optional.
 
 ## Install the skill
+
+For a 1.1 candidate, use the matching project checkout or extract the verified standalone skill ZIP into an empty folder. The download and installer links below follow the published branch, which can differ from the candidate.
 
 [Download the repository](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip) and extract it, or clone it with Git. Copy **[skills/build-html-3d](skills/build-html-3d)** as a complete folder. Keep `SKILL.md`, `agents`, `assets`, `scripts`, `references` and `LICENSE` together.
 
@@ -49,7 +51,7 @@ node skills/build-html-3d/scripts/html3d.mjs build my-scene.js my-scene.html
 node skills/build-html-3d/scripts/html3d.mjs audit my-scene.html
 ```
 
-Open `my-scene.html` directly. Drag to orbit, Shift-drag to pan and scroll to zoom. Click a part to isolate it. Press **N** for clay, **H** to hide the controls and **?** for help. The examples also support touch. When rebuilding, use a new name or add `--force` to replace a known output.
+Open `my-scene.html` directly. Drag to orbit, Shift-drag to pan and scroll to zoom. Select a part, then choose **Isolate** for a close view. Press **P** to explore parts and camera controls without dragging. Use **Shift + arrows** to pan and **0** to reset. Press **N** for clay, **H** to hide the controls and **?** for help. The examples also support touch. When rebuilding, use a new name or add `--force` to replace a known output.
 
 A scene file is the body of a JavaScript function receiving `s`. For example, replace the copied source with this complete design.
 
@@ -75,6 +77,25 @@ s.test('Axle bears on the foot', () => {
 ```
 
 See [the authoring reference](skills/build-html-3d/references/authoring.md) for meshes, nested transforms, event handling, labels and custom controls.
+
+## Export a measured fan
+
+Use the [optional browser setup](skills/build-html-3d/references/testing.md#browser-proof) for the drawing and rendered images. Point `HTML3D_PLAYWRIGHT` at a reviewed driver module and `CHROME_PATH` at Chrome if needed. From the repository root, choose an output folder that does not exist yet.
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs doctor --full --json
+node skills/build-html-3d/scripts/html3d.mjs views skills/build-html-3d/assets/examples/fan.js fan-package --passes all --pairs skills/build-html-3d/assets/examples/fan-dimensions.json --json
+```
+
+Open `fan-package/sheet.svg` or `sheet.png`. Check the 234.6 mm overall width against the 230.58 mm front rim. The fasteners account for the difference. Print at 100% on landscape A3. The 30 files include the sheet pair, nine files for each of three views, and `manifest.json`. All three views share the same pose and scale.
+
+For numeric maps only, Node can sample the rotor at a quarter second directly from a trusted page built with this template.
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs maps examples/fan.html rotor-maps --part rotor --time 0.25 --views front,right,top --size 640x900 --units cm
+```
+
+Both commands execute the design, even with `--dry-run`. Check the source first. The drawing units affect labels. Numeric depth stays in scene units. See [camera axes, point pairs and map decoding](skills/build-html-3d/references/exports.md) and the [versioned manifest example](contracts/export-v1/README.md).
 
 ## Match a reference
 
@@ -119,7 +140,7 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 - `npm run visual` runs the Chrome smoke check. For [full visual review](tests/visual/README.md) use `npm run visual -- --full --hardware`.
 
 - `npm run privacy` checks the staged files and Git history for common private data patterns. See [the pre-publication checklist](SECURITY.md#before-sharing-changes).
-- `npm test` checks camera math, mesh validity, example builds, source recovery and exported geometry. It uses no installed packages. Set `HTML3D_VALIDATOR` to a local Khronos `gltf-validator` module for an additional validator pass.
+- `npm test` checks camera math, mesh validity, example builds, source recovery, export commands, measurements and maps. It uses no installed packages. Set `HTML3D_VALIDATOR` to a local Khronos `gltf-validator` module for an additional validator pass.
 - `npm run examples -- --replace` rebuilds the checked-in HTML examples. Run it after modifying the viewer or example sources and review the changes.
 - `npm run browser` exercises the examples in offline Chrome with Playwright Core. It checks for ghost outlines in perspective and orthographic views, tries different screen sizes and tests the controls, including a complete puzzle solution. Add `-- --write-covers` to refresh the README pictures.
 - For your own file, use `node skills/build-html-3d/scripts/preview.mjs my-scene.html proof`. Follow [Testing and delivery](skills/build-html-3d/references/testing.md) for the optional browser setup, captures and timing limits.

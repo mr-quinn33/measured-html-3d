@@ -1,6 +1,6 @@
 ---
 name: build-html-3d
-description: Build, repair or evaluate true 3D in a single HTML file using raw WebGL 2 without Three.js. Use for interactive objects, environments, games, animations, spatial data, and matching a reference camera. Includes a portable scene builder, camera fitting, mesh checks and offline browser review. Skip flat illustrations and tasks that require an existing 3D engine unless the user wants a standalone alternative.
+description: Build, repair or evaluate true 3D in a single HTML file using raw WebGL 2 without Three.js. Use for interactive objects, environments, games, animations, spatial data, and matching a reference camera. Includes a portable scene builder, camera fitting, mesh checks, registered technical drawings, data maps and offline browser review. Skip flat illustrations and tasks that require an existing 3D engine unless the user wants a standalone alternative.
 license: MIT
 ---
 
@@ -13,6 +13,7 @@ Build a world that holds up when the camera moves. Keep one source for each dime
 - For a new self-contained scene, use the bundled authoring kit below. Pick the nearest example and replace its design, including the controls and lighting. A blank project can start with a few lines in [Authoring](references/authoring.md).
 - For an existing HTML application, inspect its coordinate conventions, renderer, lifecycle and input contract first. Keep the user's stack and integrate only the missing pieces. For a file from this kit, extract its design before editing. Preserve any customized shell separately.
 - For a bespoke shader, very large environment or simulation, the workflow also works in a custom renderer. Use [Rendering and motion](references/rendering.md) for batching, materials, depth, reflections and time. The supplied viewer is optional.
+- For aligned orthographic views, dimensions, part or material IDs, masks, normals or depth, use [Registered views and technical maps](references/exports.md). Run `doctor` before capture. Use `views` for a sheet or `maps` for numeric data, selecting one pose and one scale. Verify the results against known measurements.
 - For an image match, start with [Camera and construction](references/reconstruction.md). Record allowed references and versions. Respect excluded sources. Use comparison images locally unless the user wants them distributed.
 
 ## Build a believable scene
