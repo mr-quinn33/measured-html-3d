@@ -75,7 +75,7 @@ footer {
 }
 #heading {
   max-width: min(48vw, 570px);
-  text-shadow: 0 2px 16px #081019c9;
+  text-shadow: 0 1px 3px #081019, 0 0 7px #081019, 0 2px 16px #081019c9;
 }
 .kicker {
   color: var(--accent);
@@ -180,6 +180,7 @@ button:focus-visible,
 input:focus-visible {
   outline: 2px solid white;
   outline-offset: -3px;
+  box-shadow: inset 0 0 0 4px #09121c;
 }
 button svg {
   width: 18px;
@@ -202,7 +203,7 @@ button svg {
   overflow-wrap: anywhere;
 }
 #clear,
-dialog button {
+dialog form[method="dialog"] button {
   position: absolute;
   top: 5px;
   right: 5px;
@@ -212,7 +213,7 @@ dialog button {
   margin-top: 13px;
   font-size: 12px;
   padding: 8px 16px;
-  min-height: 30px;
+  min-height: 36px;
 }
 #labels {
   overflow: hidden;
@@ -366,5 +367,84 @@ noscript {
   }
   dl {
     gap: 7px 13px;
+  }
+}
+
+canvas:focus-visible,
+#comparison:focus-within {
+  outline: 3px solid white;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 7px #09121c;
+}
+#announcement {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#inspector {
+  margin: auto 12px 12px auto;
+  padding: 15px;
+  width: min(352px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow: auto;
+}
+#inspector::backdrop {
+  background: transparent;
+}
+#inspect,
+#moves > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+#inspect {
+  flex-wrap: wrap;
+}
+#inspect label {
+  width: 100%;
+}
+#parts {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  font: inherit;
+}
+#moves > div {
+  justify-content: flex-end;
+}
+#moves button:first-child {
+  margin-left: auto;
+}
+#inspector button:not([aria-label="Close explorer"]) {
+  background: #ffffff19;
+  padding: 6px;
+  min-height: 40px;
+}
+@media (max-width: 420px) {
+  #tools button {
+    padding-inline: 6px;
+  }
+  #tools {
+    flex-wrap: wrap;
+  }
+  #moves > div {
+    flex-wrap: wrap;
+  }
+}
+@media (max-height: 430px) {
+  #heading {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #selection {
+    max-height: calc(100vh - 192px);
+    bottom: 116px;
   }
 }
