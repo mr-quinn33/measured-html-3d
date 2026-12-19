@@ -37,7 +37,11 @@ async function maps(asset, fan) {
         (m.baseColor[k]**(1/2.2)*(1-mix)+c*mix)**2.2);
       return { baseColor:[...color,1] };
     };
-    const baked = bakeMaterial(m,gradient ?
+    // Preserve the cutout decision even when the threshold lies between
+    // consecutive 8-bit alpha values.
+    const masked = m.alphaMode === 'MASK';
+    const input = masked ? {...m,baseColor:[...m.baseColor.slice(0,3),1]} : m;
+    const baked = bakeMaterial(input,gradient ?
       { width:128,height:4,supersample:2,sample } : { width:2 });
     function bind(key) {
       const id = 'm'+i+'-'+key;
@@ -46,7 +50,7 @@ async function maps(asset, fan) {
     }
     const orm = bind('orm'), emitting = m.emissive.some(x => x > 0);
     return {
-      ...m, baseColor:[1,1,1,1], metallic:1, roughness:1,
+      ...m, baseColor:[1,1,1,masked ? m.baseColor[3] : 1], metallic:1, roughness:1,
       emissive:emitting ? [1,1,1] : [0,0,0],
       losses:gradient ? ['Blade shader approximated by an unlit radial gradient'] : m.losses,
       textures:{ baseColor:bind('baseColor'), metallicRoughness:orm, occlusion:orm,

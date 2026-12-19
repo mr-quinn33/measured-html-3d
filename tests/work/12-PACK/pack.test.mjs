@@ -14,7 +14,7 @@ test('relocated swatches preserve dark, bright, transparent and masked material 
   const src = join(dir,'test.js');
   const source = ['#080808','#ffffff','#663311','#440088'].map((c,i) =>
     "s.box('box"+i+"',["+i+",0,0],[1,1,1],{color:'"+c+"',opacity:"+
-    [1,1,0.25,0.75][i]+(i === 3 ? ",alphaMode:'MASK'" : '')+"});").join('\n');
+    [1,1,0.25,0.75][i]+(i === 3 ? ",alphaMode:'MASK',alphaCutoff:0.75" : '')+"});").join('\n');
   writeFileSync(src,source);
   const out = join(dir,'out'), moved = join(dir,'moved');
   const plan = await runAsset(src,out,{preset:'editable','dry-run':true});
@@ -27,7 +27,8 @@ test('relocated swatches preserve dark, bright, transparent and masked material 
   for (const [i,m] of doc.materials.entries()) {
     const png = images[doc.textures[m.pbrMetallicRoughness.baseColorTexture.index].source];
     const row = inflateSync(png.subarray(41,41+png.readUInt32BE(33)));
-    assert.equal(row[4],[255,255,64,191][i]);
+    assert.equal(row[4],[255,255,64,255][i]);
+    if (i === 3) assert.equal(row[4]/255*m.pbrMetallicRoughness.baseColorFactor[3],m.alphaCutoff);
     if (i < 2) assert.equal(row[1],[2,255][i]);
   }
   const manifest = JSON.parse(readFileSync(join(moved,'manifest.json')));

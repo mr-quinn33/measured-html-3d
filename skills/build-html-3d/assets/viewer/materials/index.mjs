@@ -126,7 +126,7 @@ async function gallery({materials,images}) {
     const title = document.createElement('b');
     title.textContent = 'M'+String(index).padStart(2,'0')+' · '+m.alphaMode;
     info.append(title,document.createElement('br'),
-      'Metal '+m.metallic.toFixed(2)+' · Rough '+m.roughness.toFixed(2),document.createElement('br'),
+      'Factors · Metal '+m.metallic.toFixed(2)+' · Rough '+m.roughness.toFixed(2),document.createElement('br'),
       names.filter(k => m.textures[k]).map(k => k+' UV'+m.textures[k].texCoord).join(' · ') || 'Factors only');
     figure.append(canvas,info);
     document.querySelector('section').append(figure);
@@ -205,7 +205,7 @@ export function previewHTML({materials, images = [], byId = {}}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Portable materials</title><style>${style}</style></head>
 <body><main><small>MEASURED HTML 3D</small><h1>Portable materials</h1>
-<p>Inspect the factors and maps under a fixed studio light. UV 1 mirrors UV 0 on these samples.
+<p>Inspect materials under a fixed studio light. The labels show multipliers. Choose a channel to see the result after applying maps. UV 1 mirrors UV 0 on these samples.
 Each sphere has one visible surface. Blend uses source alpha over the checker.
 For overlapping objects, draw opaque and masked parts first, then blend far to near.</p>
 <nav><label>Channel <select><option>Studio</option><option>Base color</option>
