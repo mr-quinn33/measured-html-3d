@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { diagnose } from '../../../skills/build-html-3d/scripts/doctor.mjs';
 assert.ok((await diagnose()).ok);
+const regular = await diagnose({directory:'package.json'});
+assert.equal(regular.checks.find(c=>c.code==='WRITE').ok,false);
 const report = await diagnose({browser:'missing-private-path',directory:'missing-private-path'});
 assert.equal(report.ok,false);
 assert.deepEqual(report.checks.filter(c=>!c.ok).map(c=>c.code),['WRITE','BROWSER']);

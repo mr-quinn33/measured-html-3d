@@ -1,14 +1,13 @@
-import { lstatSync } from 'node:fs';
-import { extname, resolve } from 'node:path';
+import { extname } from 'node:path';
 import { audit, digest, extract, read } from '../source.mjs';
 import { snapshot } from './pose.mjs';
 import { views } from './views.mjs';
-import { plan, publish } from './files.mjs';
+import { destination, plan, publish } from './files.mjs';
 import { raster } from './raster.mjs';
 import { masks } from './masks.mjs';
 import { surface } from './surface.mjs';
 import { lines } from './lines.mjs';
-import { sheet } from './sheet.mjs';
+import { sheet, sheetOptions } from './sheet.mjs';
 import { capture, withBrowser } from './capture.mjs';
 
 const drawings = ['beauty', 'clay', 'lines', 'sheet'];
@@ -37,30 +36,13 @@ function design(input) {
   return extract(html);
 }
 
-function dimensions(file, bounds) {
-  if (file === undefined) return [];
-  const pairs = JSON.parse(read(file));
-  if (!Array.isArray(pairs) || pairs.length > 6) throw Error('Expected up to six point pairs');
-  return pairs.map(({ a, b, label }) => {
-    if (typeof label !== 'string' || !label.trim() || [...label].length > 28 ||
-        /[\x00-\x1f\ufffe\uffff]/u.test(label)) throw Error('Invalid point pair label');
-    for (const p of [a, b]) {
-      if (!Array.isArray(p) || p.length !== 3 ||
-          !p.every((x, i) => Number.isFinite(x) && x >= bounds.min[i]-1e-6 && x <= bounds.max[i]+1e-6))
-        throw Error('Expected XYZ points inside the scene bounds');
-    }
-    return { a, b, label };
-  });
-}
-
 export async function run(command, input, directory, options) {
   const { size = '800x800', units = 'mm', time = '0', hidden = false, transparent = false } = options;
   if (!/^\d+x\d+$/i.test(size)) throw Error('Expected --size WIDTHxHEIGHT');
   const [width, height] = size.toLowerCase().split('x').map(Number);
   if (!['mm', 'cm', 'm'].includes(units)) throw Error('Expected mm, cm or m');
   if (!time.trim()) throw Error('Expected time in seconds');
-  if (!directory.trim() || lstatSync(resolve(directory), { throwIfNoEntry: false }))
-    throw Error('Output already exists or is empty. Choose a new directory.');
+  destination(directory);
   const passes = select(command, options.passes);
   const has = role => passes.includes(role);
   if (options.pairs !== undefined && !has('sheet')) throw Error('--pairs requires the sheet pass');
@@ -68,17 +50,20 @@ export async function run(command, input, directory, options) {
   const scene = snapshot(design(input), { part: options.part, time: Number(time) });
   const snapshotId = digest(JSON.stringify(scene));
   const cameras = views(scene.bounds, { width, height, ids: options.views?.split(',') });
-  const pairs = dimensions(options.pairs, scene.bounds);
+  const measurements = has('sheet') ? sheetOptions(scene.bounds, {
+    units, title: scene.config.title,
+    pairs: options.pairs === undefined ? [] : JSON.parse(read(options.pairs)),
+  }) : null;
+  const pairs = measurements?.pairs ?? [];
   const { draws, config, ...metadata } = scene;
-  const losses = [...scene.losses];
-  if (has('beauty') || has('clay')) losses.push('Display shading and edge coverage depend on the GPU.');
-  if (has('lines') || has('sheet')) losses.push('Line visibility uses sampled depth.');
-  if (passes.some(p => maps.includes(p))) losses.push('Numeric maps sample pixel centers without blending.');
-  const lossClasses = losses.map(message => {
-    if (/^(Replay|Motion|Interactions)/.test(message)) return 'omission';
-    if (message.startsWith('Display')) return 'approximation';
-    return 'precision';
-  });
+  const losses = [...scene.losses], lossClasses = [...scene.lossClasses];
+  function note(kind, message) {
+    lossClasses.push(kind);
+    losses.push(message);
+  }
+  if (has('beauty') || has('clay')) note('approximation', 'Display shading and edge coverage depend on the GPU.');
+  if (has('lines') || has('sheet')) note('approximation', 'Line visibility uses sampled depth.');
+  if (passes.some(p => maps.includes(p))) note('precision', 'Numeric maps sample pixel centers without blending.');
   if (options.strict && lossClasses.includes('omission'))
     throw Error('Strict export rejected omissions. ' + losses.filter((_, i) => lossClasses[i] === 'omission').join(' '));
   const settings = { units, width, height, passes, hidden, transparent, pairs };
@@ -108,8 +93,7 @@ export async function run(command, input, directory, options) {
       if (categories.some(has)) entries.push(...masks(samples, view).filter(e => has(e.role)));
       if (surfaces.some(has)) entries.push(...surface(samples, view).filter(e => has(e.role)));
     }
-    if (has('sheet')) entries.push(...await sheet(page, scene, cameras, svgs,
-      { units, pairs, title: config.title }));
+    if (has('sheet')) entries.push(...await sheet(page, scene, cameras, svgs, measurements));
     return entries;
   }
   const entries = browserRequired ? await withBrowser(options, render) : await render();

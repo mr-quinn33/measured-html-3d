@@ -56,6 +56,12 @@ test('failed requests leave no package', t => {
   const dir = workspace(t), out = join(dir, 'result'), custom = join(dir, 'custom.html');
   fs.writeFileSync(custom, fs.readFileSync(html, 'utf8') + '<!-- changed -->');
   refuse(/differs/, 'maps', custom, out);
+  const longTitle = join(dir, 'long.js');
+  fs.writeFileSync(longTitle, "s.set({title:'X'.repeat(65)});s.box('a',[0,0,0],[1,1,1],'#123456');");
+  refuse(/label/, 'views', longTitle, out, '--dry-run');
+  const invalid = join(dir, 'invalid.json');
+  fs.writeFileSync(invalid, '[null]');
+  refuse(/points/, 'views', longTitle, out, '--pairs', invalid, '--dry-run');
   refuse(/pass/, 'views', fan, out, '--passes', 'color');
   refuse(/Unknown part/, 'maps', fan, out, '--part', 'no-such-part');
   refuse(/BROWSER/, 'views', fan, out, '--browser', join(dir, 'missing'));

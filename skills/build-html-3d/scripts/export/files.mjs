@@ -45,11 +45,18 @@ function finite(key, value) {
 }
 
 function validate(m) {
-  check(m.version === 1, 'unsupported version');
+  check(m?.version === 1, 'unsupported version');
+  if ('snapshotId' in m)
+    check(typeof m.snapshotId === 'string' && /^[a-f0-9]{64}$/.test(m.snapshotId), 'invalid snapshot ID');
   check(Number.isFinite(m.metresPerUnit) && m.metresPerUnit > 0 &&
     (!('sourceUnit' in m) || (typeof m.sourceUnit === 'string' && units[m.sourceUnit] === m.metresPerUnit)) &&
     typeof m.settings?.units === 'string' && Object.hasOwn(units, m.settings.units), 'inconsistent units');
   check(Array.isArray(m.losses) && m.losses.every(s => typeof s === 'string'), 'invalid losses');
+  if ('lossClasses' in m)
+    check(Array.isArray(m.lossClasses) && m.lossClasses.length === m.losses.length &&
+      m.lossClasses.every(c => ['omission','precision','approximation'].includes(c)), 'invalid loss classes');
+  for (const flag of ['hidden','transparent'])
+    if (flag in m.settings) check(typeof m.settings[flag] === 'boolean', 'invalid display flag');
   check(vector(m.bounds.min) && vector(m.bounds.max) &&
     m.bounds.min.every((x, i) => x <= m.bounds.max[i]), 'invalid bounds');
 
@@ -82,6 +89,8 @@ function validate(m) {
     check(positive(v.width) && positive(v.height) && vector(v.origin) &&
       Number.isFinite(v.ppu) && v.ppu > 0 && v.ppu === m.views[0].ppu &&
       Number.isFinite(v.near) && Number.isFinite(v.far) && v.near >= 0 && v.far > v.near, 'invalid camera');
+    for (const key of ['width','height'])
+      if (key in m.settings) check(m.settings[key] === v[key], 'inconsistent dimensions');
     [v.right, v.up, v.forward].forEach((dir, i) => {
       const axis = axes[v.id][i];
       check(vector(dir) && dir.every((x, j) => x === (j + 1 === Math.abs(axis) ? Math.sign(axis) : 0)),
@@ -96,6 +105,18 @@ function validate(m) {
     check(!paths.has(f.path), 'filename collision');
     paths.add(f.path);
     check(positive(f.bytes) && typeof f.sha256 === 'string' && /^[a-f0-9]{64}$/.test(f.sha256), 'invalid digest');
+  }
+  if ('passes' in m.settings) {
+    const passes = m.settings.passes;
+    check(Array.isArray(passes) && new Set(passes).size === passes.length, 'invalid pass list');
+    for (const role of passes) {
+      if (role === 'sheet') {
+        for (const file of ['sheet.svg','sheet.png']) check(paths.delete(file), 'incomplete sheet');
+      } else {
+        for (const view of views) check(paths.delete(plan(role,view)), 'missing pass');
+      }
+    }
+    check(!paths.size, 'undeclared pass');
   }
 }
 
@@ -127,9 +148,20 @@ export async function verify(directory) {
   return m;
 }
 
-export async function publish(directory, metadata, entries) {
+// Do the same non-writing preflight for dry runs, then recheck when staging.
+export function destination(directory) {
   const root = resolve(directory);
-  check(basename(root) && !stat(root), 'output already exists');
+  check(directory.trim() && basename(root) && !stat(root), 'output already exists or is empty');
+  for (let p = dirname(root); ; p = dirname(p)) {
+    const info = stat(p);
+    if (info) check(info.isDirectory(), 'expected real directory without links');
+    if (dirname(p) === p) break;
+  }
+  return root;
+}
+
+export async function publish(directory, metadata, entries) {
+  const root = destination(directory);
   const files = entries.map(({ role, view, path, data }) => ({
     role, view, path: plan(role, view, path), bytes: Buffer.byteLength(data), sha256: digest(data),
   }));

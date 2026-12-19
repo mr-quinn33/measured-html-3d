@@ -30,26 +30,36 @@ function dimension(length, value) {
   return out + text(0,22,value,16,teal,'middle',700,245);
 }
 
-function prepare(snapshot, views, svgs, {units='mm',pairs=[],title='Measured HTML 3D'}) {
-  const unit = new Map([['mm',1],['cm',10],['m',1000]]).get(units);
-  if (!unit || !views.length || svgs.length !== views.length) throw Error('Invalid sheet units or views');
+export function sheetOptions(bounds, { units='mm', pairs=[], title='Measured HTML 3D' }) {
+  if (!['mm','cm','m'].includes(units)) throw Error('Invalid sheet units');
   if (!Array.isArray(pairs) || pairs.length > 6) throw Error('Supply at most six point pairs');
+  const measures = pairs.map(pair => {
+    const { a, b, label: name } = pair ?? {};
+    for (const p of [a,b]) {
+      if (!Array.isArray(p) || p.length !== 3 ||
+          !p.every((v,k) => Number.isFinite(v) && v >= bounds.min[k]-1e-6 && v <= bounds.max[k]+1e-6)) {
+        throw Error('Expected XYZ points inside the scene bounds');
+      }
+    }
+    return { a, b, label:label(name,28) };
+  });
+  return { units, pairs:measures, title:label(title,64) };
+}
+
+function prepare(snapshot, views, svgs, options) {
+  const { units, pairs, title } = sheetOptions(snapshot.bounds, options);
+  const unit = new Map([['mm',1],['cm',10],['m',1000]]).get(units);
+  if (!views.length || svgs.length !== views.length) throw Error('Invalid sheet views');
   const { min, max } = snapshot.bounds;
   const size = max.map((v,i) => v-min[i]), mm = snapshot.metresPerUnit*1000;
   const format = x => {
     const n = x * mm / unit;
     return (n > 0 && n < .001 ? Number(n.toPrecision(4)) : Number(n.toFixed(3))) + ' ' + units;
   };
-  const measure = pairs.map(({a,b,label:name},i) => {
-    for (const p of [a,b]) {
-      if (!Array.isArray(p) || p.length !== 3 ||
-          !p.every((v,k) => Number.isFinite(v) && v >= min[k]-1e-6 && v <= max[k]+1e-6)) {
-        throw Error('Expected XYZ points inside the scene bounds');
-      }
-    }
-    return { a, b, name:label(name,28), code:'ABCDEF'[i],
-      length:format(Math.hypot(...a.map((v,k) => v-b[k]))) };
-  });
+  const measure = pairs.map(({a,b,label:name},i) => ({
+    a, b, name, code:'ABCDEF'[i],
+    length:format(Math.hypot(...a.map((v,k) => v-b[k])))
+  }));
   const columns = Math.ceil((views.length+1)/2), w = 1600/columns, h = 490;
   const ids = views.map(v=>v.id);
   const standard = ids.length === 3 && ['top','front','right'].every(id=>ids.includes(id));
@@ -65,7 +75,7 @@ function prepare(snapshot, views, svgs, {units='mm',pairs=[],title='Measured HTM
     <style>@page { size: 420mm 297mm; margin: 0; }</style>`;
   out += rect(0,0,1680,1188,'#ffffff') + rect(40,36,7,55,teal);
   out += text(64,49,'MEASURED HTML 3D     /     ORTHOGRAPHIC STUDY',14,teal,'start',700);
-  out += text(64,91,label(title,64),35,ink,'start',700,1060);
+  out += text(64,91,title,35,ink,'start',700,1060);
   out += text(1640,52,'A3    /    ACTUAL SIZE    /    SCALE  '+caption,19,ink,'end',700);
   out += text(1640,87,`POSE   ${snapshot.pose.time} s      /      ${views.length} VIEWS      /      ${units}`,16,teal,'end');
   out += `<g transform="translate(40 116)">`;
@@ -99,6 +109,11 @@ function prepare(snapshot, views, svgs, {units='mm',pairs=[],title='Measured HTM
       const i = ids.indexOf(id), v = views[i], cx = w/2-19, cy = h/2-5;
       const wide = span(v.right)*ppu, tall = span(v.up)*ppu, k = ppu/v.ppu;
       out += text(20,29,'0'+(i+1)+'    /    '+id.toUpperCase(),16,teal,'start',700);
+      const axis = vector => {
+        const j = vector.findIndex(c => c !== 0);
+        return (vector[j] < 0 ? '−' : '+') + 'XYZ'[j];
+      };
+      out += text(w-20,29,'RIGHT '+axis(v.right)+'    /    UP '+axis(v.up),14,ink,'end',500);
       out += `<g transform="translate(${cx} ${cy})">`;
       // Inline the trusted line groups with a constant printed stroke width.
       const paths = svgs[i].slice(svgs[i].indexOf('>')+1,svgs[i].lastIndexOf('</svg>'));

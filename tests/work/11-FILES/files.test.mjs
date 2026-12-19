@@ -19,6 +19,9 @@ test('fixed names and schema', async () => {
   assert.throws(() => plan('sheet', null, 'sheet.svg:stream'));
   assert.throws(() => plan('unknown', 'front'));
   for (const change of [
+    m => m.snapshotId = 'wrong', m => m.lossClasses = ['extra'],
+    m => m.settings.width = 42, m => m.settings.passes = ['lines'],
+    m => m.settings.passes = ['unknown'], m => m.settings.hidden = 'yes',
     m => m.version++, m => m.sourceUnit = 'm', m => m.views[0].ppu++,
     m => m.views[1].right[1] = -1, m => m.parts[0].parent = 1,
     m => m.parts[0].material = 2, m => m.parts[0].world[12]++,

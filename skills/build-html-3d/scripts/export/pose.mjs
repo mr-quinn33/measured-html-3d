@@ -24,16 +24,20 @@ function matrix(node) {
 export function snapshot(source, { time = 0, part = null } = {}) {
   if (!Number.isFinite(time) || time < 0) throw Error('Expected nonnegative time in seconds');
   const scene = load(source); // Already evaluated the initial frame once.
-  const losses = [];
+  const losses = [], lossClasses = [];
+  function note(kind, message) {
+    losses.push(message);
+    lossClasses.push(kind);
+  }
   if (scene.hooks.frame) {
     if (scene.config.seekable !== true) {
       if (time) throw Error('Replay unavailable. Use time zero or author a seekable onFrame.');
-      losses.push('Replay unavailable for this callback. Initial pose only.');
+      note('omission', 'Replay unavailable for this callback. Initial pose only.');
     } else if (time) scene.animate(time, 0);
-    losses.push('Motion frozen at the selected time.');
+    note('omission', 'Motion frozen at the selected time.');
   } else if (time) throw Error('Nonzero time requires a seekable onFrame');
-  if (scene.actions.length || scene.hooks.pick || scene.hooks.key) losses.push('Interactions omitted.');
-  losses.push('Geometry uses the viewer’s float32 vertex samples.');
+  if (scene.actions.length || scene.hooks.pick || scene.hooks.key) note('omission', 'Interactions omitted.');
+  note('precision', 'Geometry uses the viewer’s float32 vertex samples.');
 
   const { metresPerUnit = 1, sourceUnit } = scene.config;
   const units = new Map([['m', 1], ['cm', 0.01], ['mm', 0.001]]);
@@ -90,6 +94,6 @@ export function snapshot(source, { time = 0, part = null } = {}) {
     'title sky horizon sun light ambient intensity shadows exposure shadowRadius shadowCenter surface');
   return {
     metresPerUnit, ...(sourceUnit === undefined ? {} : { sourceUnit }),
-    pose: { time, part }, bounds: { min, max }, parts, materials, losses, draws, config,
+    pose: { time, part }, bounds: { min, max }, parts, materials, losses, lossClasses, draws, config,
   };
 }

@@ -1,4 +1,4 @@
-import { accessSync, constants, existsSync } from 'node:fs';
+import { accessSync, constants, existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,12 +44,27 @@ export async function diagnose({ full=false, browser, directory='.' } = {}) {
     checks.push({code,ok,...(ok ? info : {remedy:remedies[code]})});
   }
   record('NODE', Number(process.versions.node.split('.')[0]) >= 20, {version:process.versions.node});
-  const files = ['SKILL.md','scripts/html3d.mjs','scripts/source.mjs','scripts/glb.mjs',
-    'assets/examples/fan.js', ...['math.js','scene.js','geometry.js','controls.js','visibility.js',
-      'renderer.js','shell.html','style.css'].map(f=>'assets/viewer/'+f)];
-  record('LAYOUT', files.every(f=>existsSync(resolve(root,f))));
-  try { accessSync(directory,constants.W_OK | constants.X_OK); record('WRITE',true); }
-  catch { record('WRITE',false); }
+  const files = ['SKILL.md', 'LICENSE', 'agents/openai.yaml',
+    ...['authoring','reconstruction','rendering','testing'].map(f => 'references/'+f+'.md'),
+    ...['fit','glb','html3d','preview','source','doctor'].map(f => 'scripts/'+f+'.mjs'),
+    ...['capture','files','lines','masks','png','pose','raster','run','sheet','surface','views']
+      .map(f => 'scripts/export/'+f+'.mjs'),
+    'assets/examples/landmarks.json',
+    ...['fan','headland','orrery','relay','signal','starter'].map(f => 'assets/examples/'+f+'.js'),
+    ...['math.js','scene.js','geometry.js','controls.js','visibility.js','renderer.js','shell.html','style.css']
+      .map(f => 'assets/viewer/'+f)];
+  try {
+    for (const file of files) {
+      const path = resolve(root,file);
+      if (!statSync(path).isFile()) throw failure('LAYOUT');
+      accessSync(path,constants.R_OK);
+    }
+    record('LAYOUT',true);
+  } catch { record('LAYOUT',false); }
+  try {
+    accessSync(directory,constants.W_OK | constants.X_OK);
+    record('WRITE',statSync(directory).isDirectory());
+  } catch { record('WRITE',false); }
   if (full || browser) {
     let instance;
     try {
