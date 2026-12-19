@@ -1,0 +1,111 @@
+# Compatibility in 1.0.x
+
+Record the exact revision, package version and hashes with each deliverable.
+A page embeds its own runtime. Updating the skill leaves existing pages unchanged.
+Keep the editable design, references and original page separately.
+
+## Stability and review
+
+- **Public** covers documented scene calls, coordinate and unit conventions,
+  documented browser controls and hooks, CLI invocations, report fields and
+  their meanings. Accept additional fields and compare floats with tolerances.
+- **Revision-specific** covers generated HTML bytes and markers, script hashes,
+  pixels, mesh ordering, preview reports and diagnostic wording. Compare against
+  the matching builder. Pin automation to a tested revision.
+- **Internal** covers undocumented object fields, direct imports of toolkit
+  modules, DOM structure, shader internals, caches and test helpers. Use the
+  documented hooks instead of patching generated code.
+
+Apply semantic versioning to public behavior. Classify a crop count correction
+as a patch, an opt-in output flag retaining existing defaults as a minor change,
+and changing the default length unit as a major change. Raising the required
+Node floor also needs breaking-change review. These are classification examples.
+
+For deprecation, document the replacement and migration in a minor release,
+retain both paths through at least one subsequent minor release and remove only
+in a later major release. If a security risk requires earlier intervention,
+coordinate privately, document the impact and have the owner review the
+compatibility decision before release. No impending removals or dates are implied.
+Follow [governance](../../GOVERNANCE.md) for proposals and
+[security policy](../../SECURITY.md) for affected versions. Target compatible
+fixes to the latest 1.0.x patch. Consider older backports individually only
+with owner approval and matching regression coverage.
+
+In the [changelog](../../CHANGELOG.md), group user-visible entries under Added,
+Changed, Deprecated, Removed, Fixed or Security as applicable. Include affected
+inputs, migration and rollback instructions. Keep confidential findings private
+until coordinated disclosure. Move entries from Unreleased only on release.
+
+## Scene and viewer inventory
+
+A design is a trusted JavaScript function body receiving `s`. Use unique string
+IDs, local XYZ triples in a right-handed Z-up frame, degrees for rotation,
+seconds for playback and one shared length unit. For centimetre designs set
+`s.set({metresPerUnit: 0.01})` before re-exporting and check a known length.
+See [authoring signatures and options](../../skills/build-html-3d/references/authoring.md)
+and [camera conventions](../../skills/build-html-3d/references/reconstruction.md).
+
+| Receiver | Documented surface |
+| --- | --- |
+| s construction | set, seed, random, group, box, beam, rod, lathe, sphere, ring, tube, extrude, mesh |
+| s measurement | pose, update, node, inside, bounds, point, view, camera, firstHit, visibleFrom, region, test, expect |
+| s interaction | label, action, onFrame, onPick, onKey. Register one callback per event type. |
+| window.html3d | Wait for ready. Read scene, camera, lens, gl, time, frames, playing, view, clay and selection. Check window.html3dError. |
+| Viewer methods | choose, setTime, setPlaying, setClay, setBare, comparison, show, isolate, repaint, render, coverage, pick, syncActions |
+
+Use a modern browser allowing local HTML, inline JavaScript authorized by the
+page policy, WebGL 2, SVG, pointer and keyboard events and animation frames.
+Check actual GPU availability, resizing, device pixel ratio and reduced motion
+on each target. A browser name alone gives no rendering guarantee. View hashes
+select a camera and `#compare` opens comparison when an image is present.
+
+## Commands and data
+
+Use Node 20+ and `node skills/build-html-3d/scripts/html3d.mjs` followed by
+one row below. Use `help`, `--help` or `-h` for usage. Create the destination
+directory first. Prefer fresh outputs. Only use `--force` to replace a reviewed
+regular output with a single link. Writes return file, bytes and sha256.
+
+| Arguments | Result |
+| --- | --- |
+| init scene.js [--example NAME] | Copies starter by default. Alternatives are fan, headland, orrery, relay and signal. |
+| check scene.js | Runs the design and synchronous tests. Reports title, parts, geometryCount, triangles, passed labels and views with id, points, cropped and depthClipped. |
+| build scene.js scene.html [--reference IMAGE] | Check report plus output. Offline .html or .htm includes source, runtime, notice and optional PNG, JPEG or WebP. |
+| glb scene.js scene.glb | Check report plus output. Static visible geometry, hierarchy and approximate materials in metres. Keep HTML for motion, shader effects and interaction. |
+| extract scene.html recovered.js | Copies recognizable design text only. |
+| audit scene.html | Reports sha256, sceneSha256, reference and templateMatch on normalized input using the current template. |
+| fit landmarks.json | Reads size [width,height], camera, solve keys, points with world triples and pixel pairs, optional name, weight, holdout and optional pixel tolerance. Reports camera, initialWeightedRmsPx, fitRmsPx, holdoutRmsPx, maxPx, withinTolerance and per-point errors. |
+
+Read JSON from stdout for successful data commands. Keep scene logging off
+stdout. Invalid arguments, unsafe writes, invalid geometry, failed checks and
+template mismatches normally produce a diagnostic on stderr and exit 1.
+A fit outside tolerance returns JSON with withinTolerance false and exit 1.
+An omitted tolerance yields null. Keep HTML3D_DEBUG stack traces private.
+
+Optional `preview.mjs scene.html NEW_FOLDER` takes `--browser PATH`, `--width N`,
+`--height N`, `--frames N` and `--help` or `-h`. It executes trusted pages,
+produces PNGs and report.json and requires [browser setup](../development/README.md).
+Keep captures private pending review.
+
+## Recover a previous build
+
+A legacy page can have readable author markers and still fail current audit.
+Even two builds labeled 1.0.1 may have different script policies. Use the
+original toolkit to check the old template if available. Neither extraction
+nor a successful audit establishes trust. Recover without opening the page.
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs extract old.html recovered.js
+```
+
+Inspect the recovered JavaScript first. If markers are missing, retrieve the
+saved source. After review, rebuild to a fresh name, restore any approved
+reference explicitly and compare dimensions, views and interactions.
+
+```sh
+node skills/build-html-3d/scripts/html3d.mjs build recovered.js updated.html
+node skills/build-html-3d/scripts/html3d.mjs audit updated.html
+```
+
+If comparison fails, retain the original and the pinned builder for diagnosis.
+Avoid redistributing a vulnerable historical copy.
