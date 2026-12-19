@@ -15,6 +15,9 @@ def near(actual, expected):
 def inspect(path):
     report = json.loads((path / "report.json").read_text())
     result = report["result"]
+    for texture in result["textures"]:
+        sampler = result["samplers"][texture["sampler"]]
+        assert {"wrapS", "wrapT"} <= sampler.keys()
     fbx = path / "scene.fbx"
     assert hashlib.sha256(fbx.read_bytes()).hexdigest() == result["fbxSha256"]
     bpy.ops.wm.read_factory_settings(use_empty=True)

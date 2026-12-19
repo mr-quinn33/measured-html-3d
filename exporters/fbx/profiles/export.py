@@ -138,6 +138,6 @@ def export(source, target, profile):
     require(str(target.parent).encode() not in binary, "Staging path in FBX")
     return dict(sourceSha256=digest, fbxSha256=hashlib.sha256(binary).hexdigest(),
                 parts=parts, images=images, materials=doc.get("materials", []),
-                textures=doc.get("textures", []), losses=losses,
+                textures=doc.get("textures", []), samplers=doc.get("samplers", []), losses=losses,
                 frames=[0, scene.frame_end] if rigid else [0], fps=30, unitScaleFactor=100,
                 forward="-Z", up="Y")
