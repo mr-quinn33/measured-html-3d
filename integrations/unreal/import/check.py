@@ -11,7 +11,7 @@ def check(root):
         assert not scene["actors"]
         bundle = scene["bundle"]
         assert geometry(bundle) == geometry(bundle)
-    for bad in ("/Game/..", "/Game/A/../B", "/Engine/A", "/Game/A.B", "/Game/A/"):
+    for bad in ("/Game/CON", "/Game/lpt1/Sub", "/Game/abc/Aux", "/Game/..", "/Game/A/../B", "/Engine/A", "/Game/A.B", "/Game/A/"):
         try:
             import_bundle(root / folder, bad)
         except ValueError:

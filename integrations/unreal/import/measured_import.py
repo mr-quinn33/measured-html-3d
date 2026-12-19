@@ -88,6 +88,9 @@ def geometry(bundle):
 
 
 def validate(destination):
+    for segment in destination.split("/"):
+        require(not re.fullmatch(r"CON|PRN|AUX|NUL|(?:COM|LPT)[0-9]", segment, re.I),
+                "Reserved Windows device name")
     require(re.fullmatch(r"/Game(?:/[A-Za-z][A-Za-z0-9_]{0,39}){1,4}", destination), "Unsafe content folder")
 
 
