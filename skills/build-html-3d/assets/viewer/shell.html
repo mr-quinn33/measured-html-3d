@@ -36,7 +36,7 @@
     <div class="kicker">Selection</div>
     <button aria-label="Clear selection" id="clear">&#215;</button>
     <h2 id="name"></h2><p id="details"></p>
-    <button id="solo">Isolate</button>
+    <button id="solo" aria-describedby="name details">Isolate</button>
   </aside>
   <footer>
     <nav aria-label="Cameras" id="cameras" class="bar"></nav>
@@ -57,6 +57,7 @@
 <dialog id="guide" aria-labelledby="guide-title">
   <form method="dialog"><button aria-label="Close help">&#215;</button></form>
   <h2 id="guide-title">Explore the scene</h2>
+  <p id="guideDescription"></p>
   <dl>
     <dt>Orbit</dt><dd>Drag or use the arrow keys</dd>
     <dt>Pan</dt><dd>Shift + arrow keys, Shift-drag or slide two fingers</dd>

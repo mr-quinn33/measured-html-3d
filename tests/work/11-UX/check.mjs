@@ -35,6 +35,10 @@ try {
     await key('Tab');
     await key('Enter');
     assert.equal(await focus(), 'solo');
+    const selected = (await cdp.send('Accessibility.getFullAXTree')).nodes.find(n =>
+      n.name?.value === 'Isolate' && n.role.value === 'button');
+    const partName = await page.locator('#name').textContent();
+    assert.ok(selected?.description?.value.includes(partName));
     assert.ok(await page.locator('#announcement').textContent());
     assert.equal(await page.evaluate(() => html3d.selection), id);
     await key('Enter');
@@ -50,6 +54,13 @@ try {
     await key('?');
     await key('Escape');
     assert.equal(await focus(), 'explore');
+    await page.setViewportSize({ width: 800, height: 540 });
+    assert.equal(await page.locator('#description').isVisible(), false);
+    await key('?');
+    assert.equal(await page.locator('#guideDescription').textContent(),
+      await page.locator('#description').textContent());
+    await key('Escape');
+    await page.setViewportSize({ width: 320, height: 568 });
     await page.locator('#explore').tap();
     const tree = (await cdp.send('Accessibility.getFullAXTree')).nodes;
     assert.ok(tree.some(n => n.name?.value === 'Visible parts' && n.role.value === 'combobox'));

@@ -27,7 +27,7 @@ function mount(s, fail) {
   document.documentElement.style.setProperty('--accent', cfg.accent);
   $('eyebrow').textContent = cfg.eyebrow;
   $('title').textContent = cfg.title;
-  $('description').textContent = cfg.description;
+  $('description').textContent = $('guideDescription').textContent = cfg.description;
   if (cfg.pickHelp) $('pickHelp').textContent = cfg.pickHelp;
   canvas.setAttribute('aria-label', cfg.title + ' / Interactive 3D view');
   $('reset').innerHTML = icon('M4 11a8 8 0 1 1 1.6 6.2M4 5v6h6');

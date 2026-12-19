@@ -319,6 +319,12 @@ noscript {
   max-width: 88vw;
   overflow-wrap: anywhere;
 }
+/* On compact screens keep the scene instructions in Help, clear of the model. */
+@media (max-width: 940px), (max-height: 580px) {
+  #description {
+    display: none;
+  }
+}
 @media (max-width: 720px), (max-height: 510px) {
   header {
     gap: 8px;
@@ -327,9 +333,6 @@ noscript {
   }
   #heading {
     max-width: 100%;
-  }
-  #description {
-    display: none;
   }
   header .kicker {
     font-size: 9px;

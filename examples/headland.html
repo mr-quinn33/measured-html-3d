@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="generator" content="Measured HTML 3D">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-kJmIaKWut0/zrJ7H2UIhb+r/ppSGDdf50rW4VhL0T2I=' 'sha256-gP6v+c+jP4i3qX8TdUrSy9bTJ9dL/UqcOGrTCEYwMP8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-kJmIaKWut0/zrJ7H2UIhb+r/ppSGDdf50rW4VhL0T2I=' 'sha256-fEMzizpJ+PLdqJxze/E5pYAQuAYn5pJiITWDrwd8nH0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>The Headland</title>
 <style>* {
   box-sizing: border-box;
@@ -327,6 +327,12 @@ noscript {
   max-width: 88vw;
   overflow-wrap: anywhere;
 }
+/* On compact screens keep the scene instructions in Help, clear of the model. */
+@media (max-width: 940px), (max-height: 580px) {
+  #description {
+    display: none;
+  }
+}
 @media (max-width: 720px), (max-height: 510px) {
   header {
     gap: 8px;
@@ -335,9 +341,6 @@ noscript {
   }
   #heading {
     max-width: 100%;
-  }
-  #description {
-    display: none;
   }
   header .kicker {
     font-size: 9px;
@@ -486,7 +489,7 @@ canvas:focus-visible,
     <div class="kicker">Selection</div>
     <button aria-label="Clear selection" id="clear">&#215;</button>
     <h2 id="name"></h2><p id="details"></p>
-    <button id="solo">Isolate</button>
+    <button id="solo" aria-describedby="name details">Isolate</button>
   </aside>
   <footer>
     <nav aria-label="Cameras" id="cameras" class="bar"></nav>
@@ -507,6 +510,7 @@ canvas:focus-visible,
 <dialog id="guide" aria-labelledby="guide-title">
   <form method="dialog"><button aria-label="Close help">&#215;</button></form>
   <h2 id="guide-title">Explore the scene</h2>
+  <p id="guideDescription"></p>
   <dl>
     <dt>Orbit</dt><dd>Drag or use the arrow keys</dd>
     <dt>Pan</dt><dd>Shift + arrow keys, Shift-drag or slide two fingers</dd>
@@ -2685,7 +2689,7 @@ function mount(s, fail) {
   document.documentElement.style.setProperty('--accent', cfg.accent);
   $('eyebrow').textContent = cfg.eyebrow;
   $('title').textContent = cfg.title;
-  $('description').textContent = cfg.description;
+  $('description').textContent = $('guideDescription').textContent = cfg.description;
   if (cfg.pickHelp) $('pickHelp').textContent = cfg.pickHelp;
   canvas.setAttribute('aria-label', cfg.title + ' / Interactive 3D view');
   $('reset').innerHTML = icon('M4 11a8 8 0 1 1 1.6 6.2M4 5v6h6');
