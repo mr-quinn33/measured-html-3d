@@ -2,6 +2,8 @@
 
 [English (EN)](README.md) · **简体中文 (zh-CN)**
 
+[安全指南与漏洞私下报告](SECURITY.md) · 场景文件会执行 JavaScript。请在构建或预览前审阅代码。
+
 **用一个离线 HTML 文件构建真正的三维场景。** 先设定相机参数，按统一的世界单位建模，再换个角度检查。渲染、拾取、可见性检测和导出都使用同一组三角面。
 
 [安装技能](#安装技能) · [构建场景](#构建场景) · [根据参考图拟合相机](#根据参考图拟合相机) · [示例](#示例) · [MIT 许可证](LICENSE)
@@ -115,6 +117,7 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 
 ## 验证更改
 
+- `npm run privacy` 检查暂存文件和 Git 历史中常见的敏感信息。详见[发布前检查清单](SECURITY.md#before-sharing-changes)。
 - `npm test` 检查相机计算、网格有效性、示例构建、源码恢复和导出的几何数据。运行测试无需安装第三方包。将 `HTML3D_VALIDATOR` 设为本地 Khronos `gltf-validator` 模块的路径，还可以额外执行一次格式验证。
 - `npm run examples -- --replace` 重新构建仓库中的 HTML 示例。修改查看器或示例源码后，请运行此命令并检查改动。
 - `npm run browser` 通过 Playwright Core 在离线的 Chrome 中测试示例。测试会检查透视和正交视图中的重影，在不同屏幕尺寸下检查布局，并实际操作控件，包括完整解开电路谜题。加上 `-- --write-covers` 可更新 README 中的预览图。

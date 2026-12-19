@@ -48,10 +48,13 @@ export function output(file, data, force = false, sources = []) {
 function safeText(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
-export function load(source) {
-  // This runs a trusted program. A vm context is for lexical separation, never a security sandbox.
+function checkDelimiters(source) {
   if (/<\/script|<!--/i.test(source))
     throw Error('Escape HTML script delimiters in scene strings (use \\x3c for <).');
+}
+export function load(source) {
+  // This runs a trusted program. A vm context is for lexical separation, never a security sandbox.
+  checkDelimiters(source);
   const code = '"use strict";\n(function design(s){\n' + source + '\n})';
   try {
     const program = new vm.Script(code, { filename: 'design.js', lineOffset: -2 });
@@ -117,6 +120,9 @@ export function reference(file) {
   return 'src="data:image/' + type + ';base64,' + data.toString('base64') + '"';
 }
 export function bundle(source, title, ref = '') {
+  checkDelimiters(source);
+  if (ref && !/^src="data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+"$/.test(ref))
+    throw Error('Invalid embedded reference');
   const values = {
     TITLE: safeText(title),
     DESIGN: source,
@@ -125,7 +131,18 @@ export function bundle(source, title, ref = '') {
     RUNTIME: runtime,
     SOURCE: ref,
   };
-  return resource('assets/viewer/shell.html').replace(/@@([A-Z]+)@@/g, (_, k) => values[k]);
+  // Hash the exact script bodies after templating and HTML newline normalization.
+  // This confines inline execution to the two trusted scripts in this build.
+  const template = resource('assets/viewer/shell.html');
+  const render = () => template.replace(/@@([A-Z]+)@@/g, (marker, k) => values[k] ?? marker);
+  const scripts = [...render().matchAll(/<script id="(author|runtime)">([\s\S]*?)<\/script>/g)];
+  if (scripts.map(([, id]) => id).join() !== 'author,runtime') throw Error('Invalid script layout');
+  const policy = scripts.map(([, , body]) => {
+    const hash = createHash('sha256').update(body.replace(/\r\n?/g, '\n')).digest('base64');
+    return "'sha256-" + hash + "'";
+  });
+  values.SCRIPTS = policy.join(' ');
+  return render();
 }
 export function extract(html) {
   const marker = '<script id="author">\nfunction design(s) {\n';

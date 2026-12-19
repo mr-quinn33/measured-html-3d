@@ -5,6 +5,8 @@ import json
 import re
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
+from privacy import inspect_file
+
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "build-html-3d"
 DIST = ROOT / "dist"
@@ -28,24 +30,23 @@ SKILL_FILES = (
 PROJECT_FILES = (
     ".gitattributes", ".gitignore", "LICENSE", "README.md", "README.zh-CN.md", "package.json",
     "tests/math.test.mjs", "tests/pipeline.test.mjs", "tests/browser.mjs",
-    "tools/examples.mjs", "tools/release.py",
+    "SECURITY.md", "tools/examples.mjs", "tools/release.py", "tools/privacy.py",
+    "tools/test_privacy.py",
     *(f"examples/{name}.html" for name in SCENES),
     *(f"docs/{name}.jpg" for name in SCENES if name != "starter"),
 )
-PROHIBITED = re.compile(rb"(?:[a-z]:[\\/](?:Users|Documents and Settings|home|workspace)[\\/]|"
-                        rb"/(?:Users|home)/[^ /\n]+/|file:///[a-z]:/|"
-                        rb"-----BEGIN [A-Z ]*PRIVATE KEY-----)", re.I)
-
 
 def files_for(base, names):
     result = {}
     for name in names:
         file = base / name
-        if file.resolve() != file or not file.is_file():
+        if file.resolve() != file or not file.is_file() or file.stat().st_nlink != 1:
             raise ValueError(f"Expected a regular release input at {name}")
         data = file.read_bytes()
-        if file.suffix != ".jpg" and PROHIBITED.search(data):
-            raise ValueError(f"Review potentially private content in {name}")
+        try:
+            inspect_file(name, data)
+        except ValueError as error:
+            raise ValueError(f"Review release input {name} — {error}") from None
         result[name] = data
     return result
 

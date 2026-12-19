@@ -2,6 +2,8 @@
 
 **English (EN)** · [简体中文 (zh-CN)](README.zh-CN.md)
 
+[Security and private reporting](SECURITY.md) · Scene files execute JavaScript. Review them before building or previewing.
+
 **Build a real 3D scene in one offline HTML file.** Set the lens, construct the model in world units and check it from another angle. The same triangles drive rendering, picking, visibility tests and export.
 
 [Install the skill](#install-the-skill) · [Build a scene](#build-a-scene) · [Camera fitting](#match-a-reference) · [Examples](#examples) · [MIT license](LICENSE)
@@ -111,6 +113,7 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 
 ## Verify changes
 
+- `npm run privacy` checks the staged files and Git history for common private data patterns. See [the pre-publication checklist](SECURITY.md#before-sharing-changes).
 - `npm test` checks camera math, mesh validity, example builds, source recovery and exported geometry. It uses no installed packages. Set `HTML3D_VALIDATOR` to a local Khronos `gltf-validator` module for an additional validator pass.
 - `npm run examples -- --replace` rebuilds the checked-in HTML examples. Run it after modifying the viewer or example sources and review the changes.
 - `npm run browser` exercises the examples in offline Chrome with Playwright Core. It checks for ghost outlines in perspective and orthographic views, tries different screen sizes and tests the controls, including a complete puzzle solution. Add `-- --write-covers` to refresh the README pictures.

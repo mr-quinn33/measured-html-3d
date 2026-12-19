@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -148,6 +149,20 @@ test('Packaging carries notice, treats titles as text, and detects template drif
   assert.throws(() => load('let x="</ScRiPt >"'), /delimiters/);
   assert.throws(() => reference(cli), /PNG/);
   assert.equal(read(path.join(root, 'LICENSE')), resource('LICENSE'));
+});
+test('Each offline document authorizes just its two generated script bodies', () => {
+  const source = 's.set({ title: "@@SCRIPTS@@" });\r\ns.box("a",[0,0,0],[1,1,1],"#123456");';
+  const html = bundle(source, '@@SCRIPTS@@');
+  assert.match(html, /<title>@@SCRIPTS@@<\/title>/);
+  const allowed = html.match(/script-src ([^;]+);/)[1].split(' ');
+  const bodies = Array.from(html.matchAll(/<script [^>]+>([\s\S]*?)<\/script>/g), (m) => m[1]);
+  assert.equal(bodies.length, 2);
+  assert.deepEqual(allowed, bodies.map((body) =>
+    "'sha256-" + createHash('sha256').update(body.replaceAll('\r\n', '\n')).digest('base64') + "'"
+  ));
+  assert.throws(() => audit(html.replace('#123456', '#123457')), /differs/);
+  assert.throws(() => bundle('</script>', ''), /delimiters/);
+  assert.throws(() => bundle(source, '', 'src="remote"'), /reference/);
 });
 test('Spatial readout, physical controls and puzzle state respond to actual events', () => {
   const signal = load(resource('assets/examples/signal.js'));

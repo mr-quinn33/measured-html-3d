@@ -12,6 +12,7 @@
     "test": "node --test tests/math.test.mjs tests/pipeline.test.mjs",
     "examples": "node tools/examples.mjs",
     "browser": "node tests/browser.mjs",
+    "privacy": "python tools/test_privacy.py && python tools/privacy.py staged && python tools/privacy.py history",
     "release": "python tools/release.py"
   }
 }
