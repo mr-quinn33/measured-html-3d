@@ -6,7 +6,7 @@ const table = Uint32Array.from({ length: 256 }, (_, i) => {
   return i;
 });
 
-function chunk(name, payload) {
+export function chunk(name, payload) {
   const out = Buffer.alloc(12 + payload.length);
   out.writeUInt32BE(payload.length);
   out.write(name, 4);
