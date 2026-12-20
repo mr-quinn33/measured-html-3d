@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### 1.8 candidate
+
+- Package 1.8 optional reference, supplied data and existing renderer workflows. Viewer and transfer formats remain unchanged.
+
 ### 1.7 candidate
 
 - Package 1.7 source recovery, protected edits and rollback guidance. Viewer and transfer formats remain unchanged.
