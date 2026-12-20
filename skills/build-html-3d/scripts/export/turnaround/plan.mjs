@@ -131,9 +131,20 @@ export function planFrame(source, options = {}) {
   });
   requireValue(scene.parts.every(p => stableId(p.name)), 'Use portable part IDs without paths or sensitive values.');
   const roots = scene.parts.filter(p => p.parent === null);
-  if (part === null && !whole && roots.length > 1) {
-    throw Object.assign(Error('Multiple visible roots. Select --part ID, exclude unrelated roots or confirm --whole.'), {
-      code:'AMBIGUOUS_SELECTION', candidates:roots.map(p => p.name),
+  // A single group can be the root of an entire level. Do not assume its floor
+  // and all its children belong to the same prop just because they share a transform.
+  if (part === null && !whole && (roots.length > 1 || (scene.draws.length > 1 && !exclude.length))) {
+    const candidates = roots.map(p => p.name);
+    if (roots.length === 1) {
+      let parent = roots[0];
+      while (parent) {
+        const children = scene.parts.filter(p => p.parent === parent.id);
+        for (const child of children) candidates.push(child.name);
+        parent = children.length === 1 ? children[0] : null;
+      }
+    }
+    throw Object.assign(Error('Ambiguous object scope. Select --part ID or confirm the full object with --whole.'), {
+      code:'AMBIGUOUS_SELECTION', candidates,
     });
   }
   const finish = scene.config.surface ?? '';

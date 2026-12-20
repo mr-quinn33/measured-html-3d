@@ -185,3 +185,20 @@ test('Preview and malformed requests, nonportable names and camera-dependent fin
   assert.throws(()=>planFrame(block+"s.set({surface:'color.r=gl_FragCoord.x;'});"),/camera-independent/);
   assert.doesNotThrow(()=>planFrame(block+"s.set({surface:'/* eye */ color.r=sin(seconds);'});"));
 });
+
+test('A level inside one group still needs an explicit subject', () => {
+  const level = `s.group('level',{},()=>{
+    s.box('floor',[0,0,-.5],[100,100,1],'#aaaaaa');
+    s.group('prop',{},()=>s.box('body',[0,0,1],[2,2,2],'#bb2222'));
+    s.group('neighbor',{at:[12,0,0]},()=>s.box('marker',[0,0,3],[3,3,6],'#ffee88'));
+  });`;
+  assert.throws(()=>planFrame(level), error=>{
+    assert.equal(error.code,'AMBIGUOUS_SELECTION');
+    assert.deepEqual(error.candidates,['level','floor','prop','neighbor']);
+    return true;
+  });
+  const chosen = planFrame(level,{part:'prop'});
+  assert.equal(chosen.views[0].ppu,901);
+  assert.equal(chosen.scene.draws.length,1);
+  assert.equal(planFrame(level,{whole:true}).scene.draws.length,3);
+});
