@@ -1,9 +1,9 @@
+import { directions } from './profile.mjs';
 import { tools } from '../../source.mjs';
 import { snapshot } from '../pose.mjs';
 import { views } from '../views.mjs';
 
 const { M } = tools;
-const directions = ['front', 'left', 'back', 'right', 'top', 'bottom'];
 const cardinal = { front: 0, right: 90, back: 180, left: -90 };
 const decimal = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
 
