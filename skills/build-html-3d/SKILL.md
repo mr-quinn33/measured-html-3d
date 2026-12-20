@@ -11,7 +11,7 @@ Build a world that holds up when the camera moves. Keep one source for each dime
 ## From one request to a working page
 
 - **New scene** — use the bundled WebGL 2 viewer. Resolve this installation yourself. Use [first run](references/first-run.md) for setup and [brief](references/brief.md) for a worked plan. Choose routine details yourself. Ask only about missing information that changes the result.
-- **Edit** — keep the original. Use `extract` for a kit page, review recovered code before execution and preserve custom shell changes separately. For existing apps keep their renderer, units, controls and lifecycle.
+- **Edit** — keep the original. [Recover text safely](references/reopen.md), preserve custom shell changes and [identify protected measurements](references/changes.md). [Revise a copy](references/revision.md) and [keep the next edit understandable](references/continuity.md). For existing apps keep their renderer, units, controls and lifecycle.
 - **Match** — fit allowed landmarks first with [camera and construction](references/reconstruction.md). Keep private inputs out of the page. Identify inferred dimensions.
 
 Before building, turn each requested feature into an observation. Design the silhouette, connections, behavior and controls for this subject. Borrow a technique from a sample only when it helps. Make context visible even with the title hidden. For example, where would water collect or leave marks after a storm?

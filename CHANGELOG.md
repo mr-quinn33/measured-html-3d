@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### 1.7 candidate
+
+- Package 1.7 source recovery, protected edits and rollback guidance. Viewer and transfer formats remain unchanged.
+
 ### 1.6 candidate
 
 - Package 1.6 visual inspection, bounded diagnostics and source repair checks. Viewer and transfer formats remain unchanged.

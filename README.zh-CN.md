@@ -16,6 +16,8 @@
 
 如果零件只有在初始视角看起来正常，请[检查背面和运动中间状态](skills/build-html-3d/references/inspection.md)，[定位偏差](skills/build-html-3d/references/diagnosis.md)，并在[修复后重复检查](skills/build-html-3d/references/repair.md)。
 
+继续修改时，请提供可信的 HTML 并说明改动，例如加长支臂，同时保持转轴位置不变。[恢复源码](skills/build-html-3d/references/reopen.md)，对照原来的视角和控件，再[另存新版本](skills/build-html-3d/references/revision.md)。需要撤销时可重新打开原文件。
+
 ## 用一句话描述场景
 
 > 做一盏蓝色灯罩、黄铜铰链的折叠台灯。让我从侧面看它折平。给我一个离线 HTML 文件。

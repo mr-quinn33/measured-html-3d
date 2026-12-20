@@ -16,6 +16,8 @@ Use the [recipe index](skills/build-html-3d/references/recipes/index.md) to borr
 
 If a part looks right only from the opening view, [inspect the opposite side and mid-motion state](skills/build-html-3d/references/inspection.md). [Diagnose](skills/build-html-3d/references/diagnosis.md) the first discrepancy and [repeat the check after repair](skills/build-html-3d/references/repair.md).
 
+For a follow-up, supply the trusted HTML and describe the change. For example, ask to lengthen an arm while keeping the pin fixed. [Recover the source](skills/build-html-3d/references/reopen.md), compare the original views and controls, then [save a separate revision](skills/build-html-3d/references/revision.md). Reopen the untouched original to undo.
+
 ## Ask for a scene
 
 > Make a folding desk light with a blue shade and brass hinge. Show me the fold from the side. Give me one offline HTML file.
