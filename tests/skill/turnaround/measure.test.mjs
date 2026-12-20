@@ -68,7 +68,7 @@ test('Small, thin and strongly foreshortened features prompt review without reje
         s.box('block',[0,0,0],[10,10,2],'#356781');
         s.box('badge',[0,0,1.1],[6,6,.2],'#efdd33');
       });
-    `,{'critical-top':'badge'});
+    `,{part:'tile','critical-top':'badge'});
     const samples = [];
     for (const v of tool.views) samples.push(await tool.render(page,v));
     const report = summarize(tool.scene,samples,tool.settings);
@@ -79,7 +79,7 @@ test('Small, thin and strongly foreshortened features prompt review without reje
         s.box('base',[0,0,0],[10,2,4],'#112233');
         s.box('line',[.035,-1.1,0],[.06,.2,2],'#ffeedd');
       });
-    `,{'critical-top':'unknown'});
+    `,{part:'striped','critical-top':'unknown'});
     const thin = await stripe.render(page,stripe.views[0]);
     assert.equal(thin.thinParts,1);
     const summary = summarize(stripe.scene,[thin],stripe.settings);

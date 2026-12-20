@@ -135,11 +135,19 @@ export function planFrame(source, options = {}) {
   // and all its children belong to the same prop just because they share a transform.
   if (part === null && !whole && (roots.length > 1 || (scene.draws.length > 1 && !exclude.length))) {
     const candidates = roots.map(p => p.name);
-    if (roots.length === 1) {
-      let parent = roots[0];
+    // Follow wrapper transforms down to the first branch. Avoid listing every
+    // decorative leaf of the assembly alongside the objects in the level.
+    const byParent = new Map();
+    for (const child of scene.parts) {
+      if (!byParent.has(child.parent)) byParent.set(child.parent, []);
+      byParent.get(child.parent).push(child);
+    }
+    for (const root of roots) {
+      let parent = root;
       while (parent) {
-        const children = scene.parts.filter(p => p.parent === parent.id);
-        for (const child of children) candidates.push(child.name);
+        const children = byParent.get(parent.id) ?? [];
+        for (const child of children)
+          if (roots.length === 1 || child.material === null) candidates.push(child.name);
         parent = children.length === 1 ? children[0] : null;
       }
     }

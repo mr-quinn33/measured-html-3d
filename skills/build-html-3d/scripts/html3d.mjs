@@ -26,6 +26,22 @@ const usage = `Measured HTML 3D
     [--pairs JSONFILE] [--hidden] [--transparent] [--browser PATH]
     [--dry-run] [--strict] [--json]
 
+  node html3d.mjs views INPUT NEW_DIR --preset turnaround [--target tripo-h35]
+    [--part ID | --whole] [--exclude ID]... [--front front|left|back|right|local|DEGREES]
+    [--views front,left,back,right,top,bottom] [--input-views front,left,back,right]
+    [--size 2048x2048 | --preview] [--passes beauty,clay,mask|all]
+    [--background gray|light|dark] [--authored] [--transparent] [--time SECONDS]
+    [--critical-top ID|unknown] [--hero] [--player VIEW_ID] [--missing-finish threejs]
+    [--units mm|cm|m] [--browser PATH] [--dry-run] [--strict] [--json]
+  node html3d.mjs verify-export DIRECTORY [--expect-snapshot SHA256] [--json]
+
+Six-view turnaround / 六面图. For four beauty views / 四向彩色图 use
+--views front,left,back,right --passes beauty with the preset. --whole confirms all
+visible geometry belongs to one object. --front local follows its authored axes.
+--preview writes a 512 px set. --dry-run plans without rendering or writing.
+--target tripo-h35 prepares a local input list only. Top and bottom are inspection only.
+Example: views lantern.js lantern-set --preset turnaround --whole --target tripo-h35 --json
+
 Views default to beauty,clay,lines,sheet. Maps default to mask,part,material,depth,depth-preview,normals.
 Use comma-separated lists. Both commands run trusted .js or matching kit HTML even in dry runs.
 Strict mode rejects omitted motion or interactions. Export directories must be new.
@@ -35,7 +51,7 @@ Asset runs trusted scene code even for a dry run. Build, check and glb also run 
 the packaging template without executing the input. Use preview.mjs for a browser test.`;
 
 const action = process.argv[2];
-const technical = ['doctor', 'views', 'maps', 'asset'].includes(action);
+const technical = ['doctor', 'views', 'maps', 'asset', 'verify-export'].includes(action);
 
 async function main() {
   if (technical) {
@@ -44,11 +60,16 @@ async function main() {
     const { values, positionals } = parseArgs({
       args: process.argv.slice(3), allowPositionals: true,
       options: action === 'doctor' ? { ...common, full: flag, quiet: flag } :
+        action === 'verify-export' ? {json:flag, help:common.help, 'expect-snapshot':string} :
         action === 'asset' ? {
           json: flag, help: common.help, preset: string, duration: string, fps: string,
           strict: flag, 'dry-run': flag,
         } : {
-        ...common, size: string, views: string, passes: string, part: string, time: string,
+        ...common, ...(action === 'views' ? {
+          preset: string, target: string, 'input-views': string, whole: flag,
+          exclude: { ...string, multiple: true }, front: string, preview: flag, background: string,
+          authored: flag, 'critical-top': string, hero: flag, player: string, 'missing-finish': string,
+        } : {}), size: string, views: string, passes: string, part: string, time: string,
         units: string, pairs: string, hidden: flag, transparent: flag, strict: flag, 'dry-run': flag,
       },
     });
@@ -57,6 +78,24 @@ async function main() {
       if (positionals.length) throw Error('doctor takes options only');
       const { doctor } = await import('./doctor.mjs');
       await doctor(values);
+      return;
+    }
+    if (action === 'verify-export') {
+      if (positionals.length !== 1) throw Error('Expected one registered export directory.');
+      const { verify } = await import('./export/files.mjs');
+      const manifest = await verify(positionals[0]);
+      if (manifest.version === 1 && (manifest.handoff != null || manifest.preset === 'turnaround'))
+        throw Error('Legacy exports cannot declare turnaround inputs.');
+      const expected = values['expect-snapshot'];
+      if (expected !== undefined && expected !== manifest.snapshotId)
+        throw Object.assign(Error('Snapshot differs from the expected pose or selection.'), {code:'SNAPSHOT_MISMATCH'});
+      const report = {ok:true, verified:true, version:manifest.version, snapshotId:manifest.snapshotId,
+        views:manifest.views.map(v=>v.id),
+        ...(manifest.version === 2 && {packageId:manifest.packageId, handoff:manifest.handoff, warnings:manifest.warnings}),
+        files:[...manifest.files.map(f=>f.path),'manifest.json']};
+      if (values.json) return report;
+      console.log('Verified ' + report.files.length + ' registered export files.');
+      for (const warning of report.warnings ?? []) console.log(warning);
       return;
     }
     if (positionals.length !== 2) throw Error('Expected INPUT NEW_DIR');
@@ -68,6 +107,7 @@ async function main() {
     if (action === 'asset') console.log(report.bytes + ' bytes');
     console.log(report.files.join('\n'));
     for (const loss of report.losses) console.log(loss);
+    for (const warning of report.warnings ?? []) console.log(warning);
     return;
   }
   const { read, output, load, check, bundle, reference, audit, extract } = await import('./source.mjs');
@@ -132,11 +172,12 @@ main()
   })
   .catch((error) => {
     if (technical && process.argv.includes('--json')) {
-      console.error(JSON.stringify({ ok: false, error: error.message }));
+      console.error(JSON.stringify({ ok: false, error: error.message, code:error.code, candidates:error.candidates }));
       process.exitCode = 1;
       return;
     }
     console.error('html3d: ' + error.message);
+    if (error.candidates) console.error('Candidates ' + JSON.stringify(error.candidates));
     if (process.env.HTML3D_DEBUG) console.error(error.stack);
     process.exitCode = 1;
   });

@@ -44,6 +44,16 @@ export function design(input, turnaround = false) {
 }
 
 export async function run(command, input, directory, options) {
+  if (options.preset !== undefined) {
+    if (command !== 'views' || options.preset !== 'turnaround')
+      throw Error('Use views --preset turnaround for object turnarounds.');
+    const { turnaround } = await import('./turnaround/run.mjs');
+    return turnaround(design(input, true), directory, options);
+  }
+  const special = ['target','input-views','whole','exclude','front','preview','background',
+    'authored','critical-top','hero','player','missing-finish'];
+  const unexpected = special.find(key => options[key] !== undefined);
+  if (unexpected) throw Error('--' + unexpected + ' requires views --preset turnaround.');
   const { size = '800x800', units = 'mm', time = '0', hidden = false, transparent = false } = options;
   if (!/^\d+x\d+$/i.test(size)) throw Error('Expected --size WIDTHxHEIGHT');
   const [width, height] = size.toLowerCase().split('x').map(Number);

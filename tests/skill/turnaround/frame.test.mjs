@@ -83,7 +83,7 @@ test('World pivot, latch and material stay fixed through selection, camera rotat
 test('Candidate roots omit hidden groups, exclusions prune descendants and an empty target fails', () => {
   assert.throws(()=>planFrame(prop),error=>{
     assert.equal(error.code,'AMBIGUOUS_SELECTION');
-    assert.deepEqual(error.candidates,['stand','floor']);
+    assert.deepEqual(error.candidates,['stand','floor','prop']);
     return true;
   });
   assert.equal(planFrame(prop,{whole:true}).scene.draws.length,4);
