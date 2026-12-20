@@ -21,6 +21,7 @@ if not re.fullmatch(r"\d+\.\d+\.\d+", VERSION):
 # Explicit public inputs keep private designs, local paths, test profiles and dependencies out.
 SCENES = ("starter", "fan", "headland", "orrery", "relay", "signal")
 SKILL_FILES = (
+    "references/quickstart.md",
     "references/asset-workflow.md",
     "references/existing-projects.md",
     "references/input-routing.md",
@@ -71,6 +72,12 @@ SKILL_FILES = (
     *(f"assets/examples/{name}.js" for name in SCENES),
 )
 PROJECT_FILES = (
+    "docs/start/maintenance.md",
+    "tests/skill/effort/README.md",
+    "tests/skill/effort/check.mjs",
+    "tests/skill/held-out/README.md",
+    "tests/skill/install-matrix/README.md",
+    "tests/skill/install-matrix/check.mjs",
     "tests/skill/asset-workflow/README.md",
     "tests/skill/asset-workflow/check.mjs",
     "tests/skill/existing-page/README.md",

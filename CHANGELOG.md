@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.9 candidate
+
+- Added clean installation, effort and blind comparison rehearsals, an author checklist and paired guides for creating and revising a scene.
+- Shortened the default workflow. The builder runs the original geometry and scene checks. Separate diagnostics, source recovery and optional exports remain available. Existing pages need no migration.
+
 ### 1.8 candidate
 
 - Package 1.8 optional reference, supplied data and existing renderer workflows. Viewer and transfer formats remain unchanged.
