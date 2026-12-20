@@ -12,19 +12,18 @@
 
 [海岬灯塔](examples/headland.html) · [场景源码](skills/build-html-3d/assets/examples/headland.js)
 
-遇到难以处理的连接、视角或动作时，可从[示例索引](skills/build-html-3d/references/recipes/index.md)选择一种技巧。按实际需求设计比例和操作方式。
-
-如果零件只有在初始视角看起来正常，请[检查背面和运动中间状态](skills/build-html-3d/references/inspection.md)，[定位偏差](skills/build-html-3d/references/diagnosis.md)，并在[修复后重复检查](skills/build-html-3d/references/repair.md)。
-
-继续修改时，请提供可信的 HTML 并说明改动，例如加长支臂，同时保持转轴位置不变。[恢复源码](skills/build-html-3d/references/reopen.md)，对照原来的视角和控件，再[另存新版本](skills/build-html-3d/references/revision.md)。需要撤销时可重新打开原文件。
-
-从空项目开始时使用内置查看器。对于[提供的素材](skills/build-html-3d/references/input-routing.md)，要区分仅供对照和允许再分发两种权限。已有项目沿用原有渲染器，按需使用其加载器或获准使用的本地创作工具。
-
 ## 用一句话描述场景
 
 > 做一盏蓝色灯罩、黄铜铰链的折叠台灯。让我从侧面看它折平。给我一个离线 HTML 文件。
 
 安装技能后，智能体只需能读写本地文件并运行 Node.js 20 或更高版本，就能从空文件夹开始。交付内容包括一个 HTML 文件链接、操作说明、主要假设和验证结果。用支持 WebGL 2 的浏览器直接打开，无需安装工具或启动服务器。[首次运行指南](skills/build-html-3d/references/first-run.md)介绍可选的浏览器验证。仅检查打包结果无法确认画面和交互是否正常。
+
+| 需求 | 从这里开始 |
+| --- | --- |
+| 制作新场景 | [入门和改色练习](docs/start/README.zh-CN.md) · [按难点选示例](skills/build-html-3d/references/recipes/index.md) |
+| 修复遮挡或错位 | [检查不同视角和动作阶段](skills/build-html-3d/references/inspection.md)，再[定位问题](skills/build-html-3d/references/diagnosis.md)并[复测](skills/build-html-3d/references/repair.md)。 |
+| 修改已有页面 | [恢复可信源码](skills/build-html-3d/references/reopen.md)，保持转轴和视角等约束，[另存新版本](skills/build-html-3d/references/revision.md)。打开原件即可撤销。 |
+| 使用已有素材 | [确认使用权限](skills/build-html-3d/references/input-routing.md)。仅供对照的图片不随页面分发。已有项目沿用原有渲染器和加载器。 |
 
 ## 项目方向
 
@@ -44,9 +43,9 @@ node skills/build-html-3d/scripts/html3d.mjs check skills/build-html-3d/assets/e
 
 [可选的 FBX 和虚幻引擎工具](docs/adapters/README.zh-CN.md)独立于离线技能运行。
 
-试用 1.3 候选版时，请使用对应的项目版本，或将已校验的独立技能压缩包解压到空目录。下方下载和安装链接指向公开分支，内容可能与候选版不同。
+试用本地候选版时，请使用对应的项目版本，或将已校验的独立技能压缩包解压到空目录。下方下载和安装链接指向公开分支，内容可能与候选版不同。
 
-[下载仓库压缩包](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip)并解压，或用 Git 克隆仓库。请完整复制 **[skills/build-html-3d](skills/build-html-3d)** 文件夹，保留其中的 `SKILL.md`、`agents`、`assets`、`scripts`、`references` 和 `LICENSE`。
+[下载仓库压缩包](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip)并解压，或用 Git 克隆仓库。请完整复制 **[skills/build-html-3d](skills/build-html-3d)** 文件夹，保留其中的 `SKILL.md`、`agents`、`assets`、`scripts`、`exporters`、`references` 和 `LICENSE`。
 
 也可以把下面这段话发给 Codex 的技能安装器。
 
@@ -70,11 +69,10 @@ node skills/build-html-3d/scripts/html3d.mjs check skills/build-html-3d/assets/e
 
 ## 构建场景
 
-在仓库根目录运行以下命令。PowerShell 和兼容 POSIX 的 Shell 均可使用。第一条命令会复制一份可编辑的示例。可以先修改其中的尺寸或材质，再运行后续命令。
+在仓库根目录运行以下命令。PowerShell 和兼容 POSIX 的 Shell 均可使用。第一条命令会复制一份可编辑的示例。请先修改其中的尺寸或材质，再运行后续命令。构建时会执行场景测试。只需排查故障时，可单独运行 `check`，无需生成输出文件。
 
 ```sh
 node skills/build-html-3d/scripts/html3d.mjs init my-scene.js
-node skills/build-html-3d/scripts/html3d.mjs check my-scene.js
 node skills/build-html-3d/scripts/html3d.mjs build my-scene.js my-scene.html
 node skills/build-html-3d/scripts/html3d.mjs audit my-scene.html
 ```
@@ -177,7 +175,7 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 
 ## 验证更改
 
-[可调台灯教程](docs/start/README.zh-CN.md) · [开发环境](docs/development/README.md) · [获取帮助](SUPPORT.md) · [参与贡献](CONTRIBUTING.md) · [兼容性](docs/compatibility/README.md) · [变更记录](CHANGELOG.md)
+[入门指南](docs/start/README.zh-CN.md) · [开发环境](docs/development/README.md) · [获取帮助](SUPPORT.md) · [参与贡献](CONTRIBUTING.md) · [兼容性](docs/compatibility/README.md) · [变更记录](CHANGELOG.md)
 
 - 在 Git 工作目录中运行 `npm run check`，检查代码格式、链接、示例一致性、依赖和素材来源，并执行测试。运行 `npm run check:negative` 验证异常情况。
 - 运行 `npm run visual` 在 Chrome 中进行快速检查。使用 `npm run visual -- --full --hardware` 进行[完整视觉检查](tests/visual/README.md)。

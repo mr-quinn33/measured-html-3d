@@ -1,4 +1,6 @@
-# Compatibility through 1.3
+# Compatibility through 1.9
+
+The 1.4–1.9 candidates revise the skill instructions, tests and documentation. They keep the 1.3 viewer, commands and formats.
 
 The [optional adapters](../adapters/README.md) consume the unchanged 1.2 portable format. The asset generator still identifies itself as 1.2.0. No viewer or authoring API changes. Install each tool separately. Keep older exports and editable designs for rollback.
 

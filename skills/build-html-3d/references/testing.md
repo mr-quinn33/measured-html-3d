@@ -6,14 +6,11 @@
 
 ```sh
 node "$SKILL_DIR/scripts/html3d.mjs" init design.js --example starter
-node "$SKILL_DIR/scripts/html3d.mjs" check design.js
 node "$SKILL_DIR/scripts/html3d.mjs" build design.js scene.html
 node "$SKILL_DIR/scripts/html3d.mjs" audit scene.html
-node "$SKILL_DIR/scripts/html3d.mjs" extract scene.html recovered.js
-node "$SKILL_DIR/scripts/html3d.mjs" glb design.js scene.glb
 ```
 
-`init` copies an example. Edit or replace it. Create the output parent first. For an intentional rebuild use `--force` on a known generated output. Keep the source, references and evidence separate.
+`init` copies an example. Edit or replace it before building. Use `check design.js` to test without writing output. Only when needed, run `extract scene.html recovered.js` to recover the design or `glb design.js scene.glb` for a static transfer using the same CLI. Create the output parent first. For an intentional rebuild use `--force` on a known generated output. Keep the source, references and evidence separate.
 
 - `check` runs author tests and checks geometry. It reports visible vertices outside each camera and vertices beyond its depth range. A deliberate detail shot may crop the object. Examine unexpected clipping, screen margins, changed tessellation and error messages.
 - `build` applies the same tests, then embeds the editable source, renderer and MIT notice into one HTML document. Input code runs in both Node and a browser. Never run unreviewed programs or treat the JavaScript context as a sandbox.

@@ -10,10 +10,9 @@ node "$cli" init "design.js"
 
 Node 20 or later is enough for authoring. If layout fails, locate the complete extracted folder containing scripts and assets. If write access fails, switch to the authorized project. Choose a new source name for a new design. For an edit, preserve and recover the existing work first.
 
-Replace the starter geometry, actions and checks with the requested design. Review executable source before using it. Stop on a failed command and address the reported problem.
+Replace the starter geometry, actions and checks with the requested design. Review executable source before using it. The builder checks geometry and runs the scene tests. Use `node "$cli" check "design.js"` to diagnose a problem without creating output. Stop on a failed command and address the reported problem.
 
 ```powershell
-node "$cli" check "design.js"
 node "$cli" build "design.js" "scene.html"
 node "$cli" audit "scene.html"
 ```

@@ -1,12 +1,12 @@
 ---
 name: build-html-3d
-description: Create or revise interactive 3D in one offline HTML file. 制作、修改或检查可离线打开的交互式三维网页。 Use for interactive objects, environments, games, animations, spatial data, and matching a reference camera. Includes a portable scene builder, camera fitting, mesh checks, portable GLB and editable glTF, registered technical drawings, data maps and offline browser review. Skip flat illustrations and tasks that require an existing 3D engine unless the user wants a standalone alternative.
+description: Create or revise interactive 3D in one offline HTML file. 制作、修改或检查可离线打开的交互式三维网页。 Use for interactive objects, environments, games, animations, spatial data, and matching a reference camera. Includes a portable scene builder, camera fitting, mesh checks, portable GLB and editable glTF, registered technical drawings, data maps and offline browser review. Keep the existing renderer when editing a supplied HTML app. Skip flat artwork and native engine implementation.
 license: MIT
 ---
 
 # Measured HTML 3D
 
-Build a world that holds up when the camera moves. Keep one source for each dimension, transform and camera. Use the same surfaces to draw, inspect, cast rays and attach effects.
+Deliver one original interactive page users can open offline. Start with the [author checklist](references/quickstart.md) for a first request. Keep measurements and editable source together.
 
 ## From one request to a working page
 
@@ -15,7 +15,7 @@ Build a world that holds up when the camera moves. Keep one source for each dime
 - **Supplied materials** — [check allowed uses](references/input-routing.md) before reading or bundling. [Join assets and data](references/asset-workflow.md) only where licensed. Preserve required notices.
 - **Match** — fit allowed landmarks first with [camera and construction](references/reconstruction.md). [Reserve points for verification](references/reference-walkthrough.md). Keep private inputs out of the page. Identify inferred dimensions.
 
-Before building, turn each requested feature into an observation. Design the silhouette, connections, behavior and controls for this subject. Borrow a technique from a sample only when it helps. Make context visible even with the title hidden. For example, where would water collect or leave marks after a storm?
+Before building, turn each requested feature into an observation. Design the silhouette, connections, behavior and controls for this subject. Borrow a technique from a sample only when it helps. Make context visible even with the title hidden. Vary the silhouette and staging with the request. Keep the focal action easy to follow at phone width.
 
 ## Build a believable scene
 
@@ -31,13 +31,13 @@ Resolve `SKILL_DIR` to the directory containing this file. Run tools from the us
 
 ```sh
 node "$SKILL_DIR/scripts/html3d.mjs" doctor
-node "$SKILL_DIR/scripts/html3d.mjs" init model.js
-node "$SKILL_DIR/scripts/html3d.mjs" check model.js
-node "$SKILL_DIR/scripts/html3d.mjs" build model.js scene.html
+node "$SKILL_DIR/scripts/html3d.mjs" init design.js
+# Replace the starter with the requested design before continuing.
+node "$SKILL_DIR/scripts/html3d.mjs" build design.js scene.html
 node "$SKILL_DIR/scripts/html3d.mjs" audit scene.html
 ```
 
-Edit `model.js` before the check and build. It is the body of a function receiving `s`. Use `init model.js --example NAME` to copy a worked example. Read only the one closest to the task.
+Edit `design.js` after initialization. It is the body of a function receiving `s`. The builder checks geometry and runs the authored tests. Use `check design.js` on its own to diagnose problems without writing output. Use `init design.js --example NAME` to copy a worked example. Read only the one closest to the task.
 
 Choose [one useful technique](references/recipes/index.md) or start blank. Read the short guide for the hardest part of the request before writing the design.
 

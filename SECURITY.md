@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes target the latest 1.0.x patch of the skill and project. The 1.3 candidate remains under review. Report findings against its exact commit privately. Include the generator version when reporting a problem in a standalone page. Existing copies stay unchanged when you upgrade. Review the source and regenerate affected pages with the fixed toolkit. We make no backport commitment for older snapshots.
+Security fixes target the latest 1.0.x patch of the skill and project. Local candidates remain under review. Report findings against the exact candidate commit privately. Include the generator version when reporting a problem in a standalone page. Existing copies stay unchanged when you upgrade. Review the source and regenerate affected pages with the fixed toolkit. We make no backport commitment for older snapshots.
 
 ## Report a problem privately
 

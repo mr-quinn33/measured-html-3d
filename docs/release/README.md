@@ -2,6 +2,8 @@
 
 Use reviewed local source, Git, Node 20+ and Python 3.10+ with the standard library. Reserve a clean checkout of the exact commit. Keep reviewed source and independently obtained hashes outside the output folder. A project ZIP has no Git metadata. Build releases from Git.
 
+See the [skill rehearsal guide](../start/maintenance.md) for first-file comparisons and focused checks.
+
 ## Before building
 
 1. Resolve open blockers, verify scope, owner and backup coverage, check [compatibility](../compatibility/README.md), [security](../../SECURITY.md), [rights](../provenance/README.md) and [supply chain](../supply-chain/README.md). Review every path in the explicit allowlist. Keep proof, references and private reports outside archives.
@@ -35,7 +37,7 @@ node build-html-3d/scripts/html3d.mjs build sample.js sample.html
 node build-html-3d/scripts/html3d.mjs audit sample.html
 ```
 
-For 1.3 extract measured-fbx and measured-unreal separately. Check LICENSE,
+For the optional adapters introduced in 1.3, extract measured-fbx and measured-unreal separately. Check LICENSE,
 manifests, and the [paired guide](../adapters/README.md). From the extracted
 project generate fresh fixtures. Convert both containers, relocate the FBX
 outputs, run the offline application and verify each editor route in a fresh

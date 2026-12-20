@@ -12,19 +12,18 @@
 
 [The Headland](examples/headland.html) · [Editable design](skills/build-html-3d/assets/examples/headland.js)
 
-Use the [recipe index](skills/build-html-3d/references/recipes/index.md) to borrow one technique for a difficult joint, view or action. Keep the proportions and controls specific to the request.
-
-If a part looks right only from the opening view, [inspect the opposite side and mid-motion state](skills/build-html-3d/references/inspection.md). [Diagnose](skills/build-html-3d/references/diagnosis.md) the first discrepancy and [repeat the check after repair](skills/build-html-3d/references/repair.md).
-
-For a follow-up, supply the trusted HTML and describe the change. For example, ask to lengthen an arm while keeping the pin fixed. [Recover the source](skills/build-html-3d/references/reopen.md), compare the original views and controls, then [save a separate revision](skills/build-html-3d/references/revision.md). Reopen the untouched original to undo.
-
-Start empty with the bundled viewer. For [supplied inputs](skills/build-html-3d/references/input-routing.md), distinguish comparison permission from redistribution. Keep an existing renderer and use its loader or an authorized local authoring tool when needed.
-
 ## Ask for a scene
 
 > Make a folding desk light with a blue shade and brass hinge. Show me the fold from the side. Give me one offline HTML file.
 
 With the skill installed, an agent with local file access and Node.js 20+ can start in an empty folder. Expect one HTML link, controls and a short account of the checks and assumptions. Open it directly in a WebGL 2 browser. The viewer needs no installation or server. [First run](skills/build-html-3d/references/first-run.md) explains optional browser verification. A packaging check alone leaves the rendering and interaction unverified.
+
+| Task | Starting point |
+| --- | --- |
+| Make a scene | [First request and color change](docs/start/README.md) · [Choose a technique](skills/build-html-3d/references/recipes/index.md) |
+| Fix clipping or drift | [Inspect alternate views and motion](skills/build-html-3d/references/inspection.md), [diagnose the cause](skills/build-html-3d/references/diagnosis.md) and [retest](skills/build-html-3d/references/repair.md). |
+| Edit a page | [Recover trusted source](skills/build-html-3d/references/reopen.md), preserve constraints such as pivots and views, and [save a separate revision](skills/build-html-3d/references/revision.md). Reopen the original to undo. |
+| Use supplied materials | [Check allowed uses](skills/build-html-3d/references/input-routing.md). Keep comparison-only images out of delivery. Preserve an existing renderer and loader. |
 
 ## Project direction
 
@@ -44,9 +43,9 @@ The bundled viewer lets anyone review a model offline in a WebGL 2 browser. The 
 
 [Optional FBX and Unreal tools](docs/adapters/README.md) run separately from the offline skill.
 
-For a 1.3 candidate, use the matching project checkout or extract the verified standalone skill ZIP into an empty folder. The download and installer links below follow the published branch, which can differ from the candidate.
+For a local candidate, use the matching project checkout or extract the verified standalone skill ZIP into an empty folder. The download and installer links below follow the published branch, which can differ from the candidate.
 
-[Download the repository](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip) and extract it, or clone it with Git. Copy **[skills/build-html-3d](skills/build-html-3d)** as a complete folder. Keep `SKILL.md`, `agents`, `assets`, `scripts`, `references` and `LICENSE` together.
+[Download the repository](https://github.com/mr-quinn33/measured-html-3d/archive/refs/heads/main.zip) and extract it, or clone it with Git. Copy **[skills/build-html-3d](skills/build-html-3d)** as a complete folder. Keep `SKILL.md`, `agents`, `assets`, `scripts`, `exporters`, `references` and `LICENSE` together.
 
 You can also give the Codex skill installer this prompt.
 
@@ -70,11 +69,10 @@ The [skill instructions](skills/build-html-3d/SKILL.md) also work as a design an
 
 ## Build a scene
 
-Run from this repository. The following commands work in PowerShell and POSIX shells. The first copies an editable example. Change its dimensions or materials before building.
+Run from this repository. The following commands work in PowerShell and POSIX shells. The first copies an editable example. Change its dimensions or materials before building. The builder runs the scene tests. Use `check` separately to diagnose a failure without writing an output.
 
 ```sh
 node skills/build-html-3d/scripts/html3d.mjs init my-scene.js
-node skills/build-html-3d/scripts/html3d.mjs check my-scene.js
 node skills/build-html-3d/scripts/html3d.mjs build my-scene.js my-scene.html
 node skills/build-html-3d/scripts/html3d.mjs audit my-scene.html
 ```
@@ -173,7 +171,7 @@ node skills/build-html-3d/scripts/html3d.mjs glb recovered.js model.glb
 
 ## Verify changes
 
-[Hinged lamp tutorial](docs/start/README.md) · [Setup](docs/development/README.md) · [Help](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Compatibility](docs/compatibility/README.md) · [Changes](CHANGELOG.md)
+[Getting started](docs/start/README.md) · [Setup](docs/development/README.md) · [Help](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Compatibility](docs/compatibility/README.md) · [Changes](CHANGELOG.md)
 
 - In a Git checkout, `npm run check` runs style, links, demo drift, dependencies, provenance and tests. Use `npm run check:negative` for failure cases.
 - `npm run visual` runs the Chrome smoke check. For [full visual review](tests/visual/README.md) use `npm run visual -- --full --hardware`.
