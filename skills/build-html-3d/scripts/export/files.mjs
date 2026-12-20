@@ -44,8 +44,7 @@ function finite(key, value) {
   return value;
 }
 
-function validate(m) {
-  check(m?.version === 1, 'unsupported version');
+function validateModel(m) {
   if ('snapshotId' in m)
     check(typeof m.snapshotId === 'string' && /^[a-f0-9]{64}$/.test(m.snapshotId), 'invalid snapshot ID');
   check(Number.isFinite(m.metresPerUnit) && m.metresPerUnit > 0 &&
@@ -82,6 +81,15 @@ function validate(m) {
     (m.pose.part === null || names.has(m.pose.part)), 'invalid pose');
 
   check(Array.isArray(m.views) && m.views.length, 'missing views');
+}
+
+async function validate(m) {
+  if (m?.version === 2) {
+    const { validateTurnaround } = await import('./turnaround/verify.mjs');
+    return validateTurnaround(m, validateModel);
+  }
+  check(m?.version === 1, 'unsupported version');
+  validateModel(m);
   const views = new Set();
   for (const v of m.views) {
     check(typeof v.id === 'string' && Object.hasOwn(axes, v.id) && !views.has(v.id), 'invalid view ID');
@@ -137,13 +145,14 @@ export async function verify(directory) {
     return fs.readFileSync(path);
   }
   const m = JSON.parse(new TextDecoder('utf8', { fatal: true }).decode(read('manifest.json')), finite);
-  validate(m);
+  const validatePayload = await validate(m);
   const names = new Set(fs.readdirSync(root));
   check(names.size === m.files.length + 1 && names.has('manifest.json'), 'unexpected package contents');
   for (const f of m.files) {
     check(names.has(f.path), 'missing payload');
     const data = read(f.path);
     check(data.length === f.bytes && digest(data) === f.sha256, 'checksum mismatch');
+    validatePayload?.(f, data);
   }
   return m;
 }
@@ -162,11 +171,15 @@ export function destination(directory) {
 
 export async function publish(directory, metadata, entries) {
   const root = destination(directory);
+  const turnaround = metadata.version === 2 ? await import('./turnaround/verify.mjs') : null;
+  const route = turnaround ? turnaround.routesFor(metadata) : plan;
   const files = entries.map(({ role, view, path, data }) => ({
-    role, view, path: plan(role, view, path), bytes: Buffer.byteLength(data), sha256: digest(data),
+    role, view, path: route(role, view, path), bytes: Buffer.byteLength(data), sha256: digest(data),
   }));
-  const json = JSON.stringify({ ...metadata, files }, finite, 2) + '\n';
-  validate(JSON.parse(json));
+  const record = { ...metadata, files };
+  if (turnaround) record.packageId = turnaround.packageId(record);
+  const json = JSON.stringify(record, finite, 2) + '\n';
+  await validate(JSON.parse(json));
   directoryAt(dirname(root), true);
   const stage = fs.mkdtempSync(join(dirname(root), '.html3d-export-'));
   const written = [];
