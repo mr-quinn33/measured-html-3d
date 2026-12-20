@@ -12,6 +12,12 @@
 
 [The Headland](examples/headland.html) · [Editable design](skills/build-html-3d/assets/examples/headland.js)
 
+## Ask for a scene
+
+> Make a folding desk light with a blue shade and brass hinge. Show me the fold from the side. Give me one offline HTML file.
+
+With the skill installed, an agent with local file access and Node.js 20+ can start in an empty folder. Expect one HTML link, controls and a short account of the checks and assumptions. Open it directly in a WebGL 2 browser. The viewer needs no installation or server. [First run](skills/build-html-3d/references/first-run.md) explains optional browser verification. A packaging check alone leaves the rendering and interaction unverified.
+
 ## Project direction
 
 If you lengthen the blades on the [desk fan](examples/fan.html), will they still clear the guard? The [fan design](skills/build-html-3d/assets/examples/fan.js) checks that the blades clear the guard through a full rotation, sit 72° apart and share one rotor. It also checks that you can click all four switches from the desk view. Run these checks from the repository root with Node.js 20 or newer.

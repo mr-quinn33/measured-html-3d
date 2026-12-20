@@ -21,6 +21,9 @@ if not re.fullmatch(r"\d+\.\d+\.\d+", VERSION):
 # Explicit public inputs keep private designs, local paths, test profiles and dependencies out.
 SCENES = ("starter", "fan", "headland", "orrery", "relay", "signal")
 SKILL_FILES = (
+    "references/brief.md",
+    "references/delivery.md",
+    "references/first-run.md",
     "assets/viewer/materials/index.mjs",
     "exporters/atlas/index.mjs",
     "exporters/bake/index.mjs",
@@ -53,6 +56,10 @@ SKILL_FILES = (
     *(f"assets/examples/{name}.js" for name in SCENES),
 )
 PROJECT_FILES = (
+    "tests/skill/delivery/roundtrip.mjs",
+    "tests/skill/evaluation/README.md",
+    "tests/skill/first-run/rehearse.mjs",
+    "tests/skill/trials/README.md",
     "contracts/adapters-v1/README.md",
     "exporters/fbx/profiles/README.md",
     "exporters/fbx/profiles/export.py",

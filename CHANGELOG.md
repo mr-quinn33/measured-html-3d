@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### 1.4 candidate
+
+- Added plain-language scene planning, first-frame and motion checks, clean setup and single-file recovery rehearsals. Viewer and export formats are unchanged.
+
 ### 1.3 candidate
 
 - Added separate [FBX and Unreal adapters](docs/adapters/README.md), measured calibration fixtures and application checks. No engine or converter is bundled.
