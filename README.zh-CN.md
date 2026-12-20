@@ -11,8 +11,8 @@
 [![海岛剖面模型，岛上有条纹灯塔和守塔人的小屋，海面波光起伏，码头旁系着一艘小船](docs/headland.jpg)](examples/headland.html)
 
 [海岬灯塔](examples/headland.html) · [场景源码](skills/build-html-3d/assets/examples/headland.js)
-遇到难以处理的连接、视角或动作时，可从[示例索引](skills/build-html-3d/references/recipes/index.md)选择一种技巧。按实际需求设计比例和操作方式。
 
+遇到难以处理的连接、视角或动作时，可从[示例索引](skills/build-html-3d/references/recipes/index.md)选择一种技巧。按实际需求设计比例和操作方式。
 
 ## 用一句话描述场景
 

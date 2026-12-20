@@ -25,7 +25,7 @@ const pins = new Map([
 ]);
 const sha = data => createHash('sha256').update(data).digest('hex');
 const projectText = /^(?:contracts\/adapters-v1\/README\.md|tests\/engine\/fixtures\/ruler\.js|(?:exporters\/fbx|integrations\/unreal)\/[\w-]+\/[\w.-]+\.(?:md|py|mjs)|[\w.-]+\.md|tests\/interchange\/reader\/legacy\.json|contracts\/(?:asset|material)-v1\/[\w.-]+\.(?:md|mjs|json)|contracts\/export-v1\/(?:README\.md|example\.test\.mjs|(?:in)?valid\.json)|tests\/baseline\/expected\.json|tests\/fixtures\/measure\/(?:wedge|hinge|rod|ruler|scaled|occluded)\.js|\.gitignore|\.gitattributes|\.editorconfig|package\.json|(?:docs|tools|tests|\.github)\/(?:[\w.-]+\/)*[\w.-]+\.(?:md|mjs|py|yml|yaml))$/;
-const skillText = /^(?:SKILL\.md|agents\/openai\.yaml|references\/[\w-]+\.md|exporters\/(?:bake|atlas|package|textures)\/[\w-]+\.mjs|assets\/viewer\/materials\/[\w-]+\.(?:mjs|js)|scripts\/(?:export\/(?:gltf\/)?)?[\w-]+\.mjs|assets\/viewer\/(?:[\w-]+\.js|shell\.html|style\.css))$/;
+const skillText = /^(?:SKILL\.md|agents\/openai\.yaml|references\/(?:[\w-]+|recipes\/(?:index|form|art-direction|interaction))\.md|exporters\/(?:bake|atlas|package|textures)\/[\w-]+\.mjs|assets\/viewer\/materials\/[\w-]+\.(?:mjs|js)|scripts\/(?:export\/(?:gltf\/)?)?[\w-]+\.mjs|assets\/viewer\/(?:[\w-]+\.js|shell\.html|style\.css))$/;
 const scenes = ['starter', 'fan', 'headland', 'orrery', 'relay', 'signal'];
 
 function check(paths, read = readFileSync) {
@@ -59,6 +59,7 @@ const paths = mode === '--stdin'
 check(paths);
 console.log('Verified provenance inventory for %d paths and six toolkit notices', paths.length);
 if (mode === '--self-test') {
+  assert.throws(() => check([...paths, skill + 'references/recipes/unknown.md']), /Unregistered origin/);
   assert.throws(() => check([...paths, skill + 'assets/examples/unknown.js']), /Unregistered origin/);
   assert.throws(() => check(paths, p => p === 'docs/fan.jpg' ? 'replacement' : readFileSync(p)), /Review origin/);
   assert.throws(() => check(paths, p => p === 'examples/fan.html' ? '' : readFileSync(p)), /Missing toolkit notice/);

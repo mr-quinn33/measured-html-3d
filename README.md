@@ -11,8 +11,8 @@
 [![A cutaway island with a striped lighthouse, keeper's cottage, moving water and a moored boat](docs/headland.jpg)](examples/headland.html)
 
 [The Headland](examples/headland.html) · [Editable design](skills/build-html-3d/assets/examples/headland.js)
-Use the [recipe index](skills/build-html-3d/references/recipes/index.md) to borrow one technique for a difficult joint, view or action. Keep the proportions and controls specific to the request.
 
+Use the [recipe index](skills/build-html-3d/references/recipes/index.md) to borrow one technique for a difficult joint, view or action. Keep the proportions and controls specific to the request.
 
 ## Ask for a scene
 
