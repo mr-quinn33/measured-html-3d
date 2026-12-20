@@ -25,6 +25,22 @@ With the skill installed, an agent with local file access and Node.js 20+ can st
 | Edit a page | [Recover trusted source](skills/build-html-3d/references/reopen.md), preserve constraints such as pivots and views, and [save a separate revision](skills/build-html-3d/references/revision.md). Reopen the original to undo. |
 | Use supplied materials | [Check allowed uses](skills/build-html-3d/references/input-routing.md). Keep comparison-only images out of delivery. Preserve an existing renderer and loader. |
 
+## Export a six-view turnaround
+
+> Export this chest for Tripo. Include the top and underside so I can check the details.
+
+One pose and one scale give you six color, clay and mask views. With the H3.5 target, only the front, left, back and right beauty PNGs enter the input list. Top and bottom stay available for inspection. Open `review.html` to switch passes, inspect full-size images and copy relative paths. Rendering requires a local browser driver. No Tripo account, upload or generation job is involved.
+
+[![Six registered views of the chart chest with four ordered input paths](docs/turnaround.jpg)](skills/build-html-3d/references/turnaround.md)
+
+Reproduce the example from the project root. Add `--preview` for a 512 px preview like the one above. Production defaults to 2048 px. Use a new folder each time. See the [export guide](skills/build-html-3d/references/turnaround.md) and [measurement checks](tests/skill/turnaround/README.md).
+
+```sh
+node tests/skill/turnaround/fixtures/generate.mjs objects
+node skills/build-html-3d/scripts/html3d.mjs views objects/chest.js chart --preset turnaround --part chest --front local --target tripo-h35 --json
+node skills/build-html-3d/scripts/html3d.mjs verify-export chart --json
+```
+
 ## Project direction
 
 If you lengthen the blades on the [desk fan](examples/fan.html), will they still clear the guard? The [fan design](skills/build-html-3d/assets/examples/fan.js) checks that the blades clear the guard through a full rotation, sit 72° apart and share one rotor. It also checks that you can click all four switches from the desk view. Run these checks from the repository root with Node.js 20 or newer.

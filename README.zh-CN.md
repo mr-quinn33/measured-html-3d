@@ -25,6 +25,22 @@
 | 修改已有页面 | [恢复可信源码](skills/build-html-3d/references/reopen.md)，保持转轴和视角等约束，[另存新版本](skills/build-html-3d/references/revision.md)。打开原件即可撤销。 |
 | 使用已有素材 | [确认使用权限](skills/build-html-3d/references/input-routing.md)。仅供对照的图片不随页面分发。已有项目沿用原有渲染器和加载器。 |
 
+## 导出物体六面图
+
+> 把这个箱子导出成 Tripo 参考图，另外给我俯视图和底视图检查细节。
+
+一次固定姿态、统一比例，默认导出六个方向的彩色、白模和蒙版图。指定 H3.5 时，只有正、左、背、右四张彩色 PNG 进入输入清单。顶底图供检查。打开 `review.html` 可切换图层、查看原图和复制相对路径。生成视图需要本地浏览器驱动，不需要 Tripo 账号。不会上传或启动生成任务。
+
+[![海图箱的六个正交视图及四张输入图的路径](docs/turnaround.jpg)](skills/build-html-3d/references/turnaround-zh-CN.md)
+
+在项目根目录复现示例。首次运行可加 `--preview` 输出 512 像素方图。正式导出默认 2048 像素，每次使用新目录。参阅[导出指南](skills/build-html-3d/references/turnaround-zh-CN.md)和[复测步骤（英文）](tests/skill/turnaround/README.md)。
+
+```sh
+node tests/skill/turnaround/fixtures/generate.mjs objects
+node skills/build-html-3d/scripts/html3d.mjs views objects/chest.js chart --preset turnaround --part chest --front local --target tripo-h35 --json
+node skills/build-html-3d/scripts/html3d.mjs verify-export chart --json
+```
+
 ## 项目方向
 
 把[台扇](examples/fan.html)的扇叶加长后，转动时会不会碰到防护网？[台扇源码](skills/build-html-3d/assets/examples/fan.js)中的测试会检查扇叶旋转一整圈时是否留有足够的间隙、相邻扇叶的夹角是否为 72°，以及所有扇叶是否都装在同一个转子上。另一项测试会检查在桌面视角下能否点到全部四个按键。使用 Node.js 20 或更高版本，在仓库根目录运行以下命令即可验证。

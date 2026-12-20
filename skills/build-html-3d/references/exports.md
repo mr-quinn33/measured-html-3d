@@ -4,6 +4,15 @@
 
 Use one design to make an A3 drawing, pictures and numeric maps. Every camera uses the same frozen geometry and pixels per scene unit. The display cameras in the interactive viewer stay unchanged.
 
+## Export an object turnaround
+
+For four beauty views, a six-view turnaround, views for image-to-3D or Tripo references including the top and underside, see the [object guide](turnaround.md). After confirming a trusted design contains only the object, run the following with a local browser driver. Omit `--target tripo-h35` for inspection only.
+
+```sh
+node "$SKILL_DIR/scripts/html3d.mjs" views model.js new-set --preset turnaround --whole --target tripo-h35 --json
+node "$SKILL_DIR/scripts/html3d.mjs" verify-export new-set --json
+```
+
 ## Make the fan drawing
 
 Run from a writable project directory. Replace `SKILL_DIR` with the folder containing `SKILL.md`. Use Node.js 20+. Only run trusted designs, including for a dry run. `views` and `maps` execute JavaScript. Run `check` separately for the design’s own assertions.

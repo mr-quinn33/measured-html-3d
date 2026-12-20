@@ -1,4 +1,8 @@
-# Compatibility through 1.9
+# Compatibility through 2.0
+
+The 2.0 [turnaround preset](../../skills/build-html-3d/references/turnaround.md) is opt-in. It adds a version 2 registered package, a separate review page and an optional local mapping. The ordinary drawing and map commands continue to emit version 1. Use `verify-export` for either version. An older consumer should reject unknown versions and continue using ordinary exports until updated. Preserve the older installation, files and adapter receipts when testing an upgrade.
+
+The camera frame and inverse are column-major transforms between the centered semantic frame and world coordinates. The manifest stores world-space camera axes, origins, positions, part transforms and normals. `sourceId` hashes the normalized design. `snapshotId` hashes the serialized render snapshot. `packageId` hashes the compact UTF-8 JSON serialization in writer key order, including file identities but excluding `packageId` itself. Do not reserialize or hand-edit a package. These hashes support readback and comparison, not publisher authentication. Rendering may vary across hardware.
 
 The 1.4–1.9 candidates revise the skill instructions, tests and documentation. They keep the 1.3 viewer, commands and formats.
 

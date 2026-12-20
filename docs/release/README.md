@@ -4,6 +4,8 @@ Use reviewed local source, Git, Node 20+ and Python 3.10+ with the standard libr
 
 See the [skill rehearsal guide](../start/maintenance.md) for first-file comparisons and focused checks.
 
+For the optional [turnaround rehearsal](../../tests/skill/turnaround/README.md), compare the generated handoff to the four lateral beauty entries. Inspect the underside, check a critical upper surface and verify the artifacts again after relocation. Test a legacy drawing package too. No online provider operation is required.
+
 ## Before building
 
 1. Resolve open blockers, verify scope, owner and backup coverage, check [compatibility](../compatibility/README.md), [security](../../SECURITY.md), [rights](../provenance/README.md) and [supply chain](../supply-chain/README.md). Review every path in the explicit allowlist. Keep proof, references and private reports outside archives.

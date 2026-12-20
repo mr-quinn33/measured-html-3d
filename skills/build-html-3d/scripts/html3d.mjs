@@ -35,7 +35,8 @@ const usage = `Measured HTML 3D
     [--units mm|cm|m] [--browser PATH] [--dry-run] [--strict] [--json]
   node html3d.mjs verify-export DIRECTORY [--expect-snapshot SHA256] [--json]
 
-Six-view turnaround / 六面图. For four beauty views / 四向彩色图 use
+Six-view turnaround / 六面图. Tripo references / 图生三维参考图 include the top
+and underside for inspection (加上俯视图和底视图). For four beauty views / 四向彩色图 use
 --views front,left,back,right --passes beauty with the preset. --whole confirms all
 visible geometry belongs to one object. --front local follows its authored axes.
 --preview writes a 512 px set. --dry-run plans without rendering or writing.

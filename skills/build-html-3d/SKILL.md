@@ -1,12 +1,12 @@
 ---
 name: build-html-3d
-description: Create or revise interactive 3D in one offline HTML file. 制作、修改或检查可离线打开的交互式三维网页。 Use for interactive objects, environments, games, animations, spatial data, and matching a reference camera. Includes a portable scene builder, camera fitting, mesh checks, portable GLB and editable glTF, registered technical drawings, data maps and offline browser review. Keep the existing renderer when editing a supplied HTML app. Skip flat artwork and native engine implementation.
+description: Create or revise interactive 3D in one offline HTML file. 制作、修改或检查可离线打开的交互式三维网页。 Also use for six-view turnarounds, four beauty views, Tripo references and views for image-to-3D. 六面图、四向彩色渲染、图生三维参考图。 Use for interactive objects, environments, games, animations, spatial data, and matching a reference camera. Includes a portable scene builder, camera fitting, mesh checks, portable GLB and editable glTF, registered technical drawings, data maps and offline browser review. Keep the existing renderer when editing a supplied HTML app. Skip flat artwork and native engine implementation.
 license: MIT
 ---
 
 # Measured HTML 3D
 
-Deliver one original interactive page users can open offline. Start with the [author checklist](references/quickstart.md) for a first request. Keep measurements and editable source together.
+For a new scene deliver one original interactive page users can open offline. For an object export deliver the requested images and offline review folder. Start with the [author checklist](references/quickstart.md) for a first request. Keep measurements and editable source together.
 
 ## From one request to a working page
 
@@ -57,6 +57,17 @@ See [Authoring](references/authoring.md) for scene geometry and events. The buil
 4. On failure [record the view, state and discrepancy](references/diagnosis.md). [Fix the source](references/repair.md), rebuild to a new name and repeat that check and an unaffected view. Keep the test and tolerance intact.
 5. Open the renamed HTML alone offline, check errors and repeat the interaction. [Deliver one file](references/delivery.md) with controls, assumptions and limits.
 
-## Only when requested
+## Export a selected object
+
+For “four beauty views”, “six-view turnaround”, “views for image-to-3D”, “Tripo references” or “include the top” (四向彩色渲染、六面图、图生三维、Tripo 参考图、加上俯视图和底视图), read [turnarounds](references/turnaround.md) or [中文指南](references/turnaround-zh-CN.md). Inspect trusted source first. Select the prop by stable ID and check the semantic front against a landmark. Use `--whole` only for a confirmed standalone object.
+
+```sh
+node "$SKILL_DIR/scripts/html3d.mjs" views model.js new-set --preset turnaround --part lantern --front local --target tripo-h35 --json
+node "$SKILL_DIR/scripts/html3d.mjs" verify-export new-set --json
+```
+
+Omit the target for inspection. For exactly four pictures add `--views front,left,back,right --passes beauty`. For important upper details add `--critical-top ID` or `--critical-top unknown` and inspect the separate elevated view. Check `review.html` offline. Hand over only the named opaque side views for H3.5 when ready. Keep top, bottom, perspective and maps for review. Flag missing coverage. No upload, generation or external communication.
+
+## Other optional exports
 
 Use [rendering](references/rendering.md) for custom shaders, [registered views and maps](references/exports.md) for drawings or numeric evidence and [portable assets](references/assets.md) for GLB or glTF. Check capabilities before capture and verify transfer losses separately.

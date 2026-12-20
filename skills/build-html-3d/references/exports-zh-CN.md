@@ -4,6 +4,15 @@
 
 用同一份场景设计生成 A3 尺寸图、渲染图和数值图。所有相机都使用同一时刻的几何数据和相同的像素比例。交互页面中原有的相机保持不变。
 
+## 导出同一物体的六面图
+
+制作四向彩色图、图生三维参考图或包含顶底视角的 Tripo 参考图时，请读[物体多视图指南](turnaround-zh-CN.md)。确认可信的设计只包含该物体后，可运行以下命令。实际渲染需要本地浏览器驱动。仅检查时省略 `--target tripo-h35`。
+
+```sh
+node "$SKILL_DIR/scripts/html3d.mjs" views model.js new-set --preset turnaround --whole --target tripo-h35 --json
+node "$SKILL_DIR/scripts/html3d.mjs" verify-export new-set --json
+```
+
 ## 生成风扇图纸
 
 在可写的项目目录中运行。将 `SKILL_DIR` 替换为包含 `SKILL.md` 的目录。使用 Node.js 20 或更高版本。`views` 和 `maps` 会执行 JavaScript，即使只预览导出计划也一样。请先审查场景代码，并单独运行 `check` 验证模型自带的断言。
