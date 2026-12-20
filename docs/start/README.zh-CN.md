@@ -22,7 +22,7 @@
 新建练习目录。如果目录已经存在，请在全文中统一改用其他目录名。
 
 ```sh
-node -e "require('node:fs').mkdirSync('proof/lamp-study',{recursive:true})"
+node -e "const fs=require('node:fs'); fs.mkdirSync('proof',{recursive:true}); fs.mkdirSync('proof/lamp-study')"
 ```
 
 将以下代码保存为 `proof/lamp-study/lamp.js`。每个单位代表一厘米。

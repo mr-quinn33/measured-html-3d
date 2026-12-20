@@ -23,7 +23,7 @@ execute as JavaScript. Create a fresh study folder. If it already exists, use
 a different name throughout this guide.
 
 ```sh
-node -e "require('node:fs').mkdirSync('proof/lamp-study',{recursive:true})"
+node -e "const fs=require('node:fs'); fs.mkdirSync('proof',{recursive:true}); fs.mkdirSync('proof/lamp-study')"
 ```
 
 Save this code as `proof/lamp-study/lamp.js`. Each unit represents one centimetre.
