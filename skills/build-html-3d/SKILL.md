@@ -51,9 +51,9 @@ See [Authoring](references/authoring.md) for scene geometry and events. The buil
 ## Verify the result
 
 1. Keep the first build. Inspect the first frame **before input**. Click the actual control, inspect halfway and at both limits, then reverse it. Compare part positions to the expected travel, support and clearance. Measure a moving joint against a separate fixed landmark.
-2. Look from the requested angle and a revealing second angle, including at phone width. Check what blocks the subject and what appears beyond it. Track labels through motion and resize. Use `s.label` with occlusion where suitable. Hide blocked anchors. If adding custom overlays, project after the final layout and camera update.
+2. [Inspect](references/inspection.md) from the requested angle and a revealing second angle, including at phone width. Check what blocks the subject and what appears beyond it. Track labels through motion and resize. Use `s.label` with occlusion where suitable. Hide blocked anchors. If adding custom overlays, project after the final layout and camera update.
 3. For optional automated views run `node "$SKILL_DIR/scripts/preview.mjs" scene.html proof` with a fresh directory. Inspect actual images. Audit alone verifies packaging. State which live checks were unavailable.
-4. On failure record the view, state and discrepancy. Fix the source, rebuild to a new name and repeat that check and an unaffected view. Keep the test and tolerance intact.
+4. On failure [record the view, state and discrepancy](references/diagnosis.md). [Fix the source](references/repair.md), rebuild to a new name and repeat that check and an unaffected view. Keep the test and tolerance intact.
 5. Open the renamed HTML alone offline, check errors and repeat the interaction. [Deliver one file](references/delivery.md) with controls, assumptions and limits.
 
 ## Only when requested

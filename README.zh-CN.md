@@ -14,6 +14,8 @@
 
 遇到难以处理的连接、视角或动作时，可从[示例索引](skills/build-html-3d/references/recipes/index.md)选择一种技巧。按实际需求设计比例和操作方式。
 
+如果零件只有在初始视角看起来正常，请[检查背面和运动中间状态](skills/build-html-3d/references/inspection.md)，[定位偏差](skills/build-html-3d/references/diagnosis.md)，并在[修复后重复检查](skills/build-html-3d/references/repair.md)。
+
 ## 用一句话描述场景
 
 > 做一盏蓝色灯罩、黄铜铰链的折叠台灯。让我从侧面看它折平。给我一个离线 HTML 文件。

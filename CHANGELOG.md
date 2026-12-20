@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### 1.6 candidate
+
+- Package 1.6 visual inspection, bounded diagnostics and source repair checks. Viewer and transfer formats remain unchanged.
+
 ### 1.5 candidate
 
 - Package 1.5 guides for scene structure, composition and reversible interaction. Viewer and transfer formats remain unchanged.

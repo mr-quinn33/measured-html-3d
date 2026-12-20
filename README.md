@@ -14,6 +14,8 @@
 
 Use the [recipe index](skills/build-html-3d/references/recipes/index.md) to borrow one technique for a difficult joint, view or action. Keep the proportions and controls specific to the request.
 
+If a part looks right only from the opening view, [inspect the opposite side and mid-motion state](skills/build-html-3d/references/inspection.md). [Diagnose](skills/build-html-3d/references/diagnosis.md) the first discrepancy and [repeat the check after repair](skills/build-html-3d/references/repair.md).
+
 ## Ask for a scene
 
 > Make a folding desk light with a blue shade and brass hinge. Show me the fold from the side. Give me one offline HTML file.
