@@ -1,4 +1,4 @@
 interface:
   display_name: "Measured HTML 3D"
   short_description: "Build and test true 3D in a standalone HTML file"
-  default_prompt: "Use $build-html-3d to create a self-contained 3D scene, check it from multiple angles, and test it offline."
+  default_prompt: "Use $build-html-3d to make one original offline HTML scene, verify the requested action and inspect another angle."

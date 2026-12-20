@@ -1,6 +1,6 @@
 ---
 name: build-html-3d
-description: Build, repair or evaluate true 3D in a single HTML file using raw WebGL 2 without Three.js. Use for interactive objects, environments, games, animations, spatial data, and matching a reference camera. Includes a portable scene builder, camera fitting, mesh checks, portable GLB and editable glTF, registered technical drawings, data maps and offline browser review. Skip flat illustrations and tasks that require an existing 3D engine unless the user wants a standalone alternative.
+description: Create or revise interactive 3D in one offline HTML file. 制作、修改或检查可离线打开的交互式三维网页。 Use for interactive objects, environments, games, animations, spatial data, and matching a reference camera. Includes a portable scene builder, camera fitting, mesh checks, portable GLB and editable glTF, registered technical drawings, data maps and offline browser review. Skip flat illustrations and tasks that require an existing 3D engine unless the user wants a standalone alternative.
 license: MIT
 ---
 
@@ -8,14 +8,13 @@ license: MIT
 
 Build a world that holds up when the camera moves. Keep one source for each dimension, transform and camera. Use the same surfaces to draw, inspect, cast rays and attach effects.
 
-## Choose the shortest route
+## From one request to a working page
 
-- For a new self-contained scene, use the bundled authoring kit below. Pick the nearest example and replace its design, including the controls and lighting. A blank project can start with a few lines in [Authoring](references/authoring.md).
-- For an existing HTML application, inspect its coordinate conventions, renderer, lifecycle and input contract first. Keep the user's stack and integrate only the missing pieces. For a file from this kit, extract its design before editing. Preserve any customized shell separately.
-- For a bespoke shader, very large environment or simulation, the workflow also works in a custom renderer. Use [Rendering and motion](references/rendering.md) for batching, materials, depth, reflections and time. The supplied viewer is optional.
-- For aligned orthographic views, dimensions, part or material IDs, masks, normals or depth, use [Registered views and technical maps](references/exports.md). Run `doctor` before capture. Use `views` for a sheet or `maps` for numeric data, selecting one pose and one scale. Verify the results against known measurements.
-- For transfer, use [Portable assets](references/assets.md). Run `node scripts/html3d.mjs asset scene.js delivery --preset textured` from the skill folder or choose `editable` for separate images and buffers. Review the loss report and verify pivots, channel packing and scale after moving the result. Keep the JS source and HTML for interaction.
-- For an image match, start with [Camera and construction](references/reconstruction.md). Record allowed references and versions. Respect excluded sources. Use comparison images locally unless the user wants them distributed.
+- **New scene** — use the bundled WebGL 2 viewer. Resolve this installation yourself. Use [first run](references/first-run.md) for setup and [brief](references/brief.md) for a worked plan. Choose routine details yourself. Ask only about missing information that changes the result.
+- **Edit** — keep the original. Use `extract` for a kit page, review recovered code before execution and preserve custom shell changes separately. For existing apps keep their renderer, units, controls and lifecycle.
+- **Match** — fit allowed landmarks first with [camera and construction](references/reconstruction.md). Keep private inputs out of the page. Identify inferred dimensions.
+
+Before building, turn each requested feature into an observation. Design the silhouette, connections, behavior and controls for this subject. Borrow a technique from a sample only when it helps. Make context visible even with the title hidden. For example, where would water collect or leave marks after a storm?
 
 ## Build a believable scene
 
@@ -30,6 +29,7 @@ Build a world that holds up when the camera moves. Keep one source for each dime
 Resolve `SKILL_DIR` to the directory containing this file. Run tools from the user's project and keep editable sources and generated files there. The builder uses only Node built-ins. The finished HTML needs a WebGL 2 browser.
 
 ```sh
+node "$SKILL_DIR/scripts/html3d.mjs" doctor
 node "$SKILL_DIR/scripts/html3d.mjs" init model.js
 node "$SKILL_DIR/scripts/html3d.mjs" check model.js
 node "$SKILL_DIR/scripts/html3d.mjs" build model.js scene.html
@@ -49,6 +49,14 @@ Edit `model.js` before the check and build. It is the body of a function receivi
 
 See [Authoring](references/authoring.md) for scene geometry and events. The builder, checker and exporter execute scene code. Review inputs before running them. Treat an imported model as data.
 
-Open the HTML by itself, try the controls, look for console errors and verify a second camera. For automated captures with an optional browser driver, run `node "$SKILL_DIR/scripts/preview.mjs" scene.html proof` using a fresh evidence directory. Read the actual images after capture. If browser verification is unavailable, report the precise untested behavior.
+## Verify the result
 
-Deliver the working HTML and a concise guide to its controls. Offer the editable source and optional GLB when useful. Report measured results separately from artistic judgment, note meaningful departures from the brief and keep publication or uploads within the user's authorization.
+1. Keep the first build. Inspect the first frame **before input**. Click the actual control, inspect halfway and at both limits, then reverse it. Compare part positions to the expected travel, support and clearance. Measure a moving joint against a separate fixed landmark.
+2. Look from the requested angle and a revealing second angle, including at phone width. Check what blocks the subject and what appears beyond it. Track labels through motion and resize. Use `s.label` with occlusion where suitable. Hide blocked anchors. If adding custom overlays, project after the final layout and camera update.
+3. For optional automated views run `node "$SKILL_DIR/scripts/preview.mjs" scene.html proof` with a fresh directory. Inspect actual images. Audit alone verifies packaging. State which live checks were unavailable.
+4. On failure record the view, state and discrepancy. Fix the source, rebuild to a new name and repeat that check and an unaffected view. Keep the test and tolerance intact.
+5. Open the renamed HTML alone offline, check errors and repeat the interaction. Deliver one file with controls, assumptions and limits.
+
+## Only when requested
+
+Use [rendering](references/rendering.md) for custom shaders, [registered views and maps](references/exports.md) for drawings or numeric evidence and [portable assets](references/assets.md) for GLB or glTF. Check capabilities before capture and verify transfer losses separately.
