@@ -87,7 +87,7 @@ test('Candidate roots omit hidden groups, exclusions prune descendants and an em
     return true;
   });
   assert.equal(planFrame(prop,{whole:true}).scene.draws.length,4);
-  const opts={exclude:['floor','other']};
+  const opts={part:'stand',exclude:['floor','other']};
   const selected=planFrame(prop,opts);
   assert.deepEqual(selected.scene.parts.map(p=>p.name),['stand','prop','body','key']);
   assert.deepEqual(selected.selection,{whole:false,exclude:opts.exclude});
@@ -197,8 +197,21 @@ test('A level inside one group still needs an explicit subject', () => {
     assert.deepEqual(error.candidates,['level','floor','prop','neighbor']);
     return true;
   });
+  assert.throws(()=>planFrame(level,{exclude:['floor']}),/Ambiguous/);
+  const withHelper=level+"s.box('helper',[0,0,0],[1,1,1],'#888888',{visible:false});";
+  assert.throws(()=>planFrame(withHelper,{exclude:['helper']}),/Ambiguous/);
   const chosen = planFrame(level,{part:'prop'});
   assert.equal(chosen.views[0].ppu,901);
   assert.equal(chosen.scene.draws.length,1);
   assert.equal(planFrame(level,{whole:true}).scene.draws.length,3);
+});
+
+test('Embedded absolute paths do not belong in suggested or selected IDs', () => {
+  const leaf='/example/fixture.obj';
+  for (const id of ['source='+leaf,'source=T:'+leaf,'(' + leaf + ')','asset%2Fmissing']) {
+    assert.equal(stableId(id),false);
+    assert.throws(()=>planFrame(block.replace('block',id)),/portable part/);
+  }
+  assert.equal(stableId('prop:left/hinge'),true);
+  assert.equal(stableId('外壳/铰链'),true);
 });

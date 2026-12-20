@@ -99,6 +99,7 @@ function checkSettings(m) {
     parts.find(p=>p.name===pose.part);
   check(parts.every(p=>stableId(p.name)) && typeof selection.whole === 'boolean' &&
     (selection.whole ? pose.part === null : roots.length === 1) &&
+    (selection.whole || pose.part !== null || parts.filter(p=>p.material !== null).length === 1) &&
     Array.isArray(selection.exclude) && selection.exclude.every(id=>stableId(id) && !names.has(id)) &&
     new Set(selection.exclude).size === selection.exclude.length, 'invalid or ambiguous part selection');
   if (pose.part !== null) {

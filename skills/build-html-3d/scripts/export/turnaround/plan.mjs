@@ -14,7 +14,7 @@ function requireValue(condition, message) {
 // Paths and secrets do not belong in a portable part table or a list of suggestions.
 export function stableId(id) {
   return typeof id === 'string' && id.trim().length > 0 &&
-    !/[\p{Cc}<>\\@]|(?:^|\s)(?:\.{0,2}\/|[a-z]:\/)|:\/\/|\.\.\/|%[0-9a-f]{2}/iu.test(id) &&
+    !/[\p{Cc}\p{Cf}<>\\@]|(?:^|[^\p{L}\p{N}_-])\/|%[0-9a-f]{2}/iu.test(id) &&
     !/\b(?:pass(?:word|phrase)|token|secret|api[-_]?key|access[-_]?key|client[-_]?secret)\s*[:=]|\bbearer\s+|\b(?:sk-|gh[pousr]_|github_pat_|AKIA|ASIA)[\w-]{10,}/i.test(id);
 }
 
@@ -133,7 +133,7 @@ export function planFrame(source, options = {}) {
   const roots = scene.parts.filter(p => p.parent === null);
   // A single group can be the root of an entire level. Do not assume its floor
   // and all its children belong to the same prop just because they share a transform.
-  if (part === null && !whole && (roots.length > 1 || (scene.draws.length > 1 && !exclude.length))) {
+  if (part === null && !whole && scene.draws.length > 1) {
     const candidates = roots.map(p => p.name);
     // Follow wrapper transforms down to the first branch. Avoid listing every
     // decorative leaf of the assembly alongside the objects in the level.
