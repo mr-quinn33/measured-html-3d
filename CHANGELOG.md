@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+### 1.5 candidate
+
+- Package 1.5 guides for scene structure, composition and reversible interaction. Viewer and transfer formats remain unchanged.
+
 
 ### 1.4 candidate
 

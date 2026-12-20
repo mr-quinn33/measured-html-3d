@@ -38,14 +38,13 @@ node "$SKILL_DIR/scripts/html3d.mjs" audit scene.html
 
 Edit `model.js` before the check and build. It is the body of a function receiving `s`. Use `init model.js --example NAME` to copy a worked example. Read only the one closest to the task.
 
-| NAME | When to use it |
+Choose [one useful technique](references/recipes/index.md) or start blank. Read the short guide for the hardest part of the request before writing the design.
+
+| Challenge | Guide |
 | --- | --- |
-| [starter](assets/examples/starter.js) | A short build loop with a bearing and contact test |
-| [orrery](assets/examples/orrery.js) | Nested machinery and swept clearances |
-| [headland](assets/examples/headland.js) | A landscape, supports, tidal motion and custom shaders |
-| [fan](assets/examples/fan.js) | A product with shaped blades and physical switches |
-| [signal](assets/examples/signal.js) | Repeated data marks, projection and labels |
-| [relay](assets/examples/relay.js) | A playable puzzle with picking, undo and a win condition |
+| Shape, supports, organic landmarks | [Form](references/recipes/form.md) |
+| Staging, finish and readable contrast | [Art direction](references/recipes/art-direction.md) |
+| Motion, picking and reversal | [Interaction](references/recipes/interaction.md) |
 
 See [Authoring](references/authoring.md) for scene geometry and events. The builder, checker and exporter execute scene code. Review inputs before running them. Treat an imported model as data.
 

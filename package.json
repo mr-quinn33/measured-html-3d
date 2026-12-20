@@ -1,6 +1,6 @@
 {
   "name": "measured-html-3d",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "A portable skill for measured offline 3D scenes, registered drawings and technical maps",
   "private": true,
   "license": "MIT",
