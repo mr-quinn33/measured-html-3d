@@ -21,7 +21,7 @@ function matrix(node) {
   return m;
 }
 
-export function snapshot(source, { time = 0, part = null } = {}) {
+export function snapshot(source, { time = 0, part = null, exclude = [], onPose } = {}) {
   if (!Number.isFinite(time) || time < 0) throw Error('Expected nonnegative time in seconds');
   const scene = load(source); // Already evaluated the initial frame once.
   const losses = [], lossClasses = [];
@@ -46,9 +46,12 @@ export function snapshot(source, { time = 0, part = null } = {}) {
     throw Error('Invalid or contradictory source units');
   }
   if (part !== null && !scene.nodes.has(part)) throw Error('Unknown part ' + part);
+  for (const id of exclude)
+    if (!scene.nodes.has(id)) throw Error('Unknown exclusion. Check the IDs supplied to --exclude.');
   const included = new Set();
   for (const node of scene.draws) {
     if (!node.shown || (part !== null && !scene.inside(node, part))) continue;
+    if (exclude.length && exclude.some(id => scene.inside(node, id))) continue;
     for (let n = node; n && !included.has(n); n = n.parent) included.add(n);
   }
   if (!included.size) throw Error('No visible geometry for this selection');
@@ -90,6 +93,8 @@ export function snapshot(source, { time = 0, part = null } = {}) {
     });
   }
   if (![...min, ...max].every(Number.isFinite)) throw Error('Invalid transformed bounds');
+  // Read an authored camera from this exact evaluation without serializing callbacks.
+  onPose?.(scene);
   const config = fields(scene.config,
     'title sky horizon sun light ambient intensity shadows exposure shadowRadius shadowCenter surface');
   return {
