@@ -69,8 +69,9 @@ node skills/build-html-3d/scripts/html3d.mjs check proof/lamp-study/back.js
 ```
 
 Both checks should list `Fixed pivot` under `passed`. They check the hinge
-position and shade clearance at 0° and 30° only. Change the hinge height to
-25 in a scratch copy and expect `Pivot moved`. Restore 26 and check again.
+position and shade clearance at 0° and 30° only. In a scratch copy, change only the `hinge` group's anchor from `[0,0,26]` to
+`[0,0,25]`. Keep the pin and test fixed. Run `check` on the copy and expect
+`Pivot moved`. Restore 26 and check again.
 
 Open `proof/lamp-study/lamp.html` offline in a WebGL 2 browser. Press **Tilt**,
 then **Reset arm**. The arm should lower and return while the pin stays put.

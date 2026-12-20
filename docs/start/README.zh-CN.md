@@ -67,7 +67,7 @@ node skills/build-html-3d/scripts/html3d.mjs check proof/lamp-study/back.js
 ```
 
 两次检查的 `passed` 列表中都应包含 `Fixed pivot`。测试只检查 0° 和 30° 两个角度下的铰链位置和灯罩间隙。
-在副本中将铰链高度改为 25，应看到 `Pivot moved`。恢复为 26 后再次检查。
+在副本中只把 `hinge` 组的锚点从 `[0,0,26]` 改为 `[0,0,25]`，保持销轴和测试不变。对副本运行 `check`，应看到 `Pivot moved`。恢复为 26 后再次检查。
 
 在支持 WebGL 2 的浏览器中离线打开 `proof/lamp-study/lamp.html`。依次点击 **Tilt** 和 **Reset arm**。
 灯臂应先下降再复位，销轴保持不动。测试结束时会恢复初始姿态，因此 lamp.glb 中的灯臂保持水平。
