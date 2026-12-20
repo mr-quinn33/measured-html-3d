@@ -94,7 +94,7 @@ export function snapshot(source, { time = 0, part = null, exclude = [], onPose }
   }
   if (![...min, ...max].every(Number.isFinite)) throw Error('Invalid transformed bounds');
   // Read an authored camera from this exact evaluation without serializing callbacks.
-  onPose?.(scene);
+  onPose?.(scene, included);
   const config = fields(scene.config,
     'title sky horizon sun light ambient intensity shadows exposure shadowRadius shadowCenter surface');
   return {

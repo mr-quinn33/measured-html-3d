@@ -27,13 +27,20 @@ function select(command, option) {
   return all.filter(name => chosen.has(name));
 }
 
-function design(input) {
+export function design(input, turnaround = false) {
   const ext = extname(input).toLowerCase();
-  if (ext === '.js') return read(input);
-  if (ext !== '.html' && ext !== '.htm') throw Error('Expected .js or kit HTML');
-  const html = read(input);
-  audit(html);
-  return extract(html);
+  if (!['.js','.html','.htm'].includes(ext)) throw Error('Expected .js or kit HTML');
+  const contents = read(input);
+  if (ext === '.js') return contents;
+  try {
+    audit(contents);
+  } catch (error) {
+    if (turnaround && /\bTHREE\.WebGLRenderer|from\s*['"]three(?:['"\/])|three(?:\.module)?(?:\.min)?\.js/i.test(contents))
+      throw Object.assign(Error('Three.js rendering is unavailable to the kit exporter. Keep the original project. ' +
+        'A separate reviewed design with --missing-finish threejs captures only the kit base.'), {code:'UNSUPPORTED_RENDERER'});
+    throw error;
+  }
+  return extract(contents);
 }
 
 export async function run(command, input, directory, options) {

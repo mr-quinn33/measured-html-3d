@@ -119,9 +119,15 @@ export function planFrame(source, options = {}) {
   requireValue(decimal.test(time) && Number.isFinite(Number(time)) && Number(time) >= 0,
     'Use a nonnegative absolute --time in seconds.');
 
-  let playerCam;
+  let playerCam, translucent = false;
   const scene = snapshot(source, { time:Number(time), part, exclude,
-    onPose: player === undefined ? undefined : authored => { playerCam = playerCamera(authored, player, size); },
+    onPose(authored, included) {
+      if (player !== undefined) playerCam = playerCamera(authored, player, size);
+      for (const {mat} of included) {
+        if (mat && (mat.transparent || mat.opacity < 1 || mat.alpha < 1 || mat.transmission > 0))
+          translucent = true;
+      }
+    },
   });
   requireValue(scene.parts.every(p => stableId(p.name)), 'Use portable part IDs without paths or sensitive values.');
   const roots = scene.parts.filter(p => p.parent === null);
@@ -151,5 +157,5 @@ export function planFrame(source, options = {}) {
     }
     companions.push({ ...perspective('player', playerCam), viewId:player });
   }
-  return { scene, frame, views:cameras, companions, selection:{ whole, exclude:[...exclude] } };
+  return { scene, frame, views:cameras, companions, translucent, selection:{ whole, exclude:[...exclude] } };
 }
