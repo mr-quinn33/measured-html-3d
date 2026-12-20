@@ -1,8 +1,24 @@
-# Build a hinged lamp
+# Ask for an offline 3D page
 
 EN / [zh-CN](README.zh-CN.md)
 
-Use Node 20+ from the repository root. Review code before running it. Scenes
+After [installing the skill](../../README.md#install-the-skill), open an empty folder in a fresh agent session. Give the agent local file and command access and Node.js 20 or newer.
+
+> Show me a pocket mirror in 3D with a hinged lid. Let me open it, see the inside and close it again. Give me one offline HTML file.
+
+Describe the action and anything that must stay fixed. Include dimensions if fit matters. A new design needs no code or extra account. If your agent misses the skill, name `$build-html-3d` explicitly.
+
+Open the returned HTML by itself in a WebGL 2 browser. Rotate the view and check the hinge from the side. A packaging check alone cannot confirm the appearance or controls. For a follow-up, attach the trusted page and describe the change.
+
+> Make only the outer lid green. Keep the size, hinge, controls and camera. Save a new HTML and leave the original intact.
+
+Keep the old file for undo. If something looks wrong, describe the view, control and state that expose it. Ask the agent to repeat that check after repair.
+
+[Author checklist](../../skills/build-html-3d/references/quickstart.md) · [Maintainer notes](maintenance.md)
+
+## Optional coding exercise · Build a hinged lamp
+
+Use Node 20+ from the repository root. The separate check and GLB export here demonstrate optional tools. Review code before running it. Scenes
 execute as JavaScript. Create a fresh study folder. If it already exists, use
 a different name throughout this guide.
 
