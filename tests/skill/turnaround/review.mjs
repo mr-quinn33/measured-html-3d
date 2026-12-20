@@ -109,6 +109,12 @@ try {
     assert.equal(selected,pass==='beauty'?4:0);
     assert.equal(await page.locator('#companions .eligible').count(),0);
     if(pass==='alpha')await capturePage('alpha');
+    const ids = pass === 'part' || pass === 'material';
+    assert.equal(await page.locator('#id-note').isVisible(),ids);
+    if (ids) {
+      assert.match(await page.locator('#views img').first().evaluate(el=>getComputedStyle(el).filter),/id-colors/);
+      await capturePage(pass);
+    }
     assert.equal(await page.locator('.raw:visible').count(),pass==='depth-preview'?6:0);
     for(const v of views) {
       const card = page.locator('[data-view="'+v.id+'"]');
@@ -135,6 +141,13 @@ try {
   assert.match(await page.locator('#coverage').textContent(),/Coverage gap/);
   assert.equal(await page.locator('#inputs').inputValue(),'front-beauty.png\nleft-beauty.png');
   await capturePage('subset');
+  await fit(320);
+  await page.locator('.jump').tap();
+  await page.waitForFunction(()=>{
+    const r=document.getElementById('coverage').getBoundingClientRect();
+    return r.top>=0 && r.bottom<=innerHeight;
+  });
+  await fit(1080);
   await go('inspection.html');
   assert.equal(await page.locator('#handoff').count(),0);
   assert.equal(await page.locator('#record dd').first().textContent(),marker);

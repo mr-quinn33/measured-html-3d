@@ -63,6 +63,22 @@ function notice(m) {
       <b>${hidden ? 'Coverage gap' : 'Top detail'} · ${text(feature || 'unmarked')}</b><br>${message}</p>`);
 }
 
+// IDs are little-endian RGB24. The first 255 can look nearly black at
+// display size. Color their low byte in the thumbnail only. No canvas read or
+// extra file is needed and the linked numeric PNG remains unmodified.
+function idPalette() {
+  const channel = (name, factor) => {
+    const lut = Array.from({length:256}, (_,i) =>
+      i ? ((52 + (i*factor)%199)/255).toFixed(3) : '0');
+    return '<feFunc' + name + ' type="discrete" tableValues="' + lut.join(' ') + '"/>';
+  };
+  return `<svg width="0" height="0" aria-hidden="true" class="palette"><defs>
+    <filter id="id-colors" color-interpolation-filters="sRGB">
+      <feColorMatrix values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 1 0"/>
+      <feComponentTransfer>${channel('R',103)}${channel('G',61)}${channel('B',157)}</feComponentTransfer>
+    </filter></defs></svg>`;
+}
+
 // No file reads from the page script. Image paths come from the package plan.
 export function renderReview(m) {
   const files = filesFor(m), { views, companions, settings, lighting, pose, handoff } = m;
@@ -70,6 +86,7 @@ export function renderReview(m) {
   const extra = companions.map(v => sheetItem(v, files, false));
   const buttons = settings.passes.filter(p => p !== 'depth').map(p =>
     `<button type="button" data-pass="${p}" aria-pressed="${p === 'beauty'}">${labels[p]}</button>`);
+  const hasIds = settings.passes.some(p => p === 'part' || p === 'material');
   const notes = [...new Set([...m.warnings, ...m.losses])];
   return `<!doctype html>
 <html lang="en"><head>
@@ -83,13 +100,14 @@ export function renderReview(m) {
     <path d="M8 9l8-4 8 4-8 4z" fill="currentColor"/></svg>
     <h1>Object turnaround</h1></div>
   <div>${views.length} orthographic ${views.length === 1 ? 'view' : 'views'} · ${text(settings.width)} × ${text(settings.height)} px</div>
-  <a class="jump" href="#${handoff ? 'handoff' : 'record'}">${handoff ? 'Input list' : 'Capture details'} ↓</a>
+  <a class="jump" href="#details">${handoff ? 'Input list' : 'Capture details'} ↓</a>
 </header>
 <main><div>
   <div id="passes" role="group" aria-label="Registered image pass">${buttons.join('')}</div>
+  ${hasIds ? idPalette() + '<p id="id-note" hidden>Preview colors use the low byte and may repeat. Open a view for its original RGB data. Small IDs look nearly black.</p>' : ''}
   <section aria-label="Orthographic views" id="views" class="grid">${sheet.join('')}</section>
 </div>
-<aside>
+<aside id="details">
   ${notice(m)}
   ${inputs(m, files)}
   <section id="record"><h2>Capture</h2><dl>
@@ -156,6 +174,10 @@ function show(card, pass) {
 }
 cards.forEach(card => show(card, 'beauty'));
 for (const button of passes) button.onclick = () => {
+  const hint = document.getElementById('id-note');
+  const ids = ['part','material'].includes(button.dataset.pass);
+  if (hint) hint.hidden = !ids;
+  document.getElementById('views').classList.toggle('ids',ids);
   passes.forEach(item => item.setAttribute('aria-pressed', item === button));
   document.querySelectorAll('#views article').forEach(card => show(card, button.dataset.pass));
   if (statusLine && waiting.size && button.dataset.pass !== 'beauty')
@@ -182,6 +204,9 @@ header,header div,.caption,#passes{display:flex;align-items:center;gap:12px}
 header{justify-content:space-between;padding:21px 0 17px;border-bottom:2px solid var(--ink);color:#475855}
 header svg{color:var(--teal)}
 .jump{display:none}
+.palette{position:absolute;pointer-events:none}
+.ids img{image-rendering:pixelated;filter:url(#id-colors)}
+#id-note{font-size:13px;margin:0 0 10px;color:#31534e}
 h1,h2{margin:0;letter-spacing:-.035em;line-height:1.15;color:var(--ink)}
 h1{font-size:clamp(22px,2vw,29px)}
 h2{font-size:20px;margin-bottom:12px}
