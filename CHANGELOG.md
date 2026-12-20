@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### 2.0 candidate
+
+- Added the optional [object turnaround preset](skills/build-html-3d/references/turnaround.md). It renders a selected assembly from six directions with one scale and a neutral studio, plus an offline pass viewer.
+- Added version 2 package verification, named H3.5 side inputs, coverage warnings, optional numeric passes and separate player and elevated perspectives. Export stays local.
+- Ordinary views, maps and model transfers retain their formats. Keep the original design and earlier installation for rollback. Update pinned consumers before using the new preset.
+
 ### 1.9 candidate
 
 - Added clean installation, effort and blind comparison rehearsals, an author checklist and paired guides for creating and revising a scene.

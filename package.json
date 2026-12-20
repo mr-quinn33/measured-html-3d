@@ -1,7 +1,7 @@
 {
   "name": "measured-html-3d",
-  "version": "1.9.0",
-  "description": "A portable skill for measured offline 3D scenes, registered drawings and technical maps",
+  "version": "2.0.0",
+  "description": "A portable skill for measured offline 3D scenes, object turnarounds, registered drawings and technical maps",
   "private": true,
   "license": "MIT",
   "author": "mr-quinn33",
@@ -12,7 +12,7 @@
     "check": "node tools/check-local.mjs",
     "check:negative": "node tools/check-local.mjs --self-test && node tools/check-style.mjs --self-test && node docs/provenance/audit.mjs --self-test && node tools/check-dependencies.mjs --self-test",
     "visual": "node tools/check-visual.mjs",
-    "test": "node --test tests/work/13-FBX/provider.test.mjs contracts/asset-v1/asset.test.mjs contracts/material-v1/material.test.mjs tests/interchange/reader/reader.test.mjs tests/uv/uv.test.mjs tests/work/12-ATLAS/atlas.test.mjs tests/work/12-BAKE/bake.test.mjs tests/work/12-CLIP/clip.test.mjs tests/work/12-GATE/asset-cli.test.mjs tests/work/12-PACK/pack.test.mjs tests/work/12-TANGENT/check.mjs tests/work/12-TEX/textures.test.mjs tests/work/12-WRITE/check.mjs tests/math.test.mjs tests/pipeline.test.mjs contracts/export-v1/example.test.mjs tests/fixtures/measure/measure.test.mjs tests/work/shared/check.mjs tests/work/11-CLI/cli.test.mjs tests/work/11-DEPTH/check.mjs tests/work/11-DOCTOR/check.mjs tests/work/11-FILES/files.test.mjs tests/work/11-LINES/check.mjs tests/work/11-MASK/masks.test.mjs tests/work/11-POSE/pose.test.mjs tests/work/11-VIEW/check.mjs",
+    "test": "node --test tests/skill/turnaround/cli.test.mjs tests/skill/turnaround/frame.test.mjs tests/skill/turnaround/measure.test.mjs tests/skill/turnaround/profile.test.mjs tests/skill/turnaround/request.test.mjs tests/skill/turnaround/verify.test.mjs tests/work/13-FBX/provider.test.mjs contracts/asset-v1/asset.test.mjs contracts/material-v1/material.test.mjs tests/interchange/reader/reader.test.mjs tests/uv/uv.test.mjs tests/work/12-ATLAS/atlas.test.mjs tests/work/12-BAKE/bake.test.mjs tests/work/12-CLIP/clip.test.mjs tests/work/12-GATE/asset-cli.test.mjs tests/work/12-PACK/pack.test.mjs tests/work/12-TANGENT/check.mjs tests/work/12-TEX/textures.test.mjs tests/work/12-WRITE/check.mjs tests/math.test.mjs tests/pipeline.test.mjs contracts/export-v1/example.test.mjs tests/fixtures/measure/measure.test.mjs tests/work/shared/check.mjs tests/work/11-CLI/cli.test.mjs tests/work/11-DEPTH/check.mjs tests/work/11-DOCTOR/check.mjs tests/work/11-FILES/files.test.mjs tests/work/11-LINES/check.mjs tests/work/11-MASK/masks.test.mjs tests/work/11-POSE/pose.test.mjs tests/work/11-VIEW/check.mjs",
     "examples": "node tools/examples.mjs",
     "browser": "node tests/browser.mjs",
     "privacy": "python tools/test_privacy.py && python tools/privacy.py staged && python tools/privacy.py history",
