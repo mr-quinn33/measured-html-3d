@@ -1,6 +1,6 @@
 # 1. One evaluated scene for rendering and GLB
 
-Proposed 2026-12-27 for owner review. This is an additive candidate. Distribution and long-term support remain owner decisions.
+Accepted 2026-12-27 by the repository owner for release 2.1.0 as an additive optional module. Existing viewer, CLI, asset and registered export contracts remain unchanged.
 
 ## Problem
 

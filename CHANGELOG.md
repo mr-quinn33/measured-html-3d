@@ -2,10 +2,14 @@
 
 ## Unreleased
 
-### Optional scene handoff
+## 2.1.0 - 2026-12-27
 
-- Added a [Node interface](skills/build-html-3d/references/handoff.md) for checked poses, explicit layers, local mesh attachments, independent GLB readback and separate scene and HTML receipts.
-- Added a two-pose semaphore example and offline comparison. The viewer, CLI, visible-only snapshot default and existing export formats remain compatible. Roll back by selecting the previous complete installation and original source.
+### Added
+
+- Added the optional [scene handoff Node interface](skills/build-html-3d/references/handoff.md) (`scripts/handoff.mjs`) for checked poses, explicit authored layers, local mesh attachments, independent GLB readback and separate `measured-scene` v1 and `measured-html` v1 receipts.
+- Added a two-pose desktop semaphore example and offline comparison. The viewer, CLI, visible-only snapshot default and existing export formats remain compatible. Roll back by removing the optional import and selecting the previous complete installation and original source.
+
+## 2.0.0 - 2026-12-20
 
 ### 2.0 candidate
 

@@ -1,6 +1,6 @@
-# Compatibility through 2.0
+# Compatibility through 2.1
 
-The [optional handoff candidate](../../skills/build-html-3d/references/handoff.md) adds a Node entry point and two version 1 receipt kinds. Select by the exact skill inventory and source revision. An earlier 2.0 installation lacks these files. Keep the original installation intact, stage the whole candidate separately and opt in only after validating the example. Remove the import and return to the earlier kit to roll back. No old page, asset, registered package, or command requires conversion.
+The optional 2.1 [scene handoff](../../skills/build-html-3d/references/handoff.md) adds a Node entry point and two version 1 receipt kinds. Select by the exact skill inventory and source revision. Earlier 2.0 installations lack these files. Keep the original installation intact, stage the whole 2.1 release separately and opt in only after validating the example. Remove the import and return to the earlier kit to roll back. No old page, asset, registered package, or command requires conversion.
 
 The 2.0 [turnaround preset](../../skills/build-html-3d/references/turnaround.md) is opt-in. It adds a version 2 registered package, a separate review page and an optional local mapping. The ordinary drawing and map commands continue to emit version 1. Use `verify-export` for either version. An older consumer should reject unknown versions and continue using ordinary exports until updated. Preserve the older installation, files and adapter receipts when testing an upgrade.
 
