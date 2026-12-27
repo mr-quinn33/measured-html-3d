@@ -21,6 +21,12 @@ if not re.fullmatch(r"\d+\.\d+\.\d+", VERSION):
 # Explicit public inputs keep private designs, local paths, test profiles and dependencies out.
 SCENES = ("starter", "fan", "headland", "orrery", "relay", "signal")
 SKILL_FILES = (
+    "references/handoff.md",
+    "references/handoff-zh-CN.md",
+    "scripts/handoff.mjs",
+    "scripts/export/evaluate.mjs",
+    "scripts/export/reader.mjs",
+    "scripts/export/verify-scene.mjs",
     "references/turnaround-zh-CN.md",
     "references/turnaround.md",
     "scripts/export/turnaround/measure.mjs",
@@ -82,6 +88,18 @@ SKILL_FILES = (
     *(f"assets/examples/{name}.js" for name in SCENES),
 )
 PROJECT_FILES = (
+    "docs/decisions/scene-handoff.md",
+    "tests/handoff/evaluate.test.mjs",
+    "tests/handoff/receipts.test.mjs",
+    "tests/handoff/verify.test.mjs",
+    "tests/handoff/files.test.mjs",
+    "tests/interchange/handoff/paddle.js",
+    "tests/interchange/handoff/fixture.mjs",
+    "tests/interchange/handoff/render.mjs",
+    "tests/interchange/handoff/review.mjs",
+    "tests/interchange/handoff/run.mjs",
+    "tests/interchange/handoff/example.test.mjs",
+    "tests/interchange/handoff/browser.mjs",
     "docs/decisions/turnaround/README.md",
     "docs/turnaround.jpg",
     "tests/skill/turnaround/README.md",

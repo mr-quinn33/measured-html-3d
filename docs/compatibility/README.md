@@ -1,5 +1,7 @@
 # Compatibility through 2.0
 
+The [optional handoff candidate](../../skills/build-html-3d/references/handoff.md) adds a Node entry point and two version 1 receipt kinds. Select by the exact skill inventory and source revision. An earlier 2.0 installation lacks these files. Keep the original installation intact, stage the whole candidate separately and opt in only after validating the example. Remove the import and return to the earlier kit to roll back. No old page, asset, registered package, or command requires conversion.
+
 The 2.0 [turnaround preset](../../skills/build-html-3d/references/turnaround.md) is opt-in. It adds a version 2 registered package, a separate review page and an optional local mapping. The ordinary drawing and map commands continue to emit version 1. Use `verify-export` for either version. An older consumer should reject unknown versions and continue using ordinary exports until updated. Preserve the older installation, files and adapter receipts when testing an upgrade.
 
 The camera frame and inverse are column-major transforms between the centered semantic frame and world coordinates. The manifest stores world-space camera axes, origins, positions, part transforms and normals. `sourceId` hashes the normalized design. `snapshotId` hashes the serialized render snapshot. `packageId` hashes the compact UTF-8 JSON serialization in writer key order, including file identities but excluding `packageId` itself. Do not reserialize or hand-edit a package. These hashes support readback and comparison, not publisher authentication. Rendering may vary across hardware.
@@ -21,14 +23,15 @@ Keep the editable design, references and original page separately.
 
 ## Stability and review
 
-- **Public** covers documented scene calls, coordinate and unit conventions,
+- **Public** covers documented scene calls, the named exports documented for
+  `scripts/handoff.mjs`, coordinate and unit conventions,
   documented browser controls and hooks, CLI invocations, report fields and
   their meanings. Accept additional fields and compare floats with tolerances.
 - **Revision-specific** covers generated HTML bytes and markers, script hashes,
   pixels, mesh ordering, preview reports and diagnostic wording. Compare against
   the matching builder. Pin automation to a tested revision.
-- **Internal** covers undocumented object fields, direct imports of toolkit
-  modules, DOM structure, shader internals, caches and test helpers. Use the
+- **Internal** covers undocumented object fields, other direct module imports,
+  DOM structure, shader internals, caches and test helpers. Use the
   documented hooks instead of patching generated code.
 
 Apply semantic versioning to public behavior. Classify a crop count correction

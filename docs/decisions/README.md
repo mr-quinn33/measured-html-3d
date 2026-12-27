@@ -2,6 +2,10 @@
 
 For an enduring decision, add a numbered note with date, status, deciding role, proposal link, alternatives, risks, affected surfaces, migration and rollback. Mark superseded notes with a link to the replacement. Keep disclosure records private.
 
+## Proposals for review
+
+1. [One evaluated scene for rendering and GLB](scene-handoff.md)
+
 ## Worked examples (hypothetical)
 
 | Event | Route and outcome |

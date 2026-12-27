@@ -7,6 +7,7 @@ import { audit } from '../../skills/build-html-3d/scripts/source.mjs';
 
 const skill = 'skills/build-html-3d/';
 const pins = new Map([
+  ['tests/interchange/handoff/paddle.js', '7f4cf12369533b7b7b99932a7fd011b101b35373661a32959b5b75bcd9a198b0'],
   ['docs/turnaround.jpg', '799b435a7d3430daa2f943cc9e99afcadb92f8cc6c73be165e1f704fd9fd9878'],
   ['LICENSE', 'af307eb4c72e27387c00d78890b1c6c6a806ad3060ce2f148625fb1d67ccfa85'],
   ['docs/fan.jpg', 'da9072e1df83fac57d5a6097721f3ce249a83a94d19dc93da6f079f0755bff3e'],
@@ -60,6 +61,7 @@ const paths = mode === '--stdin'
 check(paths);
 console.log('Verified provenance inventory for %d paths and six toolkit notices', paths.length);
 if (mode === '--self-test') {
+  assert.throws(() => check(paths, p => p.endsWith('/paddle.js') ? 'replacement' : readFileSync(p)), /Review origin/);
   assert.throws(() => check([...paths, skill + 'scripts/export/turnaround/unknown.mjs']), /Unregistered origin/);
   assert.throws(() => check([...paths, skill + 'references/recipes/unknown.md']), /Unregistered origin/);
   assert.throws(() => check([...paths, skill + 'assets/examples/unknown.js']), /Unregistered origin/);

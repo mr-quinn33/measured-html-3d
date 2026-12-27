@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Optional scene handoff
+
+- Added a [Node interface](skills/build-html-3d/references/handoff.md) for checked poses, explicit layers, local mesh attachments, independent GLB readback and separate scene and HTML receipts.
+- Added a two-pose semaphore example and offline comparison. The viewer, CLI, visible-only snapshot default and existing export formats remain compatible. Roll back by selecting the previous complete installation and original source.
+
 ### 2.0 candidate
 
 - Added the optional [object turnaround preset](skills/build-html-3d/references/turnaround.md). It renders a selected assembly from six directions with one scale and a neutral studio, plus an offline pass viewer.

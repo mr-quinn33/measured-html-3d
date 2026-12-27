@@ -70,4 +70,6 @@ Omit the target for inspection. For exactly four pictures add `--views front,lef
 
 ## Other optional exports
 
+For an external renderer and GLB that must share an evaluated scene, use the [scene handoff](references/handoff.md) or [中文指南](references/handoff-zh-CN.md). Select only authored layers, add local details before export and verify the final HTML separately.
+
 Use [rendering](references/rendering.md) for custom shaders, [registered views and maps](references/exports.md) for drawings or numeric evidence and [portable assets](references/assets.md) for GLB or glTF. Check capabilities before capture and verify transfer losses separately.

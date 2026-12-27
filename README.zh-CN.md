@@ -152,6 +152,17 @@ node skills/build-html-3d/scripts/html3d.mjs asset skills/build-html-3d/assets/e
 
 交付带贴图的静态模型时，只需发送一个 GLB 文件。如需编辑，请一起移动 glTF、BIN 和 PNG 文件。选择 `--preset animated` 可导出带刚体动画的 GLB，选择 `geometry` 可导出无贴图的静态模型。请查看 `manifest.json` 中的部件标识、贴图通道和损失记录。台扇保留转子轴心，调速按键的交互功能留在 HTML 中。加上 `--strict` 可在出现损失时拒绝导出。详见[功能表和迁移说明](skills/build-html-3d/references/assets-zh-CN.md)。
 
+## 与外部渲染器共享完成后的场景
+
+外部渲染器和 GLB 写入器可以使用同一份已检查的 [asset v1 快照](contracts/asset-v1/README.md)。[桌面信号臂](tests/interchange/handoff/paddle.js)示例显式开启刻度层，在活动铰链下添加端部配件，并用两个相机对比两个时刻。先检查源码，再从项目根目录运行以下命令。输出目录必须是新目录。
+
+```sh
+node tests/interchange/handoff/run.mjs proof/paddle
+node tests/interchange/handoff/run.mjs --verify proof/paddle
+```
+
+离线打开 `proof/paddle/index.html`。在 `report.json` 中查看实测误差，在 `consumer.receipt.json` 中核对最终页面的摘要。示例使用独立照明，展示两个静态姿态。接入现有渲染器前请阅读 [Node 可选接口与迁移指南](skills/build-html-3d/references/handoff-zh-CN.md)。
+
 ## 根据参考图拟合相机
 
 图中柱子的两侧看起来向内倾斜，可能是柱身逐渐变细，也可能是透视效果。换个角度观察，有助于区分这两种情况。拟合相机时，先用一个已知尺寸确定比例，再记录各个特征点的世界坐标和图中对应的像素坐标。留出几个点不参与拟合，用它们检验结果。

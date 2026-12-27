@@ -150,6 +150,17 @@ node skills/build-html-3d/scripts/html3d.mjs asset skills/build-html-3d/assets/e
 
 Send the single GLB for a static textured model. For editing, move the glTF, BIN and PNGs together. Use `--preset animated` for a GLB with sampled rigid motion. Choose `geometry` for a static model without maps. Inspect `manifest.json` for part IDs, texture channels and losses. The fan keeps its rotor pivot, while its speed controls stay in HTML. Add `--strict` to reject losses. See the [capability table and migration notes](skills/build-html-3d/references/assets.md).
 
+## Share a finished scene with another renderer
+
+An external renderer can read the same checked [asset v1](contracts/asset-v1/README.md) that produces a GLB. The [desktop semaphore](tests/interchange/handoff/paddle.js) turns on a dial, adds a fitting under a moving hinge and compares two cameras at two times. From the project root, review the source and choose a new output directory.
+
+```sh
+node tests/interchange/handoff/run.mjs proof/paddle
+node tests/interchange/handoff/run.mjs --verify proof/paddle
+```
+
+Open `proof/paddle/index.html` offline. Inspect `report.json` for measured errors and `consumer.receipt.json` for the page digest. The example renders frozen poses under its own light. See the [optional Node interface and migration guide](skills/build-html-3d/references/handoff.md) before adapting a renderer.
+
 ## Match a reference
 
 When a pillar seems to lean, a second view can distinguish a tapered model from a perspective effect. Start with a known dimension and record world points and their corresponding image pixels. Keep a couple of landmarks out of the fit to test the result.

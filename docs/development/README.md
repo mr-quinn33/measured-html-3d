@@ -67,6 +67,16 @@ Keep build and runtime free of required third-party packages. Review licenses, v
 
 ## Portable checks
 
+For the [scene handoff](../../skills/build-html-3d/references/handoff.md), use an empty destination and the same Node and zlib versions on build and exact readback. The third command additionally needs the local browser tools described above.
+
+```sh
+node tests/interchange/handoff/run.mjs proof/paddle
+node tests/interchange/handoff/run.mjs --verify proof/paddle
+node tests/interchange/handoff/browser.mjs proof/paddle proof/paddle-browser
+```
+
+Inspect the two cameras at both times and compare the two shaft supports, the seven fixed marks and the moving fitting. Check the keyboard and touch time controls on the standalone page. The example reports maximum errors per component. Its renderer supports the example's rigid, opaque material subset. Set `HTML3D_VALIDATOR` during `npm test` to check both finished GLBs with the optional external validator.
+
 Use the optional browser and validator modules described above. Use a new folder under an existing parent for the matrix. These tests run trusted demo programs and record local artifacts.
 
 ```sh

@@ -28,7 +28,7 @@ const out = resolve(process.argv[2]);
 mkdirSync(out);
 assert.equal(realpathSync(out),out);
 const browser = await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
-const report = {readerSHA256:digest(readFileSync(new URL('../reader/index.mjs',import.meta.url))),
+const report = {readerSHA256:digest(readFileSync(join(home,'scripts/export/reader.mjs'))),
   node:process.version,browser:browser.version(),errors:[],network:[],rows:[]};
 try {
   const page = await browser.newPage({viewport:{width:1160,height:750},offline:true,serviceWorkers:'block'});
